@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Card, SectionTitle } from "@/components/ui/Card";
+import { ConfirmAction } from "@/components/ui/ConfirmAction";
+import { withdrawConsent } from "@/features/family/actions";
+import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
+import { GuardianApproval } from "@/features/family/GuardianApproval";
+import { InitiativeItem } from "@/features/missions/InitiativeItem";
+import { requireAccount } from "@/features/profile/account";
+import { AvatarBadge } from "@/features/profile/AvatarBadge";
+
+export const metadata: Metadata = { title: "Keluarga" };
+
+export default async function FamilyPage() {
+  const { profile } = await requireAccount();
+  return (
+    <>
+      <PageHeader title="Keluarga" subtitle="Bertumbuh bersama, saling menguatkan." />
+      {profile.age_group === "adult" ? <GuardianView /> : <ChildView />}
+    </>
+  );
+}
+
+async function ChildView() {
+  const guardianName = await getMyGuardianName();
+  return (
+    <Card className="max-w-2xl">
+      <h2 className="font-heading text-lg font-semibold break-words">Kamu didampingi {guardianName}</h2>
+      <p className="mt-2">Yang bisa dilihat walimu:</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-link">
+        <li>Jumlah misi yang selesai hari ini.</li>
+        <li>Jumlah hari aktifmu selama tujuh hari terakhir.</li>
+        <li>Catatan kebaikan yang kamu pilih untuk dibagikan.</li>
+      </ul>
+      <p className="mt-3 text-muted">Judul misi dan catatan lainnya tetap pribadi.</p>
+    </Card>
+  );
+}
+
+async function GuardianView() {
+  const children = await getMyChildren();
+  const shared = await getSharedInitiatives(children);
+  const names = new Map(children.map(({ child_id, child_name }) => [child_id, child_name]));
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="space-y-8">
+        <section aria-labelledby="anak">
+          <SectionTitle id="anak" className="mb-4">
+            Anak yang kamu dampingi
+          </SectionTitle>
+          {children.length === 0 ? (
+            <p className="text-muted">Belum ada. Minta anak mendaftar di perangkatnya, lalu masukkan kode yang muncul.</p>
+          ) : (
+            <ul className="space-y-3">
+              {children.map((child) => (
+                <li key={child.child_id} className="rounded-card border border-line bg-surface p-4 shadow-card">
+                  <div className="flex items-center gap-4">
+                    <AvatarBadge avatar={child.avatar} />
+                    <div className="min-w-0">
+                      <p className="font-heading text-[17px] font-semibold break-words">{child.child_name}</p>
+                      <p className="text-[15px] text-muted">
+                        {child.completed_today} misi selesai hari ini, {child.active_days} hari aktif minggu ini
+                      </p>
+                    </div>
+                  </div>
+                  <ConfirmAction
+                    label="Cabut persetujuan"
+                    question={`Akun ${child.child_name} langsung terkunci dan tidak lagi terhubung denganmu. Datanya tetap tersimpan sampai akunnya dihapus.`}
+                    confirmLabel="Cabut"
+                    action={withdrawConsent.bind(null, child.child_id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {shared.length > 0 && (
+          <section aria-labelledby="dibagikan">
+            <SectionTitle id="dibagikan" className="mb-4">
+              Kebaikan yang dibagikan
+            </SectionTitle>
+            <ul className="space-y-3">
+              {shared.map((item) => (
+                <InitiativeItem key={item.id} item={item} owner={names.get(item.user_id)} />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <Card aria-labelledby="hubungkan">
+        <h2 id="hubungkan" className="mb-4 font-heading text-lg font-semibold">
+          Setujui akun anak
+        </h2>
+        {/* Kunci berubah setelah anak bertambah, sehingga formulir siap untuk kode berikutnya. */}
+        <GuardianApproval key={children.length} />
+      </Card>
+    </div>
+  );
+}

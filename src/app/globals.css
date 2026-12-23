@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Varian `short:` untuk layar yang pendek, misalnya HP kecil atau posisi mendatar. */
+@custom-variant short (@media (max-height: 600px));
+
+/* Mendaftarkan token sebagai kelas Tailwind, misalnya `bg-surface` atau `text-muted`. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-link: var(--link);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-line: var(--border);
+  --color-input-line: var(--input-border);
+  --color-sage: var(--sage-wash);
+  --color-gold: var(--gold);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-muted: var(--on-hero-muted);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-gold: var(--on-gold);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-notice: var(--notice);
+  --color-notice-bg: var(--notice-bg);
+
+  --radius-input: var(--radius-input);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --radius-hero: var(--radius-hero);
+  --shadow-card: var(--shadow-card);
+  --shadow-soft: var(--shadow-soft);
+
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
+
+  --animate-logo-in: logo-in 600ms var(--ease-calm) both;
+  --animate-fade-in: fade-in 500ms ease-out both;
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Penanda fokus keyboard yang konsisten di seluruh aplikasi. */
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+
+  /* Isian otomatis browser tetap mengikuti tema BHAKTI. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    box-shadow: 0 0 0 100px var(--surface) inset;
+    caret-color: var(--text);
+  }
+
+  /* Browser Edge punya ikon mata bawaan; disembunyikan agar tidak ganda. */
+  input::-ms-reveal {
+    display: none;
+  }
+}
+
+/* Hormati pengguna yang mengurangi animasi di perangkatnya. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  /* Indikator memuat tetap terlihat, hanya tidak berputar. */
+  .spinner {
+    animation: none !important;
+  }
+}

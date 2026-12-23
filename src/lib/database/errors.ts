@@ -1,0 +1,16 @@
+/** Kesalahan yang sengaja dikirim fungsi database (lihat supabase/migrations). */
+const DATABASE_MESSAGES: Record<string, string> = {
+  account_not_active: "Akunmu belum aktif. Selesaikan persetujuan wali lebih dulu.",
+  code_not_needed: "Akun ini tidak memerlukan kode wali.",
+  code_invalid: "Kode salah, sudah dipakai, atau kedaluwarsa. Minta anak membuat kode baru.",
+  guardian_must_be_adult: "Hanya pengguna 18 tahun ke atas yang bisa menjadi wali.",
+  not_guardian: "Anak ini sudah tidak terhubung dengan akunmu.",
+  mission_not_available: "Misi ini sudah berganti. Muat ulang halaman untuk melihat misi terbaru.",
+  no_replacement: "Belum ada misi pengganti lagi untuk hari ini.",
+  date_out_of_range: "Pilih tanggal dalam 7 hari terakhir.",
+  daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
+};
+
+export function getDatabaseErrorMessage(error: { message: string }): string {
+  return DATABASE_MESSAGES[error.message] ?? "Belum bisa menyimpan. Periksa koneksi internetmu, lalu coba lagi.";
+}
