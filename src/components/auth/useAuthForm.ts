@@ -1,0 +1,86 @@
+"use client";
+
+import { startTransition, useActionState, useState, type FormEvent } from "react";
+import type { FormState } from "@/lib/auth/actions";
+
+type Values<Name extends string> = Record<Name, string>;
+type Validators<Name extends string> = Record<Name, (value: string, all: Values<Name>) => string | undefined>;
+
+type Options<Name extends string> = {
+  action: (previous: FormState, formData: FormData) => Promise<FormState>;
+  initialValues: Values<Name>;
+  validators: Validators<Name>;
+};
+
+/**
+ * Logika bersama semua formulir autentikasi:
+ * - kesalahan diperiksa saat kolom ditinggalkan, dan hilang begitu pengguna mengetik lagi;
+ * - saat dikirim, kursor pindah ke kolom pertama yang bermasalah;
+ * - isian tidak hilang ketika server mengembalikan kesalahan.
+ */
+export function useAuthForm<Name extends string>({ action, initialValues, validators }: Options<Name>) {
+  const [values, setValues] = useState(initialValues);
+  // Kolom yang ada di sini sudah diperiksa di browser, jadi mengalahkan jawaban server yang lama.
+  const [checked, setChecked] = useState<Partial<Record<Name, string | undefined>>>({});
+  const [state, formAction, isPending] = useActionState(action, { status: "idle" } satisfies FormState as FormState);
+
+  const getError = (name: Name) => (name in checked ? checked[name] : state.fieldErrors?.[name]);
+
+  function setValue(name: Name, value: string) {
+    setValues((current) => ({ ...current, [name]: value }));
+    setChecked((current) => ({ ...current, [name]: undefined }));
+  }
+
+  function handleBlur(name: Name) {
+    // Kolom kosong yang hanya dilewati tidak langsung ditegur.
+    if (!values[name]) return;
+    setChecked((current) => ({ ...current, [name]: validators[name](values[name], values) }));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isPending) return;
+
+    const names = Object.keys(validators) as Name[];
+    const errors = Object.fromEntries(names.map((name) => [name, validators[name](values[name], values)])) as Partial<
+      Record<Name, string | undefined>
+    >;
+    const firstInvalid = names.find((name) => errors[name]);
+
+    if (firstInvalid) {
+      setChecked(errors);
+      const field = event.currentTarget.elements.namedItem(firstInvalid);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+
+    setChecked({});
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
+  return {
+    values,
+    state,
+    isPending,
+    /** Pasang pada <form>. */
+    formProps: { action: formAction, onSubmit: handleSubmit, noValidate: true },
+    /** Pasang pada input teks. */
+    field: (name: Name) => ({
+      name,
+      value: values[name],
+      error: getError(name),
+      required: true,
+      onChange: (event: { target: { value: string } }) => setValue(name, event.target.value),
+      onBlur: () => handleBlur(name),
+    }),
+    /** Pasang pada checkbox. Nilai "on" berarti dicentang. */
+    checkbox: (name: Name) => ({
+      name,
+      checked: values[name] === "on",
+      error: getError(name),
+      required: true,
+      onChange: (event: { target: { checked: boolean } }) => setValue(name, event.target.checked ? "on" : ""),
+    }),
+  };
+}

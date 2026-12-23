@@ -1,0 +1,65 @@
+/*
+ * DESIGN TOKEN BAKTI
+ * Satu-satunya tempat untuk mengatur warna aplikasi.
+ *
+ * Cara baca: light-dark(warna mode terang, warna mode gelap)
+ * Browser memilih salah satunya berdasarkan `color-scheme` di bawah.
+ */
+
+:root {
+  /* "Ikuti sistem": browser mengikuti pengaturan perangkat. */
+  color-scheme: light dark;
+
+  /* Latar */
+  --bg: light-dark(#f8f5ee, #17231d);
+  --surface: light-dark(#ffffff, #223129);
+  --surface-2: light-dark(#f1f1e8, #28392f);
+
+  /* Teks */
+  --text: light-dark(#25372e, #eff2eb);
+  --text-muted: light-dark(#52675a, #bccbc0);
+  --link: light-dark(#3f6b52, #a8bfa9);
+
+  /* Tombol utama */
+  --action: light-dark(#3f6b52, #a8bfa9);
+  --action-hover: light-dark(#345a45, #bacdba);
+  --on-action: light-dark(#ffffff, #17231d);
+
+  /* Garis */
+  --border: light-dark(#d6dfd4, #3c5344);
+  --input-border: light-dark(#718b78, #849f8b);
+
+  /* Merek dan ornamen */
+  --wordmark: light-dark(#356a4d, #eff2eb);
+  --sage-wash: light-dark(#a8bfa9, #5d7a66);
+  --gold: #dab97a;
+  --leaf-from: light-dark(#a8bfa9, #6f8f7a);
+  --leaf-to: light-dark(#6f8f7a, #3c5344);
+  --panel-from: light-dark(#dfe7dc, #223129);
+  --panel-to: light-dark(#bccdbb, #1b2a22);
+
+  /* Status: selalu dipasangkan dengan ikon dan teks, tidak hanya warna. */
+  --danger: light-dark(#a23b32, #f2aaa2);
+  --danger-bg: light-dark(#fbeeeb, #3b2725);
+  --success: light-dark(#2f6446, #b4d6bd);
+  --success-bg: light-dark(#e9f1e8, #22392c);
+  --notice: light-dark(#6f5213, #ecd3a2);
+  --notice-bg: light-dark(#faf1dc, #37301f);
+
+  /* Bentuk */
+  --radius-input: 12px;
+  --radius-button: 14px;
+  --shadow-soft: 0 8px 24px light-dark(rgb(37 55 46 / 0.12), rgb(0 0 0 / 0.3));
+
+  /* Gerak */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pilihan manual pengguna mengalahkan pengaturan perangkat. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
