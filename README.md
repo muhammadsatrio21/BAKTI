@@ -1,8 +1,8 @@
-# BAKTI
+# BHAKTI
 
-Aplikasi pembentukan karakter yang membantu keluarga membangun kebiasaan berbakti kepada orang tua.
+Aplikasi yang membantu keluarga membangun kebiasaan berbakti kepada orang tua. *Dari kebiasaan menjadi karakter.*
 
-Tahap ini berisi **Splash Screen dan modul Autentikasi**: masuk, daftar, lupa kata sandi, dan reset kata sandi.
+Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, jadwal salat, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
 
 ## 1. Menjalankan di komputer
 
@@ -41,9 +41,10 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
      Template bawaan juga berfungsi, asalkan tautan dibuka di browser yang sama.
 
-   > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BAKTI memakai email akun Supabase-mu. Lihat [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+   > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BHAKTI memakai email akun Supabase-mu. Lihat [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
-5. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
+5. Siapkan database: buka **SQL Editor**, lalu jalankan isi kedua berkas di `supabase/migrations/` satu per satu, sesuai urutan nama.
+6. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
 
@@ -51,7 +52,8 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 |---|---|
 | `npm run dev` | Menjalankan saat mengembangkan |
 | `npm run build` lalu `npm start` | Membuat dan menjalankan versi produksi |
-| `npm test` | Menguji aturan validasi |
+| `npm test` | Menguji validasi, level, dan jadwal salat |
+| `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security.sql` | Menguji hak akses database, lalu membatalkan semua data uji |
 | `npm run lint` dan `npm run typecheck` | Mencari kesalahan kode |
 
 ## 4. Peta folder
@@ -63,21 +65,25 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 | `src/app/(auth)/` | Halaman login, register, forgot-password, reset-password |
 | `src/app/auth/confirm/` | Penerima tautan dari email |
 | `src/app/api/auth/session/` | Memberi tahu splash screen halaman tujuannya |
-| `src/app/onboarding/`, `src/app/dashboard/` | Halaman sementara, sudah dilindungi login |
+| `src/app/onboarding/` | Pengaturan awal dan layar tunggu persetujuan wali |
+| `src/app/(main)/` | Halaman aplikasi: dashboard, missions, worship, family, profile, settings |
+| `src/features/` | Logika dan tampilan per fitur |
+| `src/components/navigation/` | Navigasi HP, tablet, dan desktop |
+| `supabase/migrations/` | Struktur database, aturan akses, dan katalog misi |
 | `src/components/brand/` | Logo, splash screen, ornamen |
 | `src/components/auth/` | Kerangka halaman dan formulir |
 | `src/components/ui/` | Tombol, input, checkbox, pesan |
 | `src/components/theme/` | Pengaturan tema |
 | `src/lib/auth/actions.ts` | Proses login, daftar, dan reset di server |
-| `src/lib/auth/session.ts` | Pemeriksa sesi. Pakai `requireUser()` di halaman privat baru. |
+| `src/lib/auth/session.ts` | Pemeriksa sesi. Untuk halaman aplikasi baru, pakai `requireAccount()` dari `src/features/profile/account.ts`. |
 | `src/lib/validations/auth.ts` | Aturan email, nama, dan kata sandi |
 | `src/proxy.ts` | Memperbarui sesi sebelum halaman dibuka |
 
 ## 5. Wajib sebelum dipakai pengguna sungguhan
 
 - Terbitkan Syarat & Ketentuan serta Kebijakan Privasi, lalu isi alamatnya di `src/lib/auth/legal.ts`.
-- Bangun onboarding dengan persetujuan orang tua/wali sebelum mengumpulkan data anak.
-- Atur pembatasan percobaan per pengguna. Semua permintaan ke Supabase datang dari server BAKTI, sehingga batas bawaan Supabase dihitung bersama untuk semua pengguna. Lihat [IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding).
+- Tinjau alur persetujuan wali. Usia dan status wali saat ini berdasarkan pengakuan pengguna, belum diverifikasi.
+- Atur pembatasan percobaan per pengguna. Semua permintaan ke Supabase datang dari server BHAKTI, sehingga batas bawaan Supabase dihitung bersama untuk semua pengguna. Lihat [IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding).
 - Pasang layanan email (SMTP) sendiri di Supabase.
 - Isi `SITE_URL` dengan alamat `https://` agar cookie sesi hanya dikirim lewat koneksi aman.
 

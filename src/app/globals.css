@@ -19,6 +19,12 @@
   --color-input-line: var(--input-border);
   --color-sage: var(--sage-wash);
   --color-gold: var(--gold);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-muted: var(--on-hero-muted);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-gold: var(--on-gold);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-success: var(--success);
@@ -28,6 +34,9 @@
 
   --radius-input: var(--radius-input);
   --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --radius-hero: var(--radius-hero);
+  --shadow-card: var(--shadow-card);
   --shadow-soft: var(--shadow-soft);
 
   --font-heading: var(--font-jakarta), system-ui, sans-serif;
@@ -67,7 +76,7 @@
     outline-offset: 2px;
   }
 
-  /* Isian otomatis browser tetap mengikuti tema BAKTI. */
+  /* Isian otomatis browser tetap mengikuti tema BHAKTI. */
   input:-webkit-autofill,
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--text);

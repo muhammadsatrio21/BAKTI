@@ -9,7 +9,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito" });
 
 export const metadata: Metadata = {
-  title: { default: "BAKTI", template: "%s | BAKTI" },
+  title: { default: "BHAKTI", template: "%s | BHAKTI" },
   description: "Dari kebiasaan menjadi karakter. Bangun kebiasaan berbakti kepada orang tua bersama keluarga.",
 };
 

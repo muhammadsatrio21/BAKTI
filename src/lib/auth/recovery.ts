@@ -7,7 +7,7 @@ import { sessionCookieOptions } from "./config";
  * Tanpa penanda ini, orang yang meminjam perangkat yang sedang login
  * tidak bisa mengganti kata sandi lewat /reset-password.
  */
-const RECOVERY_COOKIE = "bakti-reset";
+const RECOVERY_COOKIE = "bhakti-reset";
 const FIFTEEN_MINUTES = 60 * 15;
 
 export async function startRecovery(userId: string) {

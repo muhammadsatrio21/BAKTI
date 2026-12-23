@@ -1,4 +1,4 @@
-export const THEME_COOKIE = "bakti-tema";
+export const THEME_COOKIE = "bhakti-tema";
 
 export const THEMES = ["light", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];

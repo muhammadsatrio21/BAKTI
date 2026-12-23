@@ -28,12 +28,10 @@ export async function getSession(): Promise<SessionResult> {
 }
 
 /**
- * Status onboarding dibaca dari app_metadata, yang hanya bisa diubah oleh server.
- * Pengguna tidak dapat mengubahnya sendiri untuk melewati onboarding.
+ * Tujuan setelah masuk. Dashboard sendiri yang mengalihkan ke /onboarding
+ * jika profil belum lengkap (lihat requireAccount di features/profile/account.ts).
  */
-export const hasCompletedOnboarding = (user: User) => user.app_metadata.onboarding_completed === true;
-
-export const getHomePath = (user: User) => (hasCompletedOnboarding(user) ? "/dashboard" : "/onboarding");
+export const HOME_PATH = "/dashboard";
 
 /** Pasang di setiap halaman yang wajib login. */
 export async function requireUser(): Promise<User> {
@@ -46,5 +44,5 @@ export async function requireUser(): Promise<User> {
 /** Pasang di halaman login dan register. */
 export async function redirectIfSignedIn() {
   const session = await getSession();
-  if (session.status === "signed-in") redirect(getHomePath(session.user));
+  if (session.status === "signed-in") redirect(HOME_PATH);
 }

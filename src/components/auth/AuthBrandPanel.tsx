@@ -7,7 +7,7 @@ import { SageCircles } from "./AuthBackground";
 export function AuthBrandPanel() {
   return (
     <aside
-      aria-label="Tentang BAKTI"
+      aria-label="Tentang BHAKTI"
       className="sticky top-0 isolate hidden h-dvh flex-col justify-between overflow-hidden bg-linear-to-b from-(--panel-from) to-(--panel-to) p-[clamp(32px,4vw,64px)] lg:flex"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">

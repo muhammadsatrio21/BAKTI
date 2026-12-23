@@ -14,7 +14,7 @@ export function getCommonErrorMessage(error: AuthError): string {
       return "Email ini tidak dapat digunakan. Periksa penulisannya atau pakai email lain.";
     // Layanan email bawaan Supabase hanya mengirim ke anggota tim project. Solusinya: pasang SMTP sendiri.
     case "email_address_not_authorized":
-      return "Kami belum bisa mengirim email ke alamat ini. Coba lagi nanti atau hubungi pengelola BAKTI.";
+      return "Kami belum bisa mengirim email ke alamat ini. Coba lagi nanti atau hubungi pengelola BHAKTI.";
     default:
       return "Layanan sedang bermasalah. Periksa koneksi internetmu, lalu coba lagi.";
   }
@@ -23,6 +23,7 @@ export function getCommonErrorMessage(error: AuthError): string {
 /** Pesan yang dikirim lewat alamat halaman, misalnya /login?status=keluar. */
 export const PAGE_NOTICES = {
   "sandi-diperbarui": { tone: "success", text: "Kata sandi baru tersimpan. Silakan masuk." },
+  "akun-dihapus": { tone: "success", text: "Akunmu dan seluruh datanya sudah dihapus." },
   "tautan-tidak-valid": {
     tone: "error",
     text: "Tautan sudah kedaluwarsa atau pernah dipakai. Minta tautan baru untuk melanjutkan.",

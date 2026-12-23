@@ -5,14 +5,14 @@ const WORDMARK_URL = "url(/assets/brand/wordmark.png)";
 type WordmarkProps = { className?: string };
 
 /**
- * Tulisan "bakti" dari aset resmi. Gambarnya dipakai sebagai cetakan (mask),
+ * Tulisan "bhakti" dari aset resmi. Gambarnya dipakai sebagai cetakan (mask),
  * sehingga bentuk huruf tetap asli dan hanya warnanya yang mengikuti tema.
  */
 export function Wordmark({ className = "" }: WordmarkProps) {
   return (
     <span
       aria-hidden
-      className={`block aspect-[825/276] bg-(--wordmark) ${className}`}
+      className={`block aspect-[1019/276] bg-(--wordmark) ${className}`}
       style={{
         maskImage: WORDMARK_URL,
         WebkitMaskImage: WORDMARK_URL,
@@ -46,9 +46,9 @@ export function LogoIcon({ className = "", alt = "", sizes = "160px" }: LogoIcon
 export function BrandLogo({ size = "md" }: { size?: "md" | "lg" }) {
   const isLarge = size === "lg";
   return (
-    <span role="img" aria-label="bakti" className={`inline-flex items-center ${isLarge ? "gap-3" : "gap-2"}`}>
+    <span role="img" aria-label="bhakti" className={`inline-flex items-center ${isLarge ? "gap-3" : "gap-2"}`}>
       <LogoIcon className={isLarge ? "w-14" : "w-10"} sizes="56px" />
-      <Wordmark className={isLarge ? "w-26" : "w-[74px]"} />
+      <Wordmark className={isLarge ? "w-32" : "w-[92px]"} />
     </span>
   );
 }

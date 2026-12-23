@@ -38,7 +38,7 @@ export const validateCurrentPassword: Validator = (value) => {
   if (!value) return "Isi kata sandi.";
 };
 
-/** Untuk register dan reset: kebijakan kata sandi BAKTI. */
+/** Untuk register dan reset: kebijakan kata sandi BHAKTI. */
 export const validateNewPassword: Validator = (value) => {
   if (!value) return "Buat kata sandi.";
   if (value.length < PASSWORD_MIN_LENGTH) return `Kata sandi minimal ${PASSWORD_MIN_LENGTH} karakter.`;

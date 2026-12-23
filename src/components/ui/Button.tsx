@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { LoadingIndicator } from "./LoadingIndicator";
 
 type ButtonProps = ComponentProps<"button"> & {
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "danger";
   isLoading?: boolean;
   /** Teks pengganti selama permintaan berlangsung. */
   loadingText?: string;
@@ -11,6 +11,7 @@ type ButtonProps = ComponentProps<"button"> & {
 const VARIANTS = {
   primary: "bg-action text-on-action hover:bg-action-hover",
   secondary: "border border-input-line text-link hover:bg-surface-2",
+  danger: "border border-danger text-danger hover:bg-danger-bg",
 };
 
 export function Button({

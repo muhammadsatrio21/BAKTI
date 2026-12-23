@@ -13,7 +13,7 @@ type Options<Name extends string> = {
 };
 
 /**
- * Logika bersama semua formulir autentikasi:
+ * Logika bersama semua formulir (autentikasi, onboarding, pengaturan, dan lainnya):
  * - kesalahan diperiksa saat kolom ditinggalkan, dan hilang begitu pengguna mengetik lagi;
  * - saat dikirim, kursor pindah ke kolom pertama yang bermasalah;
  * - isian tidak hilang ketika server mengembalikan kesalahan.
@@ -50,7 +50,9 @@ export function useAuthForm<Name extends string>({ action, initialValues, valida
     if (firstInvalid) {
       setChecked(errors);
       const field = event.currentTarget.elements.namedItem(firstInvalid);
-      if (field instanceof HTMLElement) field.focus();
+      // Pilihan radio berupa kelompok, jadi kursor diarahkan ke pilihan pertama.
+      const target = field instanceof RadioNodeList ? field[0] : field;
+      if (target instanceof HTMLElement) target.focus();
       return;
     }
 

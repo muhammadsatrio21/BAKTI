@@ -58,9 +58,9 @@ export function SplashScreen() {
 
       {/* Baris tengah: logo selalu tepat di tengah layar. */}
       <h1 className="row-start-2 flex flex-col items-center pt-6">
-        <span className="sr-only">bakti</span>
+        <span className="sr-only">bhakti</span>
         <LogoIcon className="w-[clamp(112px,30vw,144px)] animate-logo-in short:w-24" />
-        <Wordmark className="mt-2 w-[clamp(106px,28.5vw,137px)] animate-fade-in [animation-delay:150ms] short:w-[91px]" />
+        <Wordmark className="mt-2 w-[clamp(130px,35vw,168px)] animate-fade-in [animation-delay:150ms] short:w-[112px]" />
       </h1>
 
       <div className="row-start-3 pt-7 pb-8 text-center">
@@ -77,7 +77,7 @@ export function SplashScreen() {
           // Baru terlihat jika pemeriksaan memakan waktu lebih dari satu detik.
           <div role="status" className="animate-fade-in text-link [animation-delay:1000ms]">
             <LoadingIndicator />
-            <span className="sr-only">Menyiapkan BAKTI</span>
+            <span className="sr-only">Menyiapkan BHAKTI</span>
           </div>
         )}
 

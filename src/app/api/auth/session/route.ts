@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getHomePath, getSession } from "@/lib/auth/session";
+import { HOME_PATH, getSession } from "@/lib/auth/session";
 
 /** Dipanggil splash screen untuk mengetahui halaman tujuan. Tidak mengirim data pengguna. */
 export async function GET() {
@@ -14,7 +14,7 @@ export async function GET() {
 
   const destination =
     session.status === "signed-in"
-      ? getHomePath(session.user)
+      ? HOME_PATH
       : hadSession
         ? "/login?status=sesi-berakhir"
         : "/login";

@@ -9,10 +9,11 @@ import {
   validateName,
   validateNewPassword,
 } from "@/lib/validations/auth";
+import { collectErrors, readText } from "@/lib/forms";
 import { getSiteUrl } from "./config";
 import { getCommonErrorMessage } from "./messages";
 import { endRecovery, isRecovering } from "./recovery";
-import { getHomePath, getSession } from "./session";
+import { HOME_PATH, getSession } from "./session";
 import { createSupabaseClient } from "./supabase";
 
 /**
@@ -32,17 +33,6 @@ const DEMO_STATE: FormState = {
   message: "Isian sudah benar. Karena ini mode demo, tidak ada akun yang diproses dan datamu tidak disimpan.",
 };
 
-const readText = (formData: FormData, name: string) => {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-};
-
-/** Mengumpulkan kesalahan kolom. Mengembalikan `null` jika semuanya valid. */
-function collectErrors(errors: Record<string, string | undefined>): FormState | null {
-  const found = Object.entries(errors).filter((entry): entry is [string, string] => Boolean(entry[1]));
-  return found.length ? { status: "error", fieldErrors: Object.fromEntries(found) } : null;
-}
-
 export async function login(_previous: FormState, formData: FormData): Promise<FormState> {
   const email = readText(formData, "email");
   const password = readText(formData, "password");
@@ -53,7 +43,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   const supabase = await createSupabaseClient();
   if (!supabase) return DEMO_STATE;
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+  const { error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
 
   if (error) {
     // Supabase baru mengirim kode ini setelah kata sandinya benar, jadi aman ditampilkan.
@@ -67,7 +57,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
     return { status: "error", message: getCommonErrorMessage(error) };
   }
 
-  redirect(getHomePath(data.user));
+  redirect(HOME_PATH);
 }
 
 export async function register(_previous: FormState, formData: FormData): Promise<FormState> {
@@ -107,7 +97,7 @@ export async function register(_previous: FormState, formData: FormData): Promis
   return {
     status: "success",
     message:
-      "Buka email dari BAKTI dan ketuk tautan verifikasinya. Belum ada? Periksa folder spam. Jika email ini pernah didaftarkan, silakan langsung masuk.",
+      "Buka email dari BHAKTI dan ketuk tautan verifikasinya. Belum ada? Periksa folder spam. Jika email ini pernah didaftarkan, silakan langsung masuk.",
   };
 }
 

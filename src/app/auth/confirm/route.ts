@@ -1,7 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { getHomePath } from "@/lib/auth/session";
+import { HOME_PATH } from "@/lib/auth/session";
 import { startRecovery } from "@/lib/auth/recovery";
 import { createSupabaseClient } from "@/lib/auth/supabase";
 
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type) {
     const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (error || !data.user) redirect(failurePath);
-    if (type !== "recovery") redirect(getHomePath(data.user));
+    if (type !== "recovery") redirect(HOME_PATH);
     await startRecovery(data.user.id);
     redirect("/reset-password");
   }
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     if (error || !data.user) redirect(failurePath);
     // Jenis tautan dipastikan oleh Supabase, bukan dari alamat yang bisa diubah.
     const { redirectType } = data as { redirectType?: string | null };
-    if (redirectType !== "recovery") redirect(getHomePath(data.user));
+    if (redirectType !== "recovery") redirect(HOME_PATH);
     await startRecovery(data.user.id);
     redirect("/reset-password");
   }

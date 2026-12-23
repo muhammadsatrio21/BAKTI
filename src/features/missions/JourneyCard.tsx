@@ -1,0 +1,43 @@
+import { SproutScene } from "@/components/brand/Illustrations";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { getLevel } from "./config";
+
+type JourneyCardProps = {
+  totalXp: number;
+  /** Ringkasan di bawah XP, misalnya "1 dari 3 misi selesai". */
+  summary?: string;
+  /** "hero" = kartu hijau tua, dipakai saat kartu jadwal salat tidak tampil. */
+  tone?: "soft" | "hero";
+};
+
+export function JourneyCard({ totalXp, summary, tone = "soft" }: JourneyCardProps) {
+  const level = getLevel(totalXp);
+  const isHero = tone === "hero";
+
+  return (
+    <section
+      aria-label="Perjalanan Bhakti"
+      className={`relative isolate overflow-hidden rounded-hero p-5 shadow-card sm:p-6 ${
+        isHero ? "bg-linear-to-br from-hero-from to-hero-to text-on-hero" : "border border-line bg-primary-soft"
+      }`}
+    >
+      <SproutScene level={level.number} className="absolute right-0 bottom-0 -z-10 h-full w-[46%] max-w-64" />
+      <div className="max-w-[60%]">
+        <p className="font-heading text-[32px] leading-none font-bold tracking-[-0.02em]">{totalXp} XP</p>
+        <p className="mt-2 font-semibold">
+          Level {level.number}: {level.name}
+        </p>
+        {summary && <p className={`text-[15px] ${isHero ? "text-on-hero-muted" : "text-muted"}`}>{summary}</p>}
+      </div>
+      <ProgressBar
+        percent={level.percent}
+        label={`Kemajuan level ${level.name}`}
+        tone={isHero ? "hero" : "default"}
+        className="mt-4 max-w-[60%]"
+      />
+      <p className={`mt-2 max-w-[60%] text-sm ${isHero ? "text-on-hero-muted" : "text-muted"}`}>
+        {level.next ? `${level.next.minXp - totalXp} XP lagi menuju ${level.next.name}` : "Kamu sudah di level tertinggi"}
+      </p>
+    </section>
+  );
+}
