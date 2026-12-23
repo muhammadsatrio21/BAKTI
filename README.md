@@ -40,6 +40,9 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
      | Reset password | `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` |
 
      Template bawaan juga berfungsi, asalkan tautan dibuka di browser yang sama.
+
+   > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BAKTI memakai email akun Supabase-mu. Lihat [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+
 5. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
