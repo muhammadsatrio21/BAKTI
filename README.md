@@ -31,7 +31,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 3. Isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dari tombol **Connect** di dashboard Supabase. Jangan memakai *secret key*.
 4. Di bagian **Authentication** dashboard Supabase:
    - **URL Configuration**: isi Site URL `http://localhost:3000`, lalu tambahkan `http://localhost:3000/**` ke Redirect URLs.
-   - **Email provider**: aktifkan *Confirm email*, dan atur panjang minimal kata sandi menjadi 8 dengan huruf dan angka.
+   - **Email provider**: matikan *Confirm email* agar pengguna baru langsung masuk tanpa verifikasi, dan atur panjang minimal kata sandi menjadi 8 dengan huruf dan angka.
    - **Email Templates** (disarankan, agar tautan bisa dibuka di perangkat mana pun). Ganti alamat tautannya:
 
      | Template | Alamat tautan |

@@ -86,14 +86,12 @@ export async function register(_previous: FormState, formData: FormData): Promis
     },
   });
 
-  // Email yang sudah terdaftar mendapat jawaban yang sama seperti pendaftaran baru.
-  if (error && error.code !== "user_already_exists") {
-    return { status: "error", message: getCommonErrorMessage(error) };
-  }
+  if (error) return { status: "error", message: getCommonErrorMessage(error) };
 
-  // Sesi langsung ada hanya jika verifikasi email dimatikan di Supabase.
+  // Verifikasi email dimatikan di Supabase, jadi pengguna baru langsung masuk.
   if (data.session) redirect("/onboarding");
 
+  // Hanya terpakai jika "Confirm email" dinyalakan lagi di Supabase.
   return {
     status: "success",
     message:

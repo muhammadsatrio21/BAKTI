@@ -10,6 +10,9 @@ export function getCommonErrorMessage(error: AuthError): string {
       return "Kata sandi ini mudah ditebak. Pilih kata sandi lain yang lebih panjang.";
     case "same_password":
       return "Pakai kata sandi yang berbeda dari sebelumnya.";
+    case "user_already_exists":
+    case "email_exists":
+      return "Email ini sudah terdaftar. Silakan masuk, atau pakai email lain.";
     case "email_address_invalid":
       return "Email ini tidak dapat digunakan. Periksa penulisannya atau pakai email lain.";
     // Layanan email bawaan Supabase hanya mengirim ke anggota tim project. Solusinya: pasang SMTP sendiri.
