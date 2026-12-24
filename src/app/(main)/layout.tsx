@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { MainNavigation } from "@/components/navigation/MainNavigation";
+import { ExperienceRoot } from "@/features/personalization/ExperienceRoot";
 
 /** Kerangka semua halaman aplikasi. Setiap halaman tetap memanggil requireAccount() sendiri. */
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="reading-shell md:pl-22 lg:pl-58 xl:pl-66">
+    <ExperienceRoot className="reading-shell md:pl-22 lg:pl-58 xl:pl-66">
       <a
         href="#konten"
         className="fixed top-2 left-2 z-30 -translate-y-20 rounded-button bg-action px-4 py-3 font-semibold text-on-action focus:translate-y-0"
@@ -19,6 +20,6 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         {/* Setiap halaman baru muncul perlahan. Elemen yang sudah tampil tidak dianimasikan ulang. */}
         <div className="mx-auto max-w-page *:animate-page-in">{children}</div>
       </main>
-    </div>
+    </ExperienceRoot>
   );
 }

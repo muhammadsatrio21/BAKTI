@@ -30,7 +30,7 @@ export function DeleteAccountForm() {
 
   return (
     <form {...formProps} className="space-y-4 rounded-input bg-surface-2 p-4">
-      <p className="text-[15px]">
+      <p className="text-[0.9375rem]">
         Akun, misi, XP, dan semua catatanmu akan dihapus permanen. Akun anak yang kamu dampingi ikut terkunci sampai ada wali
         lain yang menyetujui.
       </p>

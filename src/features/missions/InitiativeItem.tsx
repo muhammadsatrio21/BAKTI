@@ -14,7 +14,7 @@ export function InitiativeItem({ item, owner, children }: { item: Initiative; ow
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{item.title}</p>
         <p className="text-sm text-muted">{details}</p>
-        {item.note && <p className="mt-2 text-[15px] break-words whitespace-pre-line">{item.note}</p>}
+        {item.note && <p className="mt-2 text-[0.9375rem] break-words whitespace-pre-line">{item.note}</p>}
         {children}
       </div>
     </li>

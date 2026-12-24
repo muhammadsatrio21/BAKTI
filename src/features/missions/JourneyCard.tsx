@@ -26,11 +26,11 @@ export function JourneyCard({ totalXp, summary, tone = "soft", className = "" }:
     >
       <SproutScene level={level.number} className="absolute right-0 bottom-0 -z-10 h-full max-h-56 w-[44%] max-w-64" />
       <div className="max-w-[64%]">
-        <p className="font-heading text-[32px] leading-none font-bold tracking-[-0.02em]">{totalXp} XP</p>
+        <p className="font-heading text-[2rem] leading-none font-bold tracking-[-0.02em]">{totalXp} XP</p>
         <p className="mt-2 font-semibold">
           Level {level.number}: {level.name}
         </p>
-        {summary && <p className={`text-[15px] ${isHero ? "text-on-hero-muted" : "text-muted"}`}>{summary}</p>}
+        {summary && <p className={`text-[0.9375rem] ${isHero ? "text-on-hero-muted" : "text-muted"}`}>{summary}</p>}
       </div>
       <ProgressBar
         percent={level.percent}

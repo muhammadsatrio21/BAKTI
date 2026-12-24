@@ -21,11 +21,11 @@ export function AuthHeader({ title, subtitle, focusOnMount = false }: AuthHeader
       <h1
         ref={headingRef}
         tabIndex={focusOnMount ? -1 : undefined}
-        className="font-heading text-[30px] leading-tight font-semibold tracking-[-0.02em] outline-none sm:text-[34px]"
+        className="font-heading text-[1.875rem] leading-tight font-semibold tracking-[-0.02em] outline-none sm:text-[2.125rem]"
       >
         {title}
       </h1>
-      <p className="mt-1.5 text-[17px] leading-relaxed text-pretty text-muted">{subtitle}</p>
+      <p className="mt-1.5 text-[1.0625rem] leading-relaxed text-pretty text-muted">{subtitle}</p>
     </header>
   );
 }

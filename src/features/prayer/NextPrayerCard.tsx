@@ -49,7 +49,7 @@ export function NextPrayerCard({ prayers, city, now: initialNow, href }: NextPra
     >
       <MosqueScene className="absolute right-0 bottom-0 -z-10 h-full max-h-72 w-[52%] max-w-96" />
       <p className="font-heading text-lg font-semibold">Salat berikutnya</p>
-      <p className="mt-1 font-heading text-[40px] leading-none font-bold tracking-[-0.02em]">{next?.name ?? "Memuat"}</p>
+      <p className="mt-1 font-heading text-[2.5rem] leading-none font-bold tracking-[-0.02em]">{next?.name ?? "Memuat"}</p>
       <p className="mt-2 text-on-hero-muted">
         {next && `Pukul ${next.clock}, `}
         {city}

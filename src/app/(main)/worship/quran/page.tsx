@@ -107,10 +107,10 @@ function ListItem({ number, href, title, detail, arabicName }: ListItemProps) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-heading font-semibold group-hover:text-link">{title}</span>
-          <span className="block text-[15px] text-muted">{detail}</span>
+          <span className="block text-[0.9375rem] text-muted">{detail}</span>
         </span>
         {arabicName ? (
-          <span lang="ar" dir="rtl" className="shrink-0 font-arabic text-[22px] leading-[1.9] text-link">
+          <span lang="ar" dir="rtl" className="shrink-0 font-arabic text-[1.375rem] leading-[1.9] text-link">
             {arabicName}
           </span>
         ) : (

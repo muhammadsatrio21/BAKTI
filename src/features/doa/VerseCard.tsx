@@ -10,7 +10,7 @@ export function VerseCard({ verse }: { verse: VerseKey }) {
       <figcaption className="font-heading font-semibold text-link">{source}</figcaption>
       {VERSES_REVIEWED ? (
         <>
-          <p lang="ar" dir="rtl" className="mt-4 font-arabic text-[28px] leading-[2.1]">
+          <p lang="ar" dir="rtl" className="mt-4 font-arabic text-[1.75rem] leading-[2.1]">
             {arabic}
           </p>
           <blockquote className="mt-4 border-t border-line pt-4 leading-relaxed">{translation}</blockquote>

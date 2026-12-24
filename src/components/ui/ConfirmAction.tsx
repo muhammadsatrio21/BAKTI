@@ -31,7 +31,7 @@ export function ConfirmAction({ label, question, confirmLabel, action }: Confirm
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 text-[15px] font-semibold text-danger underline-offset-4 hover:underline"
+        className="-ml-2 inline-flex min-h-11 items-center rounded-md px-2 text-[0.9375rem] font-semibold text-danger underline-offset-4 hover:underline"
       >
         {label}
       </button>
@@ -40,7 +40,7 @@ export function ConfirmAction({ label, question, confirmLabel, action }: Confirm
 
   return (
     <div role="group" aria-label={label} className="mt-2 space-y-3 rounded-input bg-surface-2 p-4">
-      <p className="text-[15px]">{question}</p>
+      <p className="text-[0.9375rem]">{question}</p>
       {error && <FormAlert tone="error">{error}</FormAlert>}
       <div className="grid gap-2.5 sm:grid-cols-2">
         <Button variant="secondary" autoFocus onClick={() => setIsOpen(false)} disabled={isPending}>

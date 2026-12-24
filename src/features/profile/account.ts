@@ -4,7 +4,17 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { createSupabaseClient } from "@/lib/auth/supabase";
-import type { AgeGroup, Avatar, ContentPreference, FamilyContext, Mode } from "./options";
+import {
+  isGrownUp,
+  type AgeGroup,
+  type Avatar,
+  type ContentPreference,
+  type FamilyContext,
+  type Goal,
+  type Mode,
+  type Motion,
+  type TextSize,
+} from "./options";
 
 export type Profile = {
   mode: Mode;
@@ -20,6 +30,11 @@ export type Preferences = {
   city: string | null;
   prayer_method: string;
   timezone: string;
+  /** `null` jika langkah tujuan belum pernah dibuka. */
+  goals: Goal[] | null;
+  /** `null` berarti mengikuti bawaan kelompok usia. */
+  text_size: TextSize | null;
+  motion: Motion | null;
 };
 
 export type Account = {
@@ -50,7 +65,7 @@ export const getAccount = cache(async (): Promise<Account> => {
       .maybeSingle<Profile>(),
     supabase
       .from("user_preferences")
-      .select("content, family_context, city, prayer_method, timezone")
+      .select("content, family_context, city, prayer_method, timezone, goals, text_size, motion")
       .eq("user_id", user.id)
       .maybeSingle<Preferences>(),
     supabase.from("guardian_links").select("child_id").eq("child_id", user.id).maybeSingle(),
@@ -64,7 +79,7 @@ export const getAccount = cache(async (): Promise<Account> => {
     user,
     profile: profile.data,
     preferences: preferences.data,
-    isActive: profile.data?.age_group === "adult" || link.data !== null,
+    isActive: (profile.data !== null && isGrownUp(profile.data.age_group)) || link.data !== null,
   };
 });
 

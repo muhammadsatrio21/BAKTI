@@ -9,8 +9,8 @@ export function InitiativeLink() {
     >
       <SquarePlus aria-hidden size={28} strokeWidth={1.6} className="shrink-0 text-link" />
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-[17px] font-semibold">Bhakti Tanpa Disuruh</span>
-        <span className="block text-[15px] text-muted">Catat kebaikanmu sendiri</span>
+        <span className="block font-heading text-[1.0625rem] font-semibold">Bhakti Tanpa Disuruh</span>
+        <span className="block text-[0.9375rem] text-muted">Catat kebaikanmu sendiri</span>
       </span>
       <ChevronRight aria-hidden size={22} className="nudge shrink-0 text-link" />
     </Link>

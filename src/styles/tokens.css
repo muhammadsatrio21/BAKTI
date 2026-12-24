@@ -48,6 +48,7 @@
   --gold: #dab97a;
   --leaf-from: light-dark(#a8bfa9, #6f8f7a);
   --leaf-to: light-dark(#6f8f7a, #3c5344);
+  --figure-arch: light-dark(#e8ecdf, #3a5746);
   --panel-from: light-dark(#dfe7dc, #223129);
   --panel-to: light-dark(#bccdbb, #1b2a22);
 

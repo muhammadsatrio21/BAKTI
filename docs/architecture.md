@@ -8,12 +8,22 @@ Splash → Masuk/Daftar → Onboarding → Beranda.
 
 ## Akun di bawah 18 tahun
 
-1. Anak mendaftar, lalu memilih mode dan kelompok usia. Belum ada data lain yang diminta.
+1. Anak mendaftar, lalu memilih kelompok usia. Belum ada data lain yang diminta.
 2. Anak membuat kode 8 karakter yang berlaku 24 jam dan sekali pakai.
 3. Wali masuk dengan akunnya sendiri, membuka **Keluarga**, memasukkan kode, memeriksa nama anak, lalu menyetujui.
 4. Persetujuan dicatat di `consent_records`. Wali bisa mencabutnya kapan saja, dan akun anak langsung terkunci.
 
-Aturan ini dijaga di database (`private.is_active`), jadi tidak bisa dilewati dari browser. Kelompok usia tidak bisa diubah setelah disimpan. Jika salah pilih, akun perlu dihapus dan didaftarkan ulang.
+Aturan ini dijaga di database (`private.is_active`), jadi tidak bisa dilewati dari browser.
+
+### Mengganti kelompok usia
+
+| Siapa | Di mana | Aturan |
+|---|---|---|
+| Pengguna 18 tahun ke atas | Pengaturan > Kelompok usia | Bebas antara Dewasa dan Lansia. Pindah ke usia anak langsung mengunci akun sampai wali menyetujui, dan ditolak jika ia masih menjadi wali. |
+| Anak dan remaja | Tidak bisa sendiri | Minta wali. Saat belum disetujui dan salah pilih, hapus akun lalu daftar ulang. |
+| Wali | Keluarga > Ganti kelompok usia | Bisa mengubah usia anaknya. Memilih 18 tahun ke atas melepas hubungan wali, dan tercatat sebagai `released` di `consent_records`. |
+
+XP, riwayat, dan catatan tidak berubah. Hanya misi hari ini yang belum selesai dipilih ulang. Aturannya ada di `set_my_age_group()` dan `set_child_age_group()`.
 
 Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 
@@ -21,7 +31,7 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 
 | Tabel | Isi | Siapa yang bisa membaca |
 |---|---|---|
-| `profiles`, `user_preferences` | Mode, usia, nama tampilan, konten, kota | Pemilik |
+| `profiles`, `user_preferences` | Peran, usia, nama tampilan, konten, kota, tujuan, ukuran teks, animasi | Pemilik |
 | `guardian_invites` | Kode wali | Tidak ada, hanya lewat fungsi |
 | `guardian_links`, `consent_records` | Hubungan dan riwayat persetujuan | Anak dan walinya |
 | `mission_templates`, `xp_rules` | Katalog misi dan besar XP | Semua yang sudah masuk |
@@ -38,6 +48,15 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 XP hanya bisa ditulis oleh fungsi database. Kunci unik `(user_id, source)` membuat XP untuk kegiatan yang sama tidak mungkin tercatat dua kali.
 
 **Mengubah misi atau XP:** ubah tabel `mission_templates` atau `xp_rules` di Table Editor Supabase. Kode aplikasi tidak perlu disentuh.
+
+## Pengalaman per usia
+
+Aplikasinya satu untuk semua usia. `src/features/personalization/config.ts` mengatur yang berbeda untuk Anak, Remaja, Dewasa, dan Lansia: susunan Beranda, pintasan, sapaan, pelajaran yang disarankan, dan ukuran teks bawaan. Menambah atau memindah bagian Beranda cukup di berkas itu.
+
+- `age_group` hanya soal usia. Peran (`mode`) terpisah, opsional, dan tidak memberi hak akses.
+- Misi dipilih di database oleh `private.pick_template()`. Misi yang `age_groups`-nya hanya satu dan misi yang sesuai tujuan pengguna (`goals`) lebih sering muncul.
+- Lansia mendapat dua misi per hari. Lansia yang tidak menjawab keadaan keluarganya hanya menerima misi yang juga pas jika orang tuanya sudah wafat.
+- Ukuran teks dan animasi disimpan di `user_preferences`, dibawa oleh `ExperienceRoot`, lalu dibaca `globals.css` lewat `html:has(...)`. Karena itu ukuran huruf ditulis dalam `rem`, bukan `px`.
 
 ## Jadwal salat
 

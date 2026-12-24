@@ -58,7 +58,7 @@ export default async function DoaPage() {
         {isIslamic && (
           <div className="space-y-4">
             <HeroScene image={SCENES.prayer}>
-              <h2 className="font-heading text-[22px] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[30px]">
+              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[1.875rem]">
                 Doa untuk orang tua
               </h2>
               <Link
@@ -100,7 +100,7 @@ export default async function DoaPage() {
                     ) : (
                       <p className="flex min-h-11 items-center leading-snug font-semibold">{title}</p>
                     )}
-                    <p className="text-[15px] text-muted tabular-nums">
+                    <p className="text-[0.9375rem] text-muted tabular-nums">
                       {formatTime(at_time)}, {REPEATS[repeats].label.toLowerCase()}
                     </p>
                   </div>

@@ -1,20 +1,43 @@
 /** Pilihan profil. Nilainya harus sama dengan aturan `check` di database. */
 
+/** Peran bersifat opsional dan tidak memberi hak akses apa pun. */
 export const MODES = {
-  individual: { label: "Individu", description: "Untuk membangun kebiasaan baikku sendiri." },
-  child: { label: "Anak dengan pendampingan", description: "Dipakai anak bersama orang tua atau wali." },
-  guardian: { label: "Orang tua atau wali", description: "Mendampingi anak dan ikut bertumbuh." },
-  student: { label: "Siswa atau santri", description: "Untuk pelajar di sekolah atau pesantren." },
-  educator: {
-    label: "Guru atau pengurus",
-    description: "Dimulai sebagai akun pribadi. Akses sekolah atau pesantren nanti lewat undangan resmi.",
-  },
+  individual: { label: "Umum", description: "Tidak memilih peran tertentu." },
+  child: { label: "Anak dengan pendampingan" },
+  student: { label: "Pelajar" },
+  santri: { label: "Santri atau santriwati" },
+  university: { label: "Mahasiswa" },
+  worker: { label: "Pekerja" },
+  guardian: { label: "Orang tua atau wali" },
+  educator: { label: "Pendidik" },
 } as const;
 
+/** Rentang usia. Kuncinya tersimpan di database, jadi jangan diganti. */
 export const AGE_GROUPS = {
-  under_13: { label: "Di bawah 13 tahun" },
-  teen: { label: "13 sampai 17 tahun" },
-  adult: { label: "18 tahun ke atas" },
+  under_13: { label: "Anak", range: "6–12 tahun" },
+  teen: { label: "Remaja", range: "13–17 tahun" },
+  adult: { label: "Dewasa", range: "18–59 tahun" },
+  senior: { label: "Lansia", range: "60+ tahun" },
+} as const;
+
+export const GOALS = {
+  bakti: { label: "Lebih berbakti kepada orang tua" },
+  akhlak: { label: "Memperbaiki akhlak" },
+  ibadah: { label: "Membangun kebiasaan ibadah" },
+  keluarga: { label: "Lebih dekat dengan keluarga" },
+  tantangan: { label: "Mengikuti tantangan kebaikan" },
+} as const;
+
+export const TEXT_SIZES = {
+  normal: { label: "Normal" },
+  large: { label: "Besar" },
+  xlarge: { label: "Sangat besar" },
+} as const;
+
+export const MOTIONS = {
+  normal: { label: "Normal" },
+  minimal: { label: "Minimal", description: "Tanpa animasi pembuka." },
+  reduced: { label: "Dikurangi", description: "Hampir tanpa gerakan." },
 } as const;
 
 export const CONTENT_PREFERENCES = {
@@ -40,6 +63,9 @@ export const AVATARS = {
 
 export type Mode = keyof typeof MODES;
 export type AgeGroup = keyof typeof AGE_GROUPS;
+export type Goal = keyof typeof GOALS;
+export type TextSize = keyof typeof TEXT_SIZES;
+export type Motion = keyof typeof MOTIONS;
 export type ContentPreference = keyof typeof CONTENT_PREFERENCES;
 export type FamilyContext = keyof typeof FAMILY_CONTEXTS;
 export type Avatar = keyof typeof AVATARS;
@@ -50,14 +76,20 @@ export const isOption = <T extends object>(options: T, value: string): value is 
 export const requireOption = (options: object, message: string) => (value: string) =>
   isOption(options, value) ? undefined : message;
 
-/** Mode dan usia harus cocok. Database memeriksa aturan yang sama. */
-export function validateAgeForMode(ageGroup: string, mode: string): string | undefined {
-  if (!isOption(AGE_GROUPS, ageGroup)) return "Pilih kelompok usia.";
-  if (mode === "child" && ageGroup === "adult") return "Mode anak dengan pendampingan untuk usia di bawah 18 tahun.";
-  if ((mode === "guardian" || mode === "educator") && ageGroup !== "adult") {
-    return "Mode ini untuk usia 18 tahun ke atas.";
-  }
+/** 18 tahun ke atas. Database memakai aturan yang sama di private.is_grown_up. */
+export const isGrownUp = (ageGroup: AgeGroup) => ageGroup === "adult" || ageGroup === "senior";
+
+export const getAgeLabel = (ageGroup: AgeGroup) => `${AGE_GROUPS[ageGroup].label}, ${AGE_GROUPS[ageGroup].range}`;
+
+/** Peran yang bisa dipilih pada usia ini. Database memeriksa aturan yang sama (profiles_mode_age_check). */
+export function isModeForAge(mode: Mode, ageGroup: AgeGroup): boolean {
+  if (mode === "child") return !isGrownUp(ageGroup);
+  if (mode === "guardian" || mode === "educator") return isGrownUp(ageGroup);
+  if (mode === "university" || mode === "worker") return ageGroup !== "under_13";
+  return true;
 }
+
+export const getDefaultMode = (ageGroup: AgeGroup): Mode => (ageGroup === "under_13" ? "child" : "individual");
 
 export function validateDisplayName(value: string): string | undefined {
   const name = value.trim();

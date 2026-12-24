@@ -63,7 +63,7 @@ export default async function BookmarksPage() {
                           <span className="font-heading font-semibold text-link underline-offset-4 group-hover:underline">
                             {name}
                           </span>
-                          <span className="text-[15px] text-muted">
+                          <span className="text-[0.9375rem] text-muted">
                             Ayat {ayah} dari {ayahCount}
                           </span>
                         </span>

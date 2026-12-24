@@ -33,7 +33,7 @@ export default async function MissionDetailPage({ params }: PageProps<"/missions
           <div className="flex flex-wrap items-center gap-3">
             <Icon aria-hidden size={30} strokeWidth={1.6} className="text-link" />
             <XpBadge xp={mission.xp} />
-            <span className="inline-flex items-center gap-1.5 text-[15px] text-muted">
+            <span className="inline-flex items-center gap-1.5 text-[0.9375rem] text-muted">
               <Clock aria-hidden size={17} />
               Sekitar {mission.minutes} menit
             </span>

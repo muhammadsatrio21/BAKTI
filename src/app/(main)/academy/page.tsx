@@ -11,21 +11,14 @@ import { LinkRow } from "@/components/ui/LinkRow";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getLessonProgress } from "@/features/academy/data";
 import { CATEGORIES, LESSONS, getLessonPercent } from "@/features/academy/lessons";
+import { getRecommendedLessons } from "@/features/personalization/config";
 import { requireAccount } from "@/features/profile/account";
 import { isOption } from "@/features/profile/options";
 
 export const metadata: Metadata = { title: "Bhakti Academy" };
 
-/** Pelajaran pertama yang disarankan, sesuai kondisi keluarga. */
-const FIRST_LESSON = {
-  together: "memahami-kebutuhan",
-  apart: "hadir-dari-jauh",
-  passed: "mengenang-orang-tua",
-  unspecified: "adab-sehari-hari",
-} as const;
-
 export default async function AcademyPage({ searchParams }: PageProps<"/academy">) {
-  const { preferences } = await requireAccount();
+  const { profile, preferences } = await requireAccount();
   const { kategori } = await searchParams;
   const category = typeof kategori === "string" && isOption(CATEGORIES, kategori) ? kategori : undefined;
 
@@ -35,10 +28,13 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
     ({ lesson_id, completed_at }) => !completed_at && Object.hasOwn(LESSONS, lesson_id),
   )?.lesson_id;
 
-  const suggested = FIRST_LESSON[preferences.family_context];
-  const startId =
-    currentId ?? [suggested, ...Object.keys(LESSONS)].find((id) => !progressById.get(id)?.completed_at) ?? suggested;
-  const lessons = Object.entries(LESSONS).filter(([, lesson]) => !category || lesson.category === category);
+  const recommended = getRecommendedLessons(profile.age_group, preferences.family_context);
+  // Pelajaran yang disarankan di depan, sisanya mengikuti urutan materi.
+  const ordered = [...new Set([...recommended, ...Object.keys(LESSONS)])];
+  const startId = currentId ?? ordered.find((id) => !progressById.get(id)?.completed_at) ?? ordered[0];
+  const lessons = ordered
+    .map((id) => [id, LESSONS[id]] as const)
+    .filter(([, lesson]) => !category || lesson.category === category);
 
   return (
     <>
@@ -46,8 +42,8 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="space-y-8">
           <HeroScene image={SCENES.companion}>
-            <h2 className="font-heading text-xl leading-tight font-semibold @max-[250px]:text-base @md:text-[30px]">
-              Belajar mendampingi orang tua
+            <h2 className="font-heading text-xl leading-tight font-semibold @max-[250px]:text-base @md:text-[1.875rem]">
+              {profile.age_group === "under_13" ? "Belajar menyayangi orang tua" : "Belajar mendampingi orang tua"}
             </h2>
             <Link
               href={`/academy/${startId}`}
@@ -82,14 +78,16 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
               >
                 <BooksSprout className="w-24 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-lg leading-snug font-semibold">{LESSONS[currentId].title}</span>
+                  <span className="block font-heading text-lg leading-snug font-semibold">
+                    {LESSONS[currentId].title}
+                  </span>
                   <span className="mt-3 flex items-center gap-3">
                     <ProgressBar
                       percent={getLessonPercent(LESSONS[currentId], progressById.get(currentId))}
                       label={`Kemajuan ${LESSONS[currentId].title}`}
                       className="flex-1"
                     />
-                    <span className="text-[15px] tabular-nums">
+                    <span className="text-[0.9375rem] tabular-nums">
                       {getLessonPercent(LESSONS[currentId], progressById.get(currentId))}%
                     </span>
                   </span>
@@ -122,7 +120,11 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
                     Icon={percent === 100 ? CircleCheck : CATEGORIES[lesson.category].Icon}
                     label={lesson.title}
                     description={
-                      percent === 100 ? "Selesai" : percent > 0 ? `${percent}% selesai` : `Sekitar ${lesson.minutes} menit`
+                      percent === 100
+                        ? "Selesai"
+                        : percent > 0
+                          ? `${percent}% selesai`
+                          : `${recommended.includes(id) ? "Disarankan, sekitar" : "Sekitar"} ${lesson.minutes} menit`
                     }
                   />
                 </li>

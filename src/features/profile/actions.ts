@@ -1,5 +1,6 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { findCity } from "@/features/prayer/cities";
@@ -9,38 +10,126 @@ import { getCommonErrorMessage } from "@/lib/auth/messages";
 import { requireUser } from "@/lib/auth/session";
 import { getDatabaseErrorMessage } from "@/lib/database/errors";
 import { collectErrors, readText } from "@/lib/forms";
-import { requireDatabase } from "./account";
+import { getAccount, requireAccount, requireDatabase } from "./account";
 import {
+  AGE_GROUPS,
   AVATARS,
   CONTENT_PREFERENCES,
   FAMILY_CONTEXTS,
+  GOALS,
   MODES,
+  MOTIONS,
+  TEXT_SIZES,
+  getDefaultMode,
+  isGrownUp,
+  isModeForAge,
   isOption,
   requireOption,
-  validateAgeForMode,
   validateDisplayName,
+  type Goal,
 } from "./options";
 
 const SAVED: FormState = { status: "success", message: "Perubahan tersimpan." };
 
-/** Onboarding langkah 1. Hanya mode dan kelompok usia, tanpa tanggal lahir. */
-export async function saveIdentity(_previous: FormState, formData: FormData): Promise<FormState> {
-  const mode = readText(formData, "mode");
-  const ageGroup = readText(formData, "age_group");
+const validateAgeGroup = requireOption(AGE_GROUPS, "Pilih kelompok usiamu.");
 
-  const invalid = collectErrors({
-    mode: requireOption(MODES, "Pilih mode penggunaan.")(mode),
-    age_group: validateAgeForMode(ageGroup, mode),
-  });
-  if (invalid) return invalid;
+/** Onboarding langkah 1. Hanya kelompok usia, tanpa tanggal lahir. */
+export async function saveAgeGroup(_previous: FormState, formData: FormData): Promise<FormState> {
+  const ageGroup = readText(formData, "age_group");
+  if (!isOption(AGE_GROUPS, ageGroup)) {
+    return { status: "error", fieldErrors: { age_group: validateAgeGroup(ageGroup) ?? "" } };
+  }
 
   const user = await requireUser();
   const supabase = await requireDatabase();
-  const { error } = await supabase.from("profiles").insert({ user_id: user.id, mode, age_group: ageGroup });
+  const { error } = await supabase
+    .from("profiles")
+    .insert({ user_id: user.id, mode: getDefaultMode(ageGroup), age_group: ageGroup });
   // 23505 = profil sudah ada, misalnya karena tombol tertekan dua kali.
   if (error && error.code !== "23505") return { status: "error", message: getDatabaseErrorMessage(error) };
 
+  revalidatePath("/", "layout");
   redirect("/onboarding");
+}
+
+/** Mengganti kelompok usia di Pengaturan. Aturannya dijaga oleh set_my_age_group() di database. */
+export async function changeAgeGroup(_previous: FormState, formData: FormData): Promise<FormState> {
+  const ageGroup = readText(formData, "age_group");
+  if (!isOption(AGE_GROUPS, ageGroup)) {
+    return { status: "error", fieldErrors: { age_group: validateAgeGroup(ageGroup) ?? "" } };
+  }
+  const { profile } = await requireAccount();
+  // Akun dewasa yang pindah ke usia anak langsung terkunci, jadi pengguna harus menyetujuinya dulu.
+  if (isGrownUp(profile.age_group) && !isGrownUp(ageGroup) && formData.get("understands_lock") !== "on") {
+    return { status: "error", fieldErrors: { understands_lock: "Centang untuk melanjutkan." } };
+  }
+
+  const supabase = await requireDatabase();
+  const { error } = await supabase.rpc("set_my_age_group", { p_age_group: ageGroup });
+  if (error) return { status: "error", message: getDatabaseErrorMessage(error) };
+
+  revalidatePath("/", "layout");
+  if (!isGrownUp(ageGroup)) redirect("/onboarding");
+  return { status: "success", message: "Kelompok usia diganti. Riwayat dan XP kamu tetap ada." };
+}
+
+/** Menandai onboarding selesai, kecuali masih ada jadwal salat yang perlu diatur. */
+async function finishPreferences(supabase: SupabaseClient, userId: string, content: string): Promise<FormState | null> {
+  if (content !== "universal") return null;
+  const { error } = await supabase
+    .from("profiles")
+    .update({ onboarding_completed_at: new Date().toISOString() })
+    .eq("user_id", userId);
+  return error ? { status: "error", message: getDatabaseErrorMessage(error) } : null;
+}
+
+/** Peran dan tujuan. Keduanya opsional, di onboarding langkah 3 dan di Pengaturan. */
+export async function savePreferences(_previous: FormState, formData: FormData): Promise<FormState> {
+  const { user, profile, preferences } = await getAccount();
+  if (!profile || !preferences) redirect("/onboarding");
+  const isOnboarding = readText(formData, "source") === "onboarding";
+  const isSkipped = formData.has("skip");
+  const mode = readText(formData, "mode");
+  const goals = formData
+    .getAll("goals")
+    .filter((goal): goal is Goal => typeof goal === "string" && isOption(GOALS, goal));
+
+  if (!isSkipped && (!isOption(MODES, mode) || !isModeForAge(mode, profile.age_group))) {
+    return { status: "error", fieldErrors: { mode: "Pilih peran yang sesuai usiamu." } };
+  }
+
+  const supabase = await requireDatabase();
+  const saved = await supabase
+    .from("user_preferences")
+    .update({ goals: isSkipped ? [] : goals })
+    .eq("user_id", user.id);
+  if (saved.error) return { status: "error", message: getDatabaseErrorMessage(saved.error) };
+  if (!isSkipped) {
+    const { error } = await supabase.from("profiles").update({ mode }).eq("user_id", user.id);
+    if (error) return { status: "error", message: getDatabaseErrorMessage(error) };
+  }
+
+  if (isOnboarding) {
+    const failed = await finishPreferences(supabase, user.id, preferences.content);
+    if (failed) return failed;
+    redirect(preferences.content === "universal" ? "/onboarding/selesai" : "/onboarding");
+  }
+  revalidatePath("/", "layout");
+  return SAVED;
+}
+
+/** Ukuran teks dan animasi. Berlaku di semua perangkat yang memakai akun ini. */
+export async function saveAccessibility(textSize: string, motion: string): Promise<{ error?: string }> {
+  const { user } = await requireAccount();
+  if (!isOption(TEXT_SIZES, textSize) || !isOption(MOTIONS, motion)) return { error: "Pilihan ini tidak tersedia." };
+  const supabase = await requireDatabase();
+  const { error } = await supabase
+    .from("user_preferences")
+    .update({ text_size: textSize, motion })
+    .eq("user_id", user.id);
+  if (error) return { error: getDatabaseErrorMessage(error) };
+  revalidatePath("/", "layout");
+  return {};
 }
 
 /** Dipakai di onboarding langkah 2 dan di halaman pengaturan. */
@@ -67,24 +156,15 @@ export async function savePersonalization(_previous: FormState, formData: FormDa
     .upsert({ user_id: user.id, content, family_context: familyContext });
   if (preferences.error) return { status: "error", message: getDatabaseErrorMessage(preferences.error) };
 
-  // Konten universal tidak memerlukan pengaturan jadwal salat, jadi onboarding selesai di sini.
-  const isFinished = isOnboarding && content === "universal";
-  const profile = await supabase
-    .from("profiles")
-    .update({
-      display_name: displayName,
-      avatar,
-      ...(isFinished && { onboarding_completed_at: new Date().toISOString() }),
-    })
-    .eq("user_id", user.id);
+  const profile = await supabase.from("profiles").update({ display_name: displayName, avatar }).eq("user_id", user.id);
   if (profile.error) return { status: "error", message: getDatabaseErrorMessage(profile.error) };
 
-  if (isOnboarding) redirect(isFinished ? "/onboarding/selesai" : "/onboarding");
+  if (isOnboarding) redirect("/onboarding");
   revalidatePath("/", "layout");
   return SAVED;
 }
 
-/** Dipakai di onboarding langkah 3 dan di halaman pengaturan. Kota boleh dikosongkan. */
+/** Dipakai di onboarding langkah 4 dan di halaman pengaturan. Kota boleh dikosongkan. */
 export async function savePrayerSettings(_previous: FormState, formData: FormData): Promise<FormState> {
   const cityId = readText(formData, "city");
   const method = readText(formData, "prayer_method");

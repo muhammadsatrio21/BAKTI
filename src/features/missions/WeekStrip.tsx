@@ -8,7 +8,7 @@ export function WeekStrip({ today, activeDates }: { today: string; activeDates: 
   const days = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6));
 
   return (
-    <ul className="grid grid-cols-7 gap-1 text-center text-[13px] text-muted">
+    <ul className="grid grid-cols-7 gap-1 text-center text-[0.8125rem] text-muted">
       {days.map((day) => {
         const isActive = activeDates.includes(day);
         return (
