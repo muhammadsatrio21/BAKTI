@@ -374,6 +374,190 @@ select pg_temp.expect((select count(*) = 1 from public.get_today_missions() wher
 select pg_temp.expect((select bool_and('teen' = any (t.age_groups)) from public.get_today_missions() m
   join public.mission_templates t on t.id = m.template_id where m.status = 'assigned'), 'misi baru sesuai usia');
 
+-- Surat hanya milik penulisnya. Wali, orang lain, dan pengunjung tidak bisa membacanya.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.parent_letters (id, recipient, title, content, body) values
+  ('00000000-0000-4000-8000-0000000000e1', 'ibu', 'Rahasia', '[{"type":"paragraph","spans":[{"text":"Rindu"}]}]', 'Rindu');
+select pg_temp.expect((select search_text = 'Rahasia Rindu' and status = 'draft' from public.parent_letters), 'surat tersimpan sebagai draf');
+select pg_temp.expect_error($$insert into public.parent_letters (recipient, user_id) values ('ibu', '00000000-0000-4000-8000-00000000000c')$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.parent_letters (recipient) values ('orang lain')$$, 'check constraint');
+select pg_temp.expect_error($$update public.parent_letters set user_id = '00000000-0000-4000-8000-00000000000c'$$, 'permission denied');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.parent_letters), 'wali tidak bisa membaca surat anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+update public.parent_letters set title = 'Diganti';
+delete from public.parent_letters;
+select pg_temp.expect_error($$insert into public.parent_letters (id, recipient) values ('00000000-0000-4000-8000-0000000000e1', 'ibu')$$, 'duplicate key');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select title = 'Rahasia' from public.parent_letters), 'surat tidak bisa diubah atau dihapus orang lain');
+
+-- Kapsul waktu: isi terkunci tidak bisa dibaca siapa pun, dan tanggalnya diperiksa server.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', '', null, true);
+select pg_temp.expect_error($$select public.lock_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_empty');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', 'Nanti', 'Isi rahasia', private_day.day, true) from (select (now() at time zone 'Asia/Jakarta')::date as day) private_day;
+select pg_temp.expect_error($$select public.lock_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_date');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', 'Nanti', 'Isi rahasia', (now() at time zone 'Asia/Jakarta')::date + 1, true);
+select pg_temp.expect((select body = 'Isi rahasia' from public.read_capsules()), 'draf bisa dibaca');
+select pg_temp.expect_error($$select body from public.time_capsules$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.time_capsules (recipient) values ('diri')$$, 'permission denied');
+select public.lock_capsule('00000000-0000-4000-8000-0000000000e2');
+select pg_temp.expect((select count(*) = 0 from public.read_capsules()), 'isi kapsul terkunci tidak bisa dibaca pemilik');
+select pg_temp.expect_error($$select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', 'ganti', null, true)$$, 'capsule_not_draft');
+select pg_temp.expect_error($$select public.open_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_not_ready');
+select pg_temp.expect_error($$update public.time_capsules set opens_on = current_date - 1$$, 'permission denied');
+select pg_temp.expect_error($$update public.time_capsules set status = 'opened'$$, 'permission denied');
+update public.time_capsules set remind = true;
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from (select id from public.time_capsules) s) and (select count(*) = 0 from public.read_capsules()), 'wali tidak bisa melihat kapsul anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', 'curang', null, true)$$, 'capsule_not_draft');
+select pg_temp.expect_error($$select public.open_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_not_ready');
+delete from public.time_capsules;
+-- Hari pembukaan tiba. Jam 08.00 diganti jam sekarang supaya notifikasinya bisa diuji kapan saja.
+select set_config('role', 'postgres', true);
+update public.time_capsules set opens_on = opens_on - 1, locked_at = now() - interval '30 days';
+do $$ begin
+  execute replace(pg_get_functiondef('private.due_pushes()'::regprocedure), '''08:00''',
+    quote_literal(date_trunc('minute', now() at time zone 'Asia/Jakarta')::time));
+end $$;
+select pg_temp.expect((select count(*) = 1 from private.due_pushes() where reminder_id = '00000000-0000-4000-8000-0000000000e2'), 'kapsul siap dibuka diingatkan');
+select pg_temp.expect((select count(*) = 0 from public.time_capsules where not remind) and pg_temp.due_when($$update public.time_capsules set remind = false$$) = (select count(*) - 1 from private.due_pushes()), 'tanpa pengingat tidak dikirim');
+select pg_temp.expect(public.push_claim('uji') -> 'messages' @> '[{"kind":"capsule","title":"Nanti"}]', 'isi kiriman kapsul');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.open_capsule('00000000-0000-4000-8000-0000000000e2');
+select pg_temp.expect((select body = 'Isi rahasia' from public.read_capsules('00000000-0000-4000-8000-0000000000e2')), 'kapsul terbuka bisa dibaca');
+
+-- Mode Ramadan: catatan pribadi, hanya untuk hari Ramadan yang sudah tiba.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, current_date, 'doakan')$$, 'row-level security');
+insert into public.ramadan_goals (hijri_year, starts_on, pages_per_day, sahur_lead, sahur_times, iftar_times)
+  select 1448, (now() at time zone 'Asia/Jakarta')::date - 2, 4, 30, array_fill(t, array[30]), array_fill(t, array[30]) from (select date_trunc('minute', now() at time zone 'Asia/Jakarta')::time) n (t);
+insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'tilawah', 4);
+insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'tilawah', 6)
+  on conflict (user_id, day, kind) do update set amount = excluded.amount;
+select pg_temp.expect((select amount = 6 from public.ramadan_activity_logs), 'tilawah diperbarui');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, (now() at time zone 'Asia/Jakarta')::date + 1, 'doakan')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, (now() at time zone 'Asia/Jakarta')::date - 3, 'doakan')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'doakan', 5)$$, 'check constraint');
+insert into public.journals (day, prompt, body) values (current_date - 1, 'ramadan', 'Tenang');
+delete from public.journals where prompt = 'ramadan';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.ramadan_goals) and (select count(*) = 0 from public.ramadan_activity_logs), 'wali tidak bisa melihat catatan Ramadan anak');
+select set_config('role', 'postgres', true);
+update public.ramadan_goals set updated_at = now() - interval '3 days';
+-- Akun uji memakai konten umum, jadi pengingat ibadahnya tidak boleh terkirim.
+select pg_temp.expect((select count(*) = 0 from private.due_pushes() d join public.ramadan_goals g on d.reminder_id in (g.sahur_id, g.iftar_id)), 'pengingat Ramadan tidak untuk konten umum');
+update public.user_preferences set content = 'islamic' where user_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.expect((select count(*) = 2 from private.due_pushes() d join public.ramadan_goals g on d.reminder_id in (g.sahur_id, g.iftar_id)), 'sahur dan berbuka diingatkan');
+select pg_temp.expect(pg_temp.due_when($$update public.ramadan_goals set starts_on = (now() at time zone 'Asia/Jakarta')::date - 29, days = 29$$) = pg_temp.due_when($$update public.ramadan_goals set sahur_times = null, iftar_times = null$$), 'berhenti setelah hari terakhir');
+select pg_temp.expect(public.push_claim('uji') -> 'messages' @> '[{"kind":"sahur"},{"kind":"iftar"}]', 'isi kiriman Ramadan');
+
+-- Ruang Kenangan: hanya pemilik, media anak menunggu izin wali, dan berkas hanya di lokasi yang dicatat.
+select set_config('role', 'postgres', true);
+select set_config('uji.usia', (select age_group from public.profiles where user_id = '00000000-0000-4000-8000-00000000000b'), true);
+update public.profiles set age_group = 'under_13' where user_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.expect((select not public and file_size_limit = 10485760 and cardinality(allowed_mime_types) > 0 from storage.buckets where id = 'kenangan'), 'bucket kenangan pribadi dan terbatas');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_not_allowed');
+select pg_temp.expect_error($$select public.set_child_media('00000000-0000-4000-8000-00000000000b', true)$$, 'not_guardian');
+select pg_temp.expect_error($$update public.guardian_links set allow_media = true$$, 'permission denied');
+select public.create_memory('00000000-0000-4000-8000-0000000000e6', 'catatan', 'nasihat', 'Pesan', 'Saling menjaga', current_date - 2, false, '[]');
+select pg_temp.expect((select is_ready from public.memory_entries), 'catatan langsung tersimpan');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$select public.set_child_media('00000000-0000-4000-8000-00000000000b', true)$$, 'not_guardian');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.set_child_media('00000000-0000-4000-8000-00000000000b', true);
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, false, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_consent');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[]')$$, 'memory_files');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"audio/mpeg","width":10,"height":10},{"role":"kecil","mime":"audio/mpeg","width":5,"height":5}]')$$, 'memory_files');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/svg+xml","width":10,"height":10},{"role":"kecil","mime":"image/svg+xml","width":5,"height":5}]')$$, 'memory_attachments_mime_check');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date + 5, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'memory_date');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]');
+select pg_temp.expect((select not is_ready from public.memory_entries where kind = 'foto'), 'foto menunggu unggahan');
+select pg_temp.expect_error($$update public.memory_entries set is_ready = true$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.memory_attachments (entry_id, role, path, mime) values ('00000000-0000-4000-8000-0000000000e5', 'utama', 'x', 'image/webp')$$, 'permission denied');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'memory_upload');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/lain.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/kecil.webp', '{"size": 50, "mimetype": "image/webp"}');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e6/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'memory_upload');
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan') and (select count(*) = 0 from public.memory_entries) and (select count(*) = 0 from public.memory_attachments) and (select count(*) = 0 from public.list_my_memory_files()), 'akun lain tidak melihat kenangan');
+delete from storage.objects where bucket_id = 'kenangan';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan') and (select count(*) = 0 from public.memory_entries), 'wali tidak melihat kenangan anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.finish_memory('00000000-0000-4000-8000-0000000000e5');
+select pg_temp.expect((select used_bytes = 150 and can_store_media from public.get_memory_usage()), 'ukuran asli dihitung');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+-- Batas penyimpanan dihitung dari ukuran berkas sebenarnya.
+select * from public.create_memory('00000000-0000-4000-8000-0000000000e7', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e7/utama.webp', '{"size": 52428800, "mimetype": "image/webp"}');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e7/kecil.webp', '{"size": 50, "mimetype": "image/webp"}');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e7')$$, 'memory_quota');
+delete from storage.objects where name like '%e7/%';
+delete from public.memory_entries where id = '00000000-0000-4000-8000-0000000000e7';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.set_child_media('00000000-0000-4000-8000-00000000000b', false);
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e8', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_not_allowed');
+select pg_temp.expect((select count(*) = 2 from storage.objects where bucket_id = 'kenangan'), 'media lama tetap milik anak');
+delete from storage.objects where bucket_id = 'kenangan';
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan'), 'pemilik bisa menghapus berkas');
+select set_config('role', 'postgres', true);
+update public.profiles set age_group = current_setting('uji.usia') where user_id = '00000000-0000-4000-8000-00000000000b';
+
+-- Sahabat Bhakti AI: anak tidak bisa memakainya, remaja menunggu izin wali, pemakaian dibatasi, riwayat milik sendiri.
+select set_config('role', 'postgres', true);
+select set_config('uji.usia', (select age_group from public.profiles where user_id = '00000000-0000-4000-8000-00000000000b'), true);
+update public.profiles set age_group = 'under_13' where user_id = '00000000-0000-4000-8000-00000000000b';
+update public.guardian_links set allow_ai = true where child_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.ai_settings (save_history) values (true);
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'ai_not_allowed');
+select set_config('role', 'postgres', true);
+update public.profiles set age_group = 'teen' where user_id = '00000000-0000-4000-8000-00000000000b';
+update public.guardian_links set allow_ai = false where child_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'ai_not_allowed');
+select pg_temp.expect_error($$select public.set_child_ai('00000000-0000-4000-8000-00000000000b', true)$$, 'not_guardian');
+select pg_temp.expect(not public.save_ai_turn('00000000-0000-4000-8000-0000000000f1', 'Tanya', 'Jawab'), 'tanpa izin tidak tersimpan');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.set_child_ai('00000000-0000-4000-8000-00000000000b', true);
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'ai_not_accepted');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.claim_ai_request() from generate_series(1, 5);
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'ai_too_fast');
+select pg_temp.expect_error($$select * from public.ai_requests$$, 'permission denied');
+select pg_temp.expect_error($$delete from public.ai_requests$$, 'permission denied');
+select set_config('role', 'postgres', true);
+update public.ai_requests set created_at = now() - interval '2 hours';
+insert into public.ai_requests (user_id, created_at) select '00000000-0000-4000-8000-00000000000b', now() - interval '3 hours' from generate_series(1, 25);
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'ai_daily');
+select pg_temp.expect(public.save_ai_turn('00000000-0000-4000-8000-0000000000f1', 'Tanya', 'Jawab'), 'riwayat tersimpan');
+select pg_temp.expect((select count(*) = 2 from public.ai_messages), 'pertanyaan dan jawaban tersimpan');
+select pg_temp.expect_error($$insert into public.ai_messages (conversation_id, user_id, role, content) values ('00000000-0000-4000-8000-0000000000f1', auth.uid(), 'assistant', 'palsu')$$, 'permission denied');
+select pg_temp.expect_error($$update public.ai_conversations set title = 'x'$$, 'permission denied');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.ai_conversations) and (select count(*) = 0 from public.ai_messages) and (select count(*) = 0 from public.ai_settings), 'wali tidak melihat percakapan');
+insert into public.ai_settings (save_history) values (true);
+select pg_temp.expect_error($$select public.save_ai_turn('00000000-0000-4000-8000-0000000000f1', 'Tanya', 'Jawab')$$, 'not_owner');
+delete from public.ai_conversations;
+update public.ai_settings set save_history = false;
+select pg_temp.expect(not public.save_ai_turn('00000000-0000-4000-8000-0000000000f2', 'Tanya', 'Jawab'), 'riwayat mati berarti tidak disimpan');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 1 from public.ai_conversations), 'akun lain tidak bisa menghapus percakapan');
+delete from public.ai_conversations;
+select pg_temp.expect((select count(*) = 0 from public.ai_messages), 'pesan ikut terhapus');
+select pg_temp.expect(public.save_ai_turn('00000000-0000-4000-8000-0000000000f1', 'Tanya', 'Jawab'), 'untuk uji hapus akun');
+select set_config('role', 'postgres', true);
+update public.profiles set age_group = current_setting('uji.usia') where user_id = '00000000-0000-4000-8000-00000000000b';
+
 -- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
 select set_config('role', 'postgres', true);
 do $$
@@ -415,6 +599,18 @@ select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permi
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
+select pg_temp.expect_error($$select public.claim_ai_request()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ai_messages$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ai_settings$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.memory_entries$$, 'permission denied');
+select pg_temp.expect_error($$select public.get_memory_usage()$$, 'permission denied');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'permission denied');
+select pg_temp.expect_error($$select public.list_my_memory_files()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ramadan_goals$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ramadan_activity_logs$$, 'permission denied');
+select pg_temp.expect_error($$select id from public.time_capsules$$, 'permission denied');
+select pg_temp.expect_error($$select public.read_capsules()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.parent_letters$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_push_key()$$, 'permission denied');
 select pg_temp.expect_error($$select public.push_claim('uji')$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
@@ -564,7 +760,17 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.quran_bookmarks where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.quran_settings where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.tasbih_counters where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.parent_letters where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.time_capsules where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.story_progress where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ramadan_goals where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ramadan_activity_logs where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.memory_entries where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.memory_attachments where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ai_settings where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ai_conversations where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ai_messages where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ai_requests where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;

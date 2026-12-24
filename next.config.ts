@@ -11,7 +11,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Mencegah alamat halaman (yang bisa berisi token) bocor ke situs lain.
   { key: "Referrer-Policy", value: "same-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Mikrofon hanya untuk merekam di Ruang Kenangan, dan browser tetap bertanya dulu.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {

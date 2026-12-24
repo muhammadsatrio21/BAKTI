@@ -1,4 +1,12 @@
-import { BookMarked, CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake, NotebookPen } from "lucide-react";
+import {
+  BookMarked,
+  CalendarCheck,
+  CalendarHeart,
+  GraduationCap,
+  HeartHandshake,
+  MessageCircleHeart,
+  NotebookPen,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { YouthPair } from "@/components/brand/AgeFigure";
@@ -23,6 +31,7 @@ import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
 import { isReviewed } from "@/features/quran/review";
+import { RamadanLink } from "@/features/ramadan/RamadanLink";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -95,6 +104,16 @@ export default async function DashboardPage() {
     story: isReviewed("stories") && (
       <LinkRow href="/stories" Icon={BookMarked} label="Kisah teladan" description="Dari Al-Qur’an dan hadis" />
     ),
+    companion: (
+      <LinkRow
+        href="/sahabat-ai"
+        Icon={MessageCircleHeart}
+        label={profile.age_group === "under_13" ? "Sahabat Bhakti" : "Sahabat Bhakti AI"}
+        description={
+          profile.age_group === "under_13" ? "Belajar adab lewat tanya jawab" : "Teman belajar adab dan komunikasi"
+        }
+      />
+    ),
     initiative: <InitiativeLink />,
     week: (
       <Card aria-labelledby="tujuh-hari">
@@ -136,7 +155,10 @@ export default async function DashboardPage() {
         }
       />
       <div className="page-split lg:items-start">
-        <div className="stagger grid min-w-0 gap-7 *:min-w-0">{render(main)}</div>
+        <div className="stagger grid min-w-0 gap-7 *:min-w-0">
+          <RamadanLink isSeasonal />
+          {render(main)}
+        </div>
         <div className="stagger grid min-w-0 gap-5 *:min-w-0">{render(side)}</div>
       </div>
     </>

@@ -37,6 +37,23 @@ export async function getSharedInitiatives(children: Child[]): Promise<Initiativ
   return data;
 }
 
+export type ChildPermissions = { allow_media: boolean; allow_ai: boolean };
+
+/** Izin tambahan yang sudah dibuka wali untuk setiap anak. */
+export async function getChildPermissions(children: Child[]): Promise<Map<string, ChildPermissions>> {
+  if (children.length === 0) return new Map();
+  const supabase = await requireDatabase();
+  const { data, error } = await supabase
+    .from("guardian_links")
+    .select("child_id, allow_media, allow_ai")
+    .in(
+      "child_id",
+      children.map(({ child_id }) => child_id),
+    );
+  if (error) throw new Error("Izin anak gagal dimuat", { cause: error });
+  return new Map((data as (ChildPermissions & { child_id: string })[]).map((row) => [row.child_id, row]));
+}
+
 export async function getMyGuardianName(): Promise<string | null> {
   const supabase = await requireDatabase();
   const { data, error } = await supabase.rpc("get_my_guardian").maybeSingle<{ guardian_name: string }>();

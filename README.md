@@ -55,7 +55,8 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
      ```
 
    Setelah itu, **Pengaturan > Notifikasi** bisa dinyalakan. Jangan mengganti kuncinya, karena semua perangkat harus mendaftar ulang.
-7. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
+7. Untuk Sahabat Bhakti AI (boleh dilewati), isi `ANTHROPIC_API_KEY` di `.env.local`. Tanpa kunci ini, halamannya tetap berisi pertanyaan pilihan dan menyebut AI belum dihubungkan.
+8. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
 
@@ -96,6 +97,8 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
 - Terbitkan Syarat & Ketentuan serta Kebijakan Privasi, lalu isi alamatnya di `src/lib/auth/legal.ts`.
 - Tinjau alur persetujuan wali. Usia dan status wali saat ini berdasarkan pengakuan pengguna, belum diverifikasi.
+- Perbarui Kebijakan Privasi agar menyebut surat, kapsul waktu, catatan Ramadan, foto dan suara, serta pertanyaan yang dikirim ke Anthropic.
+- Pasang batas biaya bulanan di Claude Console.
 - Atur pembatasan percobaan per pengguna. Semua permintaan ke Supabase datang dari server BHAKTI, sehingga batas bawaan Supabase dihitung bersama untuk semua pengguna. Lihat [IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding).
 - Pasang layanan email (SMTP) sendiri di Supabase.
 - Isi `SITE_URL` dengan alamat `https://` agar cookie sesi hanya dikirim lewat koneksi aman.

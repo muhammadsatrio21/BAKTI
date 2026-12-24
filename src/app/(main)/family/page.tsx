@@ -1,17 +1,21 @@
-import { HeartHandshake, UsersRound } from "lucide-react";
+import { HeartHandshake, Hourglass, Images, Mail, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { LinkRow } from "@/components/ui/LinkRow";
+import { getCapsuleState } from "@/features/capsules/config";
+import { getCapsules } from "@/features/capsules/data";
 import { withdrawConsent } from "@/features/family/actions";
 import { ChildAgeForm } from "@/features/family/ChildAgeForm";
-import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
+import { ChildPermission } from "@/features/family/ChildPermission";
+import { getChildPermissions, getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
 import { GuardianApproval } from "@/features/family/GuardianApproval";
 import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
 import { getAgeLabel, isGrownUp } from "@/features/profile/options";
+import { getToday } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Keluarga" };
 
@@ -41,14 +45,42 @@ const LINKS = [
     label: "Ruang Keluarga",
     description: "Agenda, target, dan apresiasi bersama",
   },
+  {
+    href: "/family/letters",
+    Icon: Mail,
+    label: "Surat untuk Ayah & Ibu",
+    description: "Tulis rasa syukur, cinta, dan doa",
+  },
+  {
+    href: "/family/time-capsule",
+    Icon: Hourglass,
+    label: "Kapsul Waktu",
+    description: "Pesan yang baru terbuka di masa depan",
+  },
+  {
+    href: "/family/memories",
+    Icon: Images,
+    label: "Ruang Kenangan",
+    description: "Foto, suara, dan cerita keluarga",
+  },
 ];
 
-function FamilyLinks() {
+async function FamilyLinks() {
+  const [capsules, { preferences }] = await Promise.all([getCapsules(), requireAccount()]);
+  const today = getToday(preferences.timezone);
+  const readyCount = capsules.filter((capsule) => getCapsuleState(capsule, today) === "ready").length;
   return (
     <ul className="stagger grid gap-3 lg:grid-cols-2">
       {LINKS.map((link) => (
         <li key={link.href}>
-          <LinkRow {...link} />
+          <LinkRow
+            {...link}
+            description={
+              link.href === "/family/time-capsule" && readyCount > 0
+                ? `${readyCount} kapsul siap dibuka`
+                : link.description
+            }
+          />
         </li>
       ))}
     </ul>
@@ -73,7 +105,7 @@ async function ChildView() {
 
 async function GuardianView() {
   const children = await getMyChildren();
-  const shared = await getSharedInitiatives(children);
+  const [shared, permissions] = await Promise.all([getSharedInitiatives(children), getChildPermissions(children)]);
   const names = new Map(children.map(({ child_id, child_name }) => [child_id, child_name]));
 
   return (
@@ -107,6 +139,18 @@ async function GuardianView() {
                     name={child.child_name}
                     current={child.age_group}
                   />
+                  {child.age_group !== "adult" && (
+                    <ChildPermission
+                      childId={child.child_id}
+                      name={child.child_name}
+                      permission={child.age_group === "under_13" ? "media" : "ai"}
+                      isAllowed={
+                        permissions.get(child.child_id)?.[
+                          child.age_group === "under_13" ? "allow_media" : "allow_ai"
+                        ] ?? false
+                      }
+                    />
+                  )}
                   <ConfirmAction
                     label="Cabut persetujuan"
                     question={`Akun ${child.child_name} langsung terkunci dan tidak lagi terhubung denganmu. Datanya tetap tersimpan sampai akunnya dihapus.`}

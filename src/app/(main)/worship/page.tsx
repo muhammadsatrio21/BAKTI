@@ -1,4 +1,12 @@
-import { BookMarked, BookOpen, ChevronRight, CircleDotDashed, GraduationCap, HandsFolded, Sparkles } from "lucide-react";
+import {
+  BookMarked,
+  BookOpen,
+  ChevronRight,
+  CircleDotDashed,
+  GraduationCap,
+  HandsFolded,
+  Sparkles,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SproutScene } from "@/components/brand/Illustrations";
@@ -15,6 +23,7 @@ import { requireAccount } from "@/features/profile/account";
 import { ContinueReadingCard } from "@/features/quran/ContinueReadingCard";
 import { getReadingHistory } from "@/features/quran/queries";
 import { isReviewed } from "@/features/quran/review";
+import { RamadanLink } from "@/features/ramadan/RamadanLink";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Ibadah" };
@@ -43,10 +52,15 @@ export default async function WorshipPage() {
       <div className="space-y-5 md:space-y-7">
         <div className={hasQuran ? "page-split gap-y-5" : ""}>
           {hasQuran && <ContinueReadingCard last={lastRead} />}
-          {settings ? <NextPrayerCard {...getNextPrayerProps(settings.city, settings.method, now)} /> : <PrayerSetupCard />}
+          {settings ? (
+            <NextPrayerCard {...getNextPrayerProps(settings.city, settings.method, now)} />
+          ) : (
+            <PrayerSetupCard />
+          )}
         </div>
 
         {isIslamic && <TileGrid label="Fitur ibadah" tiles={tiles} />}
+        <RamadanLink />
 
         <div className={`grid gap-5 lg:items-start lg:gap-6 xl:gap-8 ${settings && isIslamic ? "lg:grid-cols-2" : ""}`}>
           {settings && <PrayerSchedule {...settings} now={now} />}
@@ -99,8 +113,8 @@ function PrayerSchedule({ city, method, now }: PrayerScheduleProps) {
         })}
       </dl>
       <p className="mt-3 text-sm text-muted">
-        Dihitung dengan metode {PRAYER_METHODS[method].label} ({PRAYER_METHODS[method].description}). Waktunya bisa berbeda 1
-        sampai 2 menit dari jadwal resmi di daerahmu.{" "}
+        Dihitung dengan metode {PRAYER_METHODS[method].label} ({PRAYER_METHODS[method].description}). Waktunya bisa
+        berbeda 1 sampai 2 menit dari jadwal resmi di daerahmu.{" "}
         <Link href="/settings#jadwal-salat" className="font-semibold text-link underline underline-offset-2">
           Ubah kota atau metode
         </Link>

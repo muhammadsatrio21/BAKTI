@@ -48,6 +48,12 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `story_progress` | Penanda dan riwayat baca Kisah teladan | Pemilik, wali pun tidak |
 | `families`, `family_activities`, `family_goals`, `family_appreciations` | Isi Ruang Keluarga | Semua anggota ruang |
 | `family_members`, `family_invites` | Anggota dan kode undangan | Tidak ada, hanya lewat fungsi |
+| `parent_letters` | Surat untuk Ayah & Ibu | Pemilik, wali pun tidak |
+| `time_capsules` | Kapsul Waktu. Isinya baru terbaca lewat fungsi setelah tanggal buka | Pemilik, wali pun tidak |
+| `ramadan_goals`, `ramadan_activity_logs` | Target dan catatan Ramadan | Pemilik, wali pun tidak |
+| `memory_entries`, `memory_attachments` | Ruang Kenangan. Foto dan suaranya di bucket privat `kenangan` | Pemilik, wali pun tidak |
+| `ai_settings`, `ai_conversations`, `ai_messages` | Pilihan dan riwayat Sahabat Bhakti AI | Pemilik, wali pun tidak |
+| `ai_requests` | Penghitung batas pemakaian AI | Tidak ada, hanya lewat fungsi |
 | `habits`, `habit_logs` | Kebiasaan dan tanda selesainya | Pemilik, wali pun tidak |
 | `journals`, `journal_drafts` | Jurnal dan tulisan yang belum disimpan | Pemilik, wali pun tidak |
 
@@ -77,6 +83,37 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 - Target tidak mencatat siapa yang menambah hitungan, supaya tidak menjadi perbandingan. Tidak ada XP.
 - Pilihan di `src/features/family-room/config.ts` harus sama dengan aturan `check` di database. `tests/family-room.test.ts` memeriksanya.
 - Agenda keluarga belum mengirim notifikasi ke HP.
+
+## Surat, Kapsul Waktu, dan Ruang Kenangan
+
+- Surat tidak pernah dikirim otomatis. Pengguna menyalin, mencetak, atau membagikannya sendiri.
+- Kapsul Waktu dikunci dengan tanggal di server, bukan jam perangkat. Ini kunci tanggal, **bukan enkripsi**: pengelola database tetap bisa membacanya.
+- Foto diperkecil dan data lokasinya dibuang di browser sebelum diunggah. Batasnya 10 MB per berkas dan 50 MB per akun.
+- Berkas hanya dibuka lewat tautan sementara. Menghapus akun menghapus berkasnya lebih dulu lewat Storage API, karena SQL tidak menghapus isi Storage.
+- Anak di bawah 13 tahun baru bisa menyimpan foto dan suara jika walinya mengizinkan (`guardian_links.allow_media`).
+
+## Mode Ramadan
+
+- `estimateRamadan()` menghitung perkiraan awal Ramadan dari kalender Umm al-Qura. Halamannya menyebutnya perkiraan, dan pengguna memilih tanggal sesuai keputusan pemerintah atau ormasnya.
+- Waktu sahur dan berbuka memakai jadwal salat dari kota yang dipilih. Jenis pengingat `sahur` dan `iftar` harus dikenal Edge Function `send-reminders`.
+
+## Sahabat Bhakti AI
+
+1. `ChatRoom.tsx` mengirim pertanyaan ke `/api/companion`. Kunci `ANTHROPIC_API_KEY` hanya dibaca di server oleh `service.ts`.
+2. Server memeriksa mode akun (`getCompanionMode`) dan tanda bahaya (`safety.ts`), lalu mencatat pemakaian lewat `claim_ai_request()`.
+3. Jawaban Claude dialirkan sambil diperiksa. Jawaban yang memuat kutipan ayat atau hadis dihentikan, karena AI bisa keliru mengutip.
+
+| Akun | Yang didapat |
+|---|---|
+| Di bawah 13 tahun | Pertanyaan pilihan dengan jawaban tulisan BHAKTI, tanpa AI |
+| 13 sampai 17 tahun | Sama, sampai wali mengizinkan AI (`guardian_links.allow_ai`) |
+| 18 tahun ke atas | AI, setelah menyetujui penjelasan data |
+| Kunci belum dipasang | Pertanyaan pilihan, dan halaman menyebut AI belum dihubungkan |
+
+- Batasnya 5 pertanyaan per menit dan 30 per hari untuk tiap akun, serta 2.000 per hari untuk seluruh aplikasi. Angkanya ada di `claim_ai_request()`.
+- Nama dan email tidak dikirim ke Anthropic. Riwayat baru disimpan jika pengguna menyalakannya.
+- Pesan tentang menyakiti diri tidak dikirim ke AI dan tidak disimpan. Pengguna langsung melihat kartu bantuan.
+- Pendeteksi bahaya dan kutipan memakai daftar kata, jadi tidak sempurna. Tambahkan contoh baru di `tests/companion.test.ts` sebelum mengubah polanya.
 
 ## Bhakti Care dan pengingat
 
@@ -158,6 +195,13 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 2. Autentikasi dan onboarding | Selesai, kecuali email sendiri (SMTP) dan dokumen hukum |
 | 3. Aplikasi inti | Selesai |
 | 4. Al-Qur'an, doa, zikir, kisah teladan, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
-| 5. Kiblat, Hijriah, target tilawah, Ramadan | Belum |
+| 5. Kiblat, Hijriah, target tilawah, Ramadan | Mode Ramadan sudah ada, sisanya belum |
 | 6. Badge, Pohon Bhakti, Academy, Ruang Keluarga | XP, badge, Academy, dan Ruang Keluarga sudah ada, sisanya menyusul |
+| 6b. Surat, Kapsul Waktu, Ruang Kenangan, Sahabat Bhakti AI | Selesai |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
+
+## Urutan memasang versi baru
+
+1. Edge Function `send-reminders`, jika `supabase/functions/` berubah. Versi baru tetap mengenali jenis pengingat lama.
+2. Migrasi baru di `supabase/migrations/`, sesuai urutan nama.
+3. Kode aplikasi, dengan menggabungkan ke `main`.

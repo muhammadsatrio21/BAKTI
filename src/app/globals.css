@@ -61,6 +61,8 @@
   --animate-sprout: sprout 900ms var(--ease-calm) backwards;
   --animate-logo-in: logo-in 600ms var(--ease-calm) both;
   --animate-fade-in: fade-in 500ms ease-out both;
+  --animate-letter-rise: letter-rise 900ms var(--ease-calm) backwards;
+  --animate-flap-open: flap-open 600ms ease-in-out both;
 }
 
 @keyframes logo-in {
@@ -120,6 +122,21 @@
   to {
     opacity: 0;
     transform: translateY(-22px);
+  }
+}
+
+/* Surat naik dari dalam amplop. */
+@keyframes letter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+/* Tutup amplop membuka ke atas. */
+@keyframes flap-open {
+  from {
+    transform: scaleY(-1);
   }
 }
 
@@ -209,6 +226,19 @@
   }
 }
 
+/* Isi surat, di kotak tulis dan di kartu. */
+.letter-body {
+  & p + p,
+  & p + ul,
+  & ul + p {
+    margin-top: 0.75em;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+}
+
 /* Mode fokus saat membaca Al-Qur'an: hanya bacaan dan alatnya yang tersisa. */
 html[data-reading="focus"] .reading-hide {
   display: none;
@@ -266,4 +296,31 @@ html:has([data-motion="reduced"]) {
   .spinner {
     animation: none !important;
   }
+}
+
+/* Mencetak kartu surat: hanya kartunya yang tersisa di kertas. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html:has(.print-area) {
+    color-scheme: light;
+  }
+  body:has(.print-area) :not(:has(.print-area), .print-area, .print-area *) {
+    display: none;
+  }
+  .print-area,
+  :has(> .print-area) {
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+}
+
+/* Penampil foto di Ruang Kenangan. */
+.photo-dialog[open] {
+  animation: fade-in 200ms ease-out;
+}
+.photo-dialog::backdrop {
+  background: rgb(23 35 29 / 92%);
 }

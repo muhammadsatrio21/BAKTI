@@ -8,7 +8,7 @@ export function LinkRow({ href, Icon, label, description }: LinkRowProps) {
   return (
     <Link
       href={href}
-      className="card-link flex min-h-18 items-center gap-4 rounded-card border border-line bg-surface px-4 py-3 shadow-card"
+      className="card-link flex h-full min-h-18 items-center gap-4 rounded-card border border-line bg-surface px-4 py-3 shadow-card"
     >
       <Icon aria-hidden size={27} strokeWidth={1.5} className="shrink-0 text-link" />
       <span aria-hidden className="h-9 w-px shrink-0 bg-line" />

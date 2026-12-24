@@ -3,8 +3,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { deleteAllMemoryFiles } from "@/features/memories/storage";
 import { findCity } from "@/features/prayer/cities";
 import { PRAYER_METHODS } from "@/features/prayer/times";
+import { updateRamadanTimes } from "@/features/ramadan/reminders";
 import type { FormState } from "@/lib/auth/actions";
 import { getCommonErrorMessage } from "@/lib/auth/messages";
 import { requireUser } from "@/lib/auth/session";
@@ -195,6 +197,9 @@ export async function savePrayerSettings(_previous: FormState, formData: FormDat
     redirect("/onboarding/selesai");
   }
 
+  // Jam sahur dan berbuka ikut berubah bersama kotanya.
+  const ramadanError = await updateRamadanTimes(supabase, { city: city?.id ?? null, prayer_method: method });
+  if (ramadanError) return { status: "error", message: ramadanError };
   revalidatePath("/", "layout");
   return SAVED;
 }
@@ -214,6 +219,13 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
       : { status: "error", message: getCommonErrorMessage(passwordError) };
   }
 
+  // Foto dan rekaman dihapus lebih dulu, karena lokasinya ikut hilang bersama akun.
+  if (!(await deleteAllMemoryFiles(supabase))) {
+    return {
+      status: "error",
+      message: "Foto dan rekamanmu belum terhapus, jadi akunmu masih ada. Coba lagi sebentar lagi.",
+    };
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return { status: "error", message: "Akun belum terhapus. Coba lagi sebentar lagi." };
 
