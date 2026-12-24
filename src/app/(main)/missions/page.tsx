@@ -1,9 +1,10 @@
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { HabitsLink } from "@/features/habits/HabitsLink";
 import { getJourney, getTodayMissions } from "@/features/missions/data";
 import { InitiativeLink } from "@/features/missions/InitiativeLink";
 import { JourneyCard } from "@/features/missions/JourneyCard";
@@ -50,6 +51,8 @@ export default async function MissionsPage() {
             label="30 Hari Berbakti"
             description="Satu kebaikan kecil setiap hari"
           />
+          <HabitsLink />
+          <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />
           <Card aria-labelledby="tujuh-hari">
             <h2 id="tujuh-hari" className="mb-4 font-heading text-lg font-semibold">
               {journey.active_dates.length} hari aktif minggu ini

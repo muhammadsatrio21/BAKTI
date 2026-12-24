@@ -7,7 +7,7 @@ import type { AgeGroup, ContentPreference, FamilyContext, Goal, Motion, TextSize
  */
 
 export type DashboardSection =
-  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore";
+  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore" | "habits" | "journal";
 
 export type TileId =
   | "quran"
@@ -35,6 +35,8 @@ export type AgeConfig = {
   isLarge: boolean;
   /** Label XP di Beranda. */
   showXp: boolean;
+  /** Statistik lengkap memuat kalender kegiatan, pilihan mingguan, dan riwayat. */
+  hasFullStatistics: boolean;
   /** Jumlah misi harian. Harus sama dengan get_today_missions() di database. */
   missionsPerDay: number;
   /** Pelajaran yang didahulukan di Bhakti Academy. */
@@ -46,26 +48,28 @@ export type AgeConfig = {
 export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   under_13: {
     greeting: "Yuk, berbuat baik hari ini!",
-    dashboard: { main: ["missions", "tiles"], side: ["journey", "initiative", "week"] },
+    dashboard: { main: ["missions", "tiles"], side: ["journey", "habits", "initiative", "week"] },
     tiles: {
       islamic: ["adab", "prayers", "quran", "worship", "family"],
       universal: ["adab", "challenge", "family"],
     },
     isLarge: true,
     showXp: true,
+    hasFullStatistics: false,
     missionsPerDay: 3,
     lessons: ["adab-sehari-hari", "meminta-maaf"],
     accessibility: { textSize: "normal", motion: "normal" },
   },
   teen: {
     greeting: "Satu kebaikan kecil hari ini sudah berarti.",
-    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "initiative", "week"] },
+    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "habits", "journal", "initiative", "week"] },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
       universal: ["academy", "care", "reminders", "initiative"],
     },
     isLarge: false,
     showXp: true,
+    hasFullStatistics: true,
     missionsPerDay: 3,
     lessons: ["adab-sehari-hari", "meminta-maaf", "berbicara-dengan-sabar"],
     accessibility: { textSize: "normal", motion: "normal" },
@@ -74,7 +78,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     greeting: "Tumbuh dalam kebaikan.",
     dashboard: {
       main: ["prayer", "missions", "tiles", "family"],
-      side: ["journey", "initiative", "week", "explore"],
+      side: ["journey", "habits", "journal", "initiative", "week", "explore"],
     },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
@@ -82,6 +86,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     },
     isLarge: false,
     showXp: true,
+    hasFullStatistics: true,
     missionsPerDay: 3,
     lessons: ["memahami-kebutuhan", "berbicara-dengan-sabar", "rumah-yang-aman", "membantu-jadwal-obat"],
     accessibility: { textSize: "normal", motion: "normal" },
@@ -95,6 +100,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     },
     isLarge: true,
     showXp: false,
+    hasFullStatistics: false,
     missionsPerDay: 2,
     lessons: ["berbicara-dengan-sabar", "rumah-yang-aman", "meminta-maaf"],
     accessibility: { textSize: "large", motion: "normal" },

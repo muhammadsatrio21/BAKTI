@@ -12,7 +12,7 @@ const ITEMS = [
   { href: "/missions", label: "Misi", Icon: Flag },
   { href: "/worship", label: "Ibadah", Icon: DomeIcon },
   { href: "/family", label: "Keluarga", Icon: UsersRound },
-  { href: "/profile", label: "Profil", Icon: UserRound, also: ["/settings"] },
+  { href: "/profile", label: "Profil", Icon: UserRound, also: ["/settings", "/journal"] },
 ];
 
 /**

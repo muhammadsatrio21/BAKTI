@@ -1,8 +1,9 @@
-import { ChevronRight, Settings } from "lucide-react";
+import { ChartColumn, ChevronRight, NotebookPen, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { LinkRow } from "@/components/ui/LinkRow";
 import { getCompletedMissions, getJourney } from "@/features/missions/data";
 import { JourneyCard } from "@/features/missions/JourneyCard";
 import { WeekStrip } from "@/features/missions/WeekStrip";
@@ -35,6 +36,13 @@ export default async function ProfilePage() {
             </div>
           </Card>
           <JourneyCard totalXp={journey.total_xp} />
+          <LinkRow
+            href="/profile/statistics"
+            Icon={ChartColumn}
+            label="Statistik"
+            description="Kegiatan dan target pribadimu"
+          />
+          <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />
           <Link
             href="/settings"
             className="card-link flex min-h-16 items-center gap-4 rounded-card border border-line bg-surface px-4 font-semibold shadow-card"

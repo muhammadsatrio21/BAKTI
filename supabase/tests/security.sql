@@ -139,6 +139,37 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000c');
 select pg_temp.expect((select count(*) = 0 from public.care_reminders) and (select count(*) = 0 from public.care_notes), 'Bhakti Care orang lain tertutup');
 select pg_temp.expect_error(format('insert into public.care_logs (reminder_id, day) values (%L, current_date)', current_setting('uji.pengingat')), 'foreign key');
 
+-- Kebiasaan dan Jurnal: hanya pemilik, wali pun tidak.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.habits (kind, title, remind_at) values ('quran', 'Membaca Al-Qur’an', '18:30');
+select set_config('uji.kebiasaan', (select id::text from public.habits), true);
+insert into public.habit_logs (habit_id, day) values (current_setting('uji.kebiasaan')::uuid, (select today from public.get_journey()));
+select pg_temp.expect_error(format('insert into public.habit_logs (habit_id, day) values (%L, current_date + 3)', current_setting('uji.kebiasaan')), 'row-level security');
+select pg_temp.expect_error(format('insert into public.habit_logs (habit_id, day) values (%L, current_date - 20)', current_setting('uji.kebiasaan')), 'row-level security');
+select pg_temp.expect_error($$insert into public.habits (kind, title, days) values ('adab', 'Hari salah', '{7}')$$, 'check constraint');
+select pg_temp.expect_error($$insert into public.habits (kind, title, days) values ('adab', 'Tanpa hari', '{}')$$, 'check constraint');
+select pg_temp.expect_error($$insert into public.habits (kind, title) select 'adab', 'Kebiasaan ' || n from generate_series(1, 25) n$$, 'row_limit');
+insert into public.journals (day, body, mood) values ((select today from public.get_journey()), 'Rahasia hatiku', 'tenang');
+insert into public.journal_drafts (body) values ('Belum selesai');
+select pg_temp.expect_error($$insert into public.journals (day, body) values (current_date + 3, 'Besok')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.journals (user_id, day, body) values ('00000000-0000-4000-8000-00000000000c', current_date, 'Titipan')$$, 'permission denied');
+select pg_temp.expect_error($$update public.journals set user_id = '00000000-0000-4000-8000-00000000000c'$$, 'permission denied');
+select pg_temp.expect_error($$update public.user_preferences set weekly_target = 8$$, 'check constraint');
+select pg_temp.expect((select missions = 1 and initiatives = 2 and challenges = 1 and habits = 1 and xp > 0
+  from public.get_activity(current_date - 7) where day = (select today from public.get_journey())), 'angka statistik');
+select pg_temp.expect((select total_xp = (select sum(xp) from public.get_activity(current_date - 7)) from public.get_journey()), 'kebiasaan tanpa XP');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.habits) and (select count(*) = 0 from public.habit_logs)
+  and (select count(*) = 0 from public.journals) and (select count(*) = 0 from public.journal_drafts), 'wali tidak membaca jurnal dan kebiasaan anak');
+select pg_temp.expect((select count(*) = 0 from public.get_activity(current_date - 7)), 'catatan anak yang dibagikan tidak masuk statistik wali');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+update public.journals set body = 'Diubah';
+delete from public.journals;
+delete from public.habits;
+select pg_temp.expect_error(format('insert into public.habit_logs (habit_id, day) values (%L, (now() at time zone ''Asia/Jakarta'')::date - 1)', current_setting('uji.kebiasaan')), 'foreign key');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select body = 'Rahasia hatiku' from public.journals) and (select count(*) = 1 from public.habits), 'jurnal tidak bisa diubah orang lain');
+
 -- Notifikasi HP. Sesi 1 dan 2 milik anak (dua HP), sesi 3 milik orang lain.
 select set_config('role', 'postgres', true);
 insert into auth.sessions (id, user_id) values
@@ -204,16 +235,27 @@ select pg_temp.expect(pg_temp.due_when($$update public.care_reminders set kind =
 select pg_temp.expect(pg_temp.due_when($$delete from public.guardian_links$$) = 0, 'terkunci tanpa wali');
 select pg_temp.expect(pg_temp.due_when($$delete from auth.sessions where user_id = '00000000-0000-4000-8000-00000000000b'$$) = 0, 'berhenti setelah keluar dari akun');
 
+-- Pengingat kebiasaan. Hari ini sudah ditandai di atas, jadi catatannya dihapus dulu.
+select pg_temp.expect(pg_temp.due_when($$update public.habits set remind_at = (select at_time from public.care_reminders), created_at = now() - interval '30 days'$$) = 1, 'kebiasaan yang sudah ditandai tidak diingatkan');
+delete from public.habit_logs;
+update public.habits set remind_at = (select at_time from public.care_reminders), created_at = now() - interval '30 days';
+select pg_temp.expect(pg_temp.due_when('select 1') = 2, 'kebiasaan ikut diingatkan');
+select pg_temp.expect(pg_temp.due_when($$update public.habits set is_active = false$$) = 1, 'kebiasaan diistirahatkan');
+select pg_temp.expect(pg_temp.due_when($$update public.habits set remind_at = null$$) = 1, 'kebiasaan tanpa pengingat');
+select pg_temp.expect(pg_temp.due_when($$update public.habits set days = array[extract(isodow from (now() at time zone 'Asia/Jakarta'))::integer % 7]::smallint[]$$) = 1, 'bukan hari kebiasaan ini');
+select pg_temp.expect(pg_temp.due_when($$update public.habits set days = array[extract(isodow from (now() at time zone 'Asia/Jakarta'))::integer - 1]::smallint[]$$) = 2, 'tepat hari kebiasaan ini');
+
 -- Pengiriman: rahasia wajib benar, tidak ganda, dan yang gagal dicoba lagi.
 select set_config('role', 'service_role', true);
 select pg_temp.expect_error($$select public.push_claim('salah')$$, 'push_forbidden');
 select pg_temp.expect_error($$select public.push_claim(null)$$, 'push_forbidden');
 select set_config('uji.kiriman', public.push_claim('uji')::text, true);
 select pg_temp.expect(jsonb_array_length(current_setting('uji.kiriman')::jsonb #> '{messages,0,devices}') = 2, 'terkirim ke dua HP');
+select pg_temp.expect(current_setting('uji.kiriman')::jsonb @> '{"messages":[{"kind":"habit"},{"kind":"medicine"}]}', 'pengingat dan kebiasaan sama-sama terkirim');
 select pg_temp.expect(public.push_claim('uji') -> 'messages' = '[]', 'tidak terkirim ganda');
 select set_config('role', 'postgres', true);
 update private.push_deliveries set claimed_at = now() - interval '3 minutes';
-select pg_temp.expect((select count(*) = 1 from private.due_pushes()), 'yang gagal dicoba lagi');
+select pg_temp.expect((select count(*) = 2 from private.due_pushes()), 'yang gagal dicoba lagi');
 select set_config('role', 'service_role', true);
 select public.push_finish(current_setting('uji.kiriman')::jsonb -> 'messages',
   array[(current_setting('uji.kiriman')::jsonb #>> '{messages,0,devices,0,id}')::uuid]);
@@ -305,6 +347,7 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select count(*) = 2 from public.initiative_logs), 'catatan anak tidak bisa dihapus wali');
 select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not_active');
 select pg_temp.expect((select count(*) = 0 from public.care_notes), 'Bhakti Care terkunci tanpa wali');
+select pg_temp.expect((select count(*) = 0 from public.journals) and (select count(*) = 0 from public.habits), 'jurnal terkunci tanpa wali');
 select pg_temp.expect((select count(*) = 0 from public.quran_bookmarks), 'penanda terkunci tanpa wali');
 select pg_temp.expect_error($$insert into public.tasbih_counters (count) values (1)$$, 'row-level security');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'account_not_active');
@@ -314,6 +357,9 @@ select set_config('role', 'anon', true), set_config('request.jwt.claims', '', tr
 select pg_temp.expect_error($$select * from public.profiles$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_journey()$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.care_notes$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.journals$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.habits$$, 'permission denied');
+select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
@@ -343,6 +389,10 @@ select set_config('role', 'postgres', true);
 select pg_temp.expect((select count(*) = 0 from public.initiative_logs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.xp_ledger where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.care_reminders where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.habits where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.habit_logs where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.journals where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.journal_drafts where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.push_subscriptions where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.challenge_runs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.quran_reading_progress where user_id = '00000000-0000-4000-8000-00000000000b')

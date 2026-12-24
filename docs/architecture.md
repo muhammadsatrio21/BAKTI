@@ -44,6 +44,8 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
 | `quran_reading_progress`, `quran_bookmarks`, `quran_settings` | Posisi bacaan, penanda, dan tampilan Al-Qur'an | Pemilik, wali pun tidak |
 | `tasbih_counters` | Hitungan tasbih terakhir | Pemilik, wali pun tidak |
+| `habits`, `habit_logs` | Kebiasaan dan tanda selesainya | Pemilik, wali pun tidak |
+| `journals`, `journal_drafts` | Jurnal dan tulisan yang belum disimpan | Pemilik, wali pun tidak |
 
 XP hanya bisa ditulis oleh fungsi database. Kunci unik `(user_id, source)` membuat XP untuk kegiatan yang sama tidak mungkin tercatat dua kali.
 
@@ -84,6 +86,14 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 ## 30 Hari Berbakti dan badge
 
 Tantangan maju setelah satu hari diselesaikan, paling banyak satu per tanggal. Hari yang terlewat tidak mengulang dari awal. Misinya diambil dari `mission_templates`. Badge dihitung dari fungsi `get_progress()` dengan aturan di `src/features/missions/badges.ts`.
+
+## Kebiasaan, Jurnal, dan Statistik
+
+- Kebiasaan (`/missions/habits`) tidak memberi XP, karena ibadah bukan sesuatu yang dinilai dengan angka. Catatan bisa dilengkapi sampai 7 hari ke belakang. Batas ini dijaga di `MAX_DAYS_BACK` dan di aturan RLS.
+- Pengingat kebiasaan memakai jalur notifikasi HP yang sama dengan Bhakti Care. Nama kebiasaan tidak dikirim, kecuali pengguna memilih menampilkan judul.
+- Jurnal (`/journal`) hanya terbaca oleh pemiliknya. Draf disimpan di database, bukan di browser, supaya tidak tertinggal di HP yang dipakai bersama. Draf hanya untuk jurnal baru, bukan saat mengubah jurnal lama.
+- Isi jurnal tidak dienkripsi khusus, jadi pengelola database secara teknis bisa membukanya. Jangan menampilkan isinya di alat admin mana pun.
+- Statistik (`/profile/statistics`) memakai `get_activity()`, yang menghitung kegiatan per hari dari data pengguna sendiri. Tingkat rinciannya per usia diatur oleh `hasFullStatistics` di `personalization/config.ts`.
 
 ## Ayat dan doa
 

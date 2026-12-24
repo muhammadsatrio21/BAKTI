@@ -27,6 +27,10 @@
   --color-on-hero-muted: var(--on-hero-muted);
   --color-primary-soft: var(--primary-soft);
   --color-on-gold: var(--on-gold);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-success: var(--success);
