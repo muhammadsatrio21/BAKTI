@@ -113,7 +113,7 @@ Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSE
 
 - Kisah (`/stories`) ditulis di `src/features/stories/stories.ts`. Setiap bagian menunjuk ayat atau hadisnya, dan teks aslinya bisa dibuka tepat di bawahnya. Ceritakan hanya yang ada di sumber itu.
 - `ages` membatasi kisah untuk usia tertentu. Batas ini diperiksa di server, dan kisah untuk usia lain diperlakukan seperti tidak ada.
-- `stories` di `src/features/quran/review.ts` bernilai `false` sampai teksnya diperiksa. Selama itu halaman dan tautannya tidak muncul.
+- Teksnya sudah diperiksa pemilik aplikasi. Teks baru atau yang diubah harus diperiksa lagi (`stories` di `src/features/quran/review.ts`). Selama bernilai `false`, halaman dan tautannya tidak muncul.
 - Ilustrasinya (`StoryScene.tsx`) hanya tempat dan benda. Jangan menggambar tokohnya.
 - Kisah ulama belum ada karena belum ditemukan sumber yang jelas dan boleh dipakai.
 

@@ -6,8 +6,8 @@ const REVIEWED = {
   // Pemilik aplikasi menyatakan sudah memeriksa keduanya pada 24 Desember 2026.
   quran: true,
   dhikr: true,
-  // Kisah teladan beserta sumbernya. Menunggu diperiksa.
-  stories: false,
+  // Kisah teladan. Pemilik aplikasi menyatakan sudah memeriksa teks dan sumbernya pada 24 Desember 2026.
+  stories: true,
 };
 
 /** `SHOW_UNREVIEWED_TEXT=1` hanya untuk melihat hasilnya di komputer sendiri. Jangan dipasang di Vercel. */
