@@ -61,6 +61,13 @@ export const KINDS = {
   },
 } as const satisfies Record<string, Kind>;
 
+/** Lama penundaan dalam menit. Harus sama dengan snooze_reminder() di database. */
+export const SNOOZES = [
+  { minutes: 15, label: "15 menit" },
+  { minutes: 60, label: "1 jam" },
+  { minutes: 180, label: "3 jam" },
+];
+
 export type ReminderKind = keyof typeof KINDS;
 
 /** Kelompok pengingat di halaman agenda, dipilih lewat ?jenis= pada alamat. */
@@ -100,8 +107,7 @@ export function validateReminderTitle(value: string): string | undefined {
 export const validateReminderNote = (value: string) =>
   value.trim().length > 300 ? "Catatan maksimal 300 huruf." : undefined;
 
-export const validateTime = (value: string) =>
-  /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? undefined : "Pilih jam.";
+export const validateTime = (value: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? undefined : "Pilih jam.");
 
 export function validateContactLabel(value: string): string | undefined {
   const label = value.trim();

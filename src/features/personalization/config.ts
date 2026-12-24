@@ -7,7 +7,18 @@ import type { AgeGroup, ContentPreference, FamilyContext, Goal, Motion, TextSize
  */
 
 export type DashboardSection =
-  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore" | "habits" | "journal" | "story";
+  | "prayer"
+  | "missions"
+  | "tiles"
+  | "family"
+  | "journey"
+  | "challenge"
+  | "initiative"
+  | "week"
+  | "explore"
+  | "habits"
+  | "journal"
+  | "story";
 
 export type TileId =
   | "quran"
@@ -63,7 +74,10 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   teen: {
     greeting: "Satu kebaikan kecil hari ini sudah berarti.",
-    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"] },
+    dashboard: {
+      main: ["prayer", "missions", "tiles"],
+      side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"],
+    },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
       universal: ["academy", "care", "reminders", "initiative"],
@@ -108,18 +122,26 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
 };
 
-type DashboardOptions = { ageGroup: AgeGroup; content: ContentPreference; goals: readonly Goal[] | null };
+type DashboardOptions = {
+  ageGroup: AgeGroup;
+  content: ContentPreference;
+  goals: readonly Goal[] | null;
+  familyContext: FamilyContext;
+};
 
 /** Susunan Beranda setelah disesuaikan dengan pilihan konten dan tujuan pengguna. */
-export function getDashboard({ ageGroup, content, goals }: DashboardOptions): AgeConfig["dashboard"] {
+export function getDashboard({ ageGroup, content, goals, familyContext }: DashboardOptions): AgeConfig["dashboard"] {
   const { main, side } = AGE_CONFIG[ageGroup].dashboard;
   const wantsChallenge = goals?.includes("tantangan") && !side.includes("challenge");
   // Tanpa konten Islami, kartu jadwal salat digantikan kartu Perjalanan, jadi tidak perlu tampil dua kali.
   const hasPrayer = main.includes("prayer");
+  // Pengguna yang berjauhan atau orang tuanya sudah wafat mendapat pintasan ke ruang keluarganya.
+  const wantsFamily = (familyContext === "apart" || familyContext === "passed") && !main.includes("family");
   const isUniversal = content === "universal";
   return {
     main: isUniversal ? main.map((section) => (section === "prayer" ? "journey" : section)) : main,
     side: [
+      ...(wantsFamily ? (["family"] as const) : []),
       ...(wantsChallenge ? (["challenge"] as const) : []),
       // Kisah teladan bersumber dari Al-Qur'an dan hadis, jadi hanya untuk konten Islami.
       ...side.filter((section) => !(isUniversal && (section === "story" || (hasPrayer && section === "journey")))),
