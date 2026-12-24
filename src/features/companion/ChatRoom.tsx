@@ -78,19 +78,27 @@ export function ChatRoom({
   const [question, setQuestion] = useState("");
   const [topic, setTopic] = useState<CompanionTopic>();
   const abortRef = useRef<AbortController>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const lastTurnRef = useRef<HTMLDivElement>(null);
+  const hasAsked = useRef(false);
   const last = turns.at(-1);
   const isWriting = last?.status === "writing";
   const canAsk = mode === "ready";
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Layar mengikuti pertanyaan baru, tetapi tidak memaksa selama jawaban mengalir supaya mudah dibaca.
+  // Pertanyaan baru dinaikkan ke atas layar saat dikirim dan saat jawabannya selesai, supaya jawaban terbaca dari awal.
+  // Pembaca yang sudah menggulir melewatinya tidak ditarik kembali.
   const turnCount = useRef(turns.length);
   useEffect(() => {
-    if (turns.length > turnCount.current) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const isNew = turns.length > turnCount.current;
     turnCount.current = turns.length;
-  }, [turns.length]);
+    const top = lastTurnRef.current?.getBoundingClientRect().top ?? 0;
+    if (isNew || (hasAsked.current && !isWriting && top > 0)) {
+      hasAsked.current = true;
+      const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      lastTurnRef.current?.scrollIntoView({ block: "start", behavior: isCalm ? "instant" : "smooth" });
+    }
+  }, [turns.length, isWriting]);
 
   const updateLast = (change: (turn: Turn) => Turn) =>
     setTurns((current) => current.map((turn, index) => (index === current.length - 1 ? change(turn) : turn)));
@@ -187,7 +195,7 @@ export function ChatRoom({
             const isLast = index === turns.length - 1;
             const isAi = turn.source === "ai";
             return (
-              <div key={index} className="space-y-4">
+              <div key={index} ref={isLast ? lastTurnRef : undefined} className="scroll-mt-24 space-y-4">
                 <UserBubble>{turn.question}</UserBubble>
                 {turn.help && <HelpCard kind={turn.help} />}
                 {(text || (turn.status === "writing" && !(turn.help === "self"))) && (
@@ -219,7 +227,6 @@ export function ChatRoom({
               </div>
             );
           })}
-          <div ref={endRef} className="scroll-mb-60" />
         </div>
 
         <div className="space-y-3 border-t border-line p-4 sm:px-6">
