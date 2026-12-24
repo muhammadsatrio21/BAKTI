@@ -15,7 +15,13 @@ test("Beranda: setiap usia punya misi, pintasan, dan tidak ada bagian yang tampi
   for (const ageGroup of AGES) {
     for (const content of CONTENTS) {
       for (const goals of [null, [], ["tantangan"]] as const) {
-        const { main, side } = getDashboard({ ageGroup, content, goals });
+        for (const familyContext of ["apart", "passed"] as const) {
+          const { main, side } = getDashboard({ ageGroup, content, goals, familyContext });
+          const sections = [...main, ...side];
+          assert.equal(sections.filter((section) => section === "family").length, 1, "satu pintasan keluarga");
+          assert.equal(new Set(sections).size, sections.length, `${ageGroup} ${content} ${familyContext}`);
+        }
+        const { main, side } = getDashboard({ ageGroup, content, goals, familyContext: "together" });
         const all = [...main, ...side];
         assert.equal(new Set(all).size, all.length, `${ageGroup} ${content}`);
         assert.ok(all.includes("missions") && all.includes("tiles") && all.includes("journey"));
@@ -27,7 +33,9 @@ test("Beranda: setiap usia punya misi, pintasan, dan tidak ada bagian yang tampi
 });
 
 test("Beranda: susunan berbeda untuk tiap usia", () => {
-  const layouts = AGES.map((ageGroup) => JSON.stringify(getDashboard({ ageGroup, content: "islamic", goals: null })));
+  const layouts = AGES.map((ageGroup) =>
+    JSON.stringify(getDashboard({ ageGroup, content: "islamic", goals: null, familyContext: "unspecified" })),
+  );
   assert.equal(new Set(layouts).size, AGES.length);
 });
 

@@ -39,6 +39,7 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `initiative_logs` | Bhakti Tanpa Disuruh | Pemilik, dan wali jika dibagikan |
 | `care_reminders`, `care_logs` | Pengingat dan tanda selesainya | Pemilik |
 | `push_subscriptions` | Perangkat yang menyalakan notifikasi | Pemilik, hanya perangkat yang sedang dipakai |
+| `care_snoozes` | Jam baru pengingat yang ditunda, hanya untuk satu hari | Pemilik |
 | `care_contacts`, `care_notes` | Nomor keluarga dan catatan perhatian | Pemilik |
 | `challenge_runs`, `challenge_days` | 30 Hari Berbakti | Pemilik |
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
@@ -119,6 +120,9 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 - `src/features/care/agenda.ts` menentukan pengingat mana yang jatuh pada suatu tanggal. Database hanya menyimpan aturannya, bukan satu baris per hari.
 - Lonceng menampilkan agenda hari ini, dan `/api/reminders/[id]/calendar` membuat berkas `.ics` sebagai alarm cadangan di kalender HP.
 - Jenis pengingat mengikuti kondisi keluarga dan pilihan konten (`getAvailableKinds` di `src/features/care/config.ts`).
+- Tunda hanya berlaku untuk hari itu dan tidak boleh melewati tengah malam. Jam barunya dihitung `snooze_reminder()` dan disimpan di `care_snoozes`, sedangkan jadwal aslinya tetap. `private.due_pushes()` mengirim notifikasi pada jam baru itu, jadi setiap versi baru fungsi ini wajib tetap membaca `care_snoozes`.
+- Isi halaman Bhakti Care untuk pengguna yang berjauhan dan yang orang tuanya sudah wafat diatur di `src/features/care/space.ts`. Pilihannya sukarela, dari `family_context` di Pengaturan.
+- Tulis Pesan (`src/features/messages`) menyusun pesan di perangkat pengguna. Tidak ada yang disimpan atau dikirim oleh BHAKTI: pengguna sendiri yang menekan kirim di WhatsApp atau aplikasi lain.
 
 ## Notifikasi ke HP
 

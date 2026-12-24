@@ -24,9 +24,15 @@ export function occursOn({ repeats, starts_on, ends_on, is_active }: Schedule, d
   return repeats === "daily" || getWeekdayIndex(day) === getWeekdayIndex(starts_on);
 }
 
-/** Pengingat pada satu tanggal, urut dari jam paling awal. */
-export const getAgenda = (reminders: Reminder[], day: string) =>
-  reminders.filter((reminder) => occursOn(reminder, day)).sort((a, b) => a.at_time.localeCompare(b.at_time));
+/** Pengingat dalam agenda. `snoozed_to` adalah jam barunya jika ditunda pada tanggal itu. */
+export type AgendaItem = Reminder & { snoozed_to?: string };
+
+/** Pengingat pada satu tanggal, urut dari jam paling awal. `snoozes` memuat jam baru tiap id yang ditunda. */
+export const getAgenda = (reminders: Reminder[], day: string, snoozes?: Map<string, string>): AgendaItem[] =>
+  reminders
+    .filter((reminder) => occursOn(reminder, day))
+    .map((reminder) => ({ ...reminder, snoozed_to: snoozes?.get(reminder.id) }))
+    .sort((a, b) => (a.snoozed_to ?? a.at_time).localeCompare(b.snoozed_to ?? b.at_time));
 
 /** "08:00:00" menjadi "08.00". */
 export const formatTime = (time: string) => time.slice(0, 5).replace(":", ".");

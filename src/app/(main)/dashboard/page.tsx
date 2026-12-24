@@ -16,6 +16,7 @@ import { Card, SectionTitle } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { TileGrid } from "@/components/ui/TileGrid";
+import { getFamilySpace } from "@/features/care/space";
 import { ChallengeLink } from "@/features/challenge/ChallengeLink";
 import { HabitsLink } from "@/features/habits/HabitsLink";
 import { getJourney, getTodayMissions } from "@/features/missions/data";
@@ -50,12 +51,17 @@ export default async function DashboardPage() {
     ageGroup: profile.age_group,
     content: preferences.content,
     goals: preferences.goals,
+    familyContext: preferences.family_context,
   });
+  const space = getFamilySpace(preferences);
   const isIslamic = preferences.content === "islamic";
   const prayer = readPrayerSettings(preferences);
   const done = missions.filter(({ status }) => status === "completed").length;
   const summary = `${done} dari ${missions.length} misi selesai`;
-  const explore = EXPLORE.filter(({ href }) => href !== "/missions/30-hari" || !side.includes("challenge"));
+  const explore = EXPLORE.filter(
+    ({ href }) =>
+      (href !== "/missions/30-hari" || !side.includes("challenge")) && (href !== "/family/care" || !space.shortcut),
+  );
 
   const sections: Record<DashboardSection, ReactNode> = {
     prayer: prayer ? (
@@ -72,7 +78,9 @@ export default async function DashboardPage() {
       />
     ),
     tiles: <TileGrid label="Pintasan" tiles={getTiles(config.tiles[preferences.content])} isLarge={config.isLarge} />,
-    family: (
+    family: space.shortcut ? (
+      <LinkRow href="/family/care" Icon={HeartHandshake} label={space.title} description={space.shortcut} />
+    ) : (
       <LinkRow
         href="/family/care/reminders/new?jenis=visit"
         Icon={CalendarHeart}

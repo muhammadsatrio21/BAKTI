@@ -37,7 +37,23 @@ test("agenda: pengulangan harian, mingguan, dan sekali", () => {
 
 test("agenda diurutkan menurut jam", () => {
   const late = { ...base, id: "b", at_time: "19:00:00" };
-  assert.deepEqual(getAgenda([late, base], "2026-12-24").map(({ id }) => id), [base.id, "b"]);
+  assert.deepEqual(
+    getAgenda([late, base], "2026-12-24").map(({ id }) => id),
+    [base.id, "b"],
+  );
+});
+
+test("agenda memakai jam baru untuk pengingat yang ditunda", () => {
+  const late = { ...base, id: "b", at_time: "09:00:00" };
+  const agenda = getAgenda([base, late], "2026-12-24", new Map([[base.id, "10:15:00"]]));
+  assert.deepEqual(
+    agenda.map(({ id, snoozed_to }) => [id, snoozed_to]),
+    [
+      ["b", undefined],
+      [base.id, "10:15:00"],
+    ],
+  );
+  assert.equal(agenda[1].at_time, "08:00:00", "jadwal aslinya tetap");
 });
 
 test("tanggal: pekan mulai Senin, bulan kabisat, zona waktu, dan alamat yang salah", () => {
@@ -78,7 +94,14 @@ test("jenis pengingat mengikuti kondisi keluarga dan pilihan konten", () => {
 });
 
 test("badge terbuka tepat di targetnya", () => {
-  const empty = { active_days: 0, missions: 0, initiatives: 0, challenge_days: 0, challenges_completed: 0, lessons_completed: 0 };
+  const empty = {
+    active_days: 0,
+    missions: 0,
+    initiatives: 0,
+    challenge_days: 0,
+    challenges_completed: 0,
+    lessons_completed: 0,
+  };
   assert.equal(getBadges(empty).filter(({ isEarned }) => isEarned).length, 0);
   assert.equal(getBadges({ ...empty, missions: 10 }).filter(({ isEarned }) => isEarned).length, 2);
 });

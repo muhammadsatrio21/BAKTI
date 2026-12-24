@@ -101,6 +101,9 @@ language sql stable security definer set search_path = '' as $$
     select h.id, h.user_id, h.remind_at, h.created_at, null, null, 'habit', 'habit', h.days
       from public.habits h where h.is_active and h.remind_at is not null
     union all
+    select r.id, r.user_id, s.at_time, r.created_at, s.day, null, 'once', r.kind, null
+      from public.care_snoozes s join public.care_reminders r on r.id = s.reminder_id where r.is_active
+    union all
     select c.id, c.user_id, time '08:00', c.locked_at, c.opens_on, null, 'once', 'capsule', null
       from public.time_capsules c where c.status = 'locked' and c.remind
   )
@@ -117,6 +120,9 @@ language sql stable security definer set search_path = '' as $$
       when 'daily' then d.day >= r.starts_on and (r.ends_on is null or d.day <= r.ends_on)
       else d.day >= r.starts_on and (d.day - r.starts_on) % 7 = 0 and (r.ends_on is null or d.day <= r.ends_on)
     end
+    -- Pengingat yang ditunda hanya dikirim pada jam barunya.
+    and not exists (
+      select 1 from public.care_snoozes s where s.reminder_id = r.id and s.day = d.day and s.at_time > r.at_time)
     -- Pengingat yang dibuat setelah jamnya lewat baru mulai besok.
     and d.day + r.at_time >= date_trunc('minute', r.created_at at time zone p.timezone)
     -- Sama dengan getAvailableKinds() di src/features/care/config.ts. Penting agar tidak ada ajakan

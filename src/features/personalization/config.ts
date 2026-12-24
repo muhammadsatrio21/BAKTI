@@ -123,18 +123,26 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
 };
 
-type DashboardOptions = { ageGroup: AgeGroup; content: ContentPreference; goals: readonly Goal[] | null };
+type DashboardOptions = {
+  ageGroup: AgeGroup;
+  content: ContentPreference;
+  goals: readonly Goal[] | null;
+  familyContext: FamilyContext;
+};
 
 /** Susunan Beranda setelah disesuaikan dengan pilihan konten dan tujuan pengguna. */
-export function getDashboard({ ageGroup, content, goals }: DashboardOptions): AgeConfig["dashboard"] {
+export function getDashboard({ ageGroup, content, goals, familyContext }: DashboardOptions): AgeConfig["dashboard"] {
   const { main, side } = AGE_CONFIG[ageGroup].dashboard;
   const wantsChallenge = goals?.includes("tantangan") && !side.includes("challenge");
   // Tanpa konten Islami, kartu jadwal salat digantikan kartu Perjalanan, jadi tidak perlu tampil dua kali.
   const hasPrayer = main.includes("prayer");
+  // Pengguna yang berjauhan atau orang tuanya sudah wafat mendapat pintasan ke ruang keluarganya.
+  const wantsFamily = (familyContext === "apart" || familyContext === "passed") && !main.includes("family");
   const isUniversal = content === "universal";
   return {
     main: isUniversal ? main.map((section) => (section === "prayer" ? "journey" : section)) : main,
     side: [
+      ...(wantsFamily ? (["family"] as const) : []),
       ...(wantsChallenge ? (["challenge"] as const) : []),
       // Kisah teladan bersumber dari Al-Qur'an dan hadis, jadi hanya untuk konten Islami.
       ...side.filter((section) => !(isUniversal && (section === "story" || (hasPrayer && section === "journey")))),

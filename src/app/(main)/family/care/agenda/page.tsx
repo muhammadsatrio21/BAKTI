@@ -9,7 +9,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { formatTime, getAgenda } from "@/features/care/agenda";
 import { GROUPS, KINDS, REPEATS } from "@/features/care/config";
-import { getLoggedIds, getReminders } from "@/features/care/data";
+import { getLoggedIds, getReminders, getSnoozes } from "@/features/care/data";
 import { ReminderCard } from "@/features/care/ReminderCard";
 import { requireAccount } from "@/features/profile/account";
 import { isOption } from "@/features/profile/options";
@@ -27,9 +27,9 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
   const selected = isDay(tanggal) ? tanggal : today;
   const month = isDay(bulan) ? bulan : undefined;
 
-  const [all, logged] = await Promise.all([getReminders(), getLoggedIds(selected)]);
+  const [all, logged, snoozes] = await Promise.all([getReminders(), getLoggedIds(selected), getSnoozes(selected)]);
   const reminders = all.filter(({ kind }) => kinds.includes(kind));
-  const agenda = getAgenda(reminders, selected);
+  const agenda = getAgenda(reminders, selected, snoozes);
 
   const hrefFor = (day: string, shownMonth?: string) =>
     `/family/care/agenda?jenis=${group}&tanggal=${day}${shownMonth ? `&bulan=${shownMonth}` : ""}`;
@@ -60,6 +60,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
                   day={selected}
                   isLogged={logged.has(reminder.id)}
                   canLog={selected <= today}
+                  canSnooze={selected === today}
                 />
               ))}
             </ul>
