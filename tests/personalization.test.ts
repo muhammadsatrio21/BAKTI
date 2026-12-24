@@ -6,6 +6,12 @@ import {
   getAccessibility,
   getDashboard,
   getRecommendedLessons,
+  getSections,
+  getTileIds,
+  isTileFor,
+  MAX_TILES,
+  MIN_TILES,
+  type TileId,
 } from "../src/features/personalization/config.ts";
 
 const AGES = ["under_13", "teen", "adult", "senior"] as const;
@@ -16,16 +22,15 @@ test("Beranda: setiap usia punya misi, pintasan, dan tidak ada bagian yang tampi
     for (const content of CONTENTS) {
       for (const goals of [null, [], ["tantangan"]] as const) {
         for (const familyContext of ["apart", "passed"] as const) {
-          const { main, side } = getDashboard({ ageGroup, content, goals, familyContext });
-          const sections = [...main, ...side];
+          const sections = getSections(getDashboard({ ageGroup, content, goals, familyContext }));
           assert.equal(sections.filter((section) => section === "family").length, 1, "satu pintasan keluarga");
           assert.equal(new Set(sections).size, sections.length, `${ageGroup} ${content} ${familyContext}`);
         }
-        const { main, side } = getDashboard({ ageGroup, content, goals, familyContext: "together" });
-        const all = [...main, ...side];
+        const all = getSections(getDashboard({ ageGroup, content, goals, familyContext: "together" }));
         assert.equal(new Set(all).size, all.length, `${ageGroup} ${content}`);
         assert.ok(all.includes("missions") && all.includes("tiles") && all.includes("journey"));
         assert.ok(content === "islamic" || !all.includes("prayer"), "konten universal tanpa jadwal salat");
+        assert.ok(content === "islamic" || !all.includes("story"), "konten universal tanpa kisah");
         assert.ok(!goals?.length || all.includes("challenge"), "tujuan tantangan memunculkan 30 Hari");
       }
     }
@@ -65,4 +70,35 @@ test("jumlah misi per hari sama dengan aturan di database", () => {
   );
   const [, senior, others] = sql.match(/when 'senior' then (\d) else (\d) end/) ?? [];
   for (const age of AGES) assert.equal(AGE_CONFIG[age].missionsPerDay, Number(age === "senior" ? senior : others));
+});
+
+/** Kunci pintasan yang diterima database. */
+const migration = readFileSync(
+  new URL("../supabase/migrations/20261226090000_dashboard_shortcuts.sql", import.meta.url),
+  "utf8",
+);
+const DATABASE_TILES = migration.match(/'\{([^}]+)\}'::text\[\]/)![1].split(",") as TileId[];
+
+test("pintasan: kunci di database sama dengan yang dikenal aplikasi", () => {
+  // tiles.ts memakai ikon React, jadi kuncinya dibaca dari teks berkas.
+  const source = readFileSync(new URL("../src/features/personalization/tiles.ts", import.meta.url), "utf8");
+  const known = [...source.matchAll(/^  (\w+): \{ href/gm)].map(([, id]) => id);
+  assert.deepEqual([...DATABASE_TILES].sort(), known.sort());
+});
+
+test("pintasan bawaan sah untuk usia dan kontennya", () => {
+  for (const ageGroup of AGES) {
+    for (const content of CONTENTS) {
+      const ids = getTileIds(ageGroup, content, null);
+      assert.ok(ids.length >= MIN_TILES && ids.length <= MAX_TILES);
+      assert.ok(ids.every((id) => isTileFor(id, content, ageGroup) && DATABASE_TILES.includes(id)));
+    }
+  }
+});
+
+test("pintasan pilihan sendiri mengikuti urutan, dan yang tidak cocok dilewati", () => {
+  assert.deepEqual(getTileIds("adult", "islamic", ["journal", "quran", "letters"]), ["journal", "quran", "letters"]);
+  // Setelah pindah ke konten universal, tersisa kurang dari tiga, jadi kembali ke bawaan.
+  assert.deepEqual(getTileIds("adult", "universal", ["quran", "dhikr", "letters"]), AGE_CONFIG.adult.tiles.universal);
+  assert.ok(!getTileIds("under_13", "islamic", ["companion", "journal", "letters", "habits"]).includes("companion"));
 });

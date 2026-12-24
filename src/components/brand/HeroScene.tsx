@@ -17,7 +17,7 @@ type HeroSceneProps = {
 export function HeroScene({ image, children, size = "normal", imageWidth = "max-w-[56%]" }: HeroSceneProps) {
   return (
     <section
-      className={`@container relative isolate flex overflow-hidden rounded-hero bg-linear-to-b from-scene-from to-scene-to p-5 text-on-hero shadow-card md:p-7 lg:p-5 xl:p-7 ${
+      className={`@container relative isolate flex overflow-hidden rounded-hero ring-1 ring-hero-border bg-linear-to-b from-scene-from to-scene-to p-5 text-on-hero shadow-card md:p-7 lg:p-5 xl:p-7 ${
         size === "tall" ? "min-h-72 items-start md:min-h-80" : "min-h-56 items-center md:min-h-64"
       }`}
     >

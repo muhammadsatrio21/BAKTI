@@ -63,7 +63,7 @@ export function PageHeader({ title, subtitle, back, isNarrow = false, art }: Pag
             </Link>
           )}
           <h1
-            className={`font-heading leading-[1.18] font-semibold tracking-[-0.02em] break-words md:text-[2.125rem] xl:text-[2.375rem] ${art ? "text-[clamp(1rem,5.8vw,1.75rem)]" : "text-[1.75rem]"} ${
+            className={`font-heading leading-[1.18] font-semibold tracking-[-0.02em] break-words md:text-[2.125rem] xl:text-[2.375rem] ${art ? "text-[clamp(1rem,5.8vw,1.75rem)]" : "text-[clamp(1.2rem,7vw,1.75rem)]"} ${
               hasSprig ? "max-w-[84%] md:max-w-none" : ""
             } ${back ? "mt-1" : "mt-6 md:mt-0"}`}
           >

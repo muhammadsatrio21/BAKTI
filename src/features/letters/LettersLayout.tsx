@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { OpenEnvelopeScene } from "@/components/brand/EnvelopeScene";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkTabs } from "@/components/ui/LinkTabs";
 import { TextInput } from "@/components/ui/TextInput";
@@ -68,13 +69,20 @@ export async function LettersLayout({ status, search = "", selectedId, mobile, c
             </form>
           )}
           {letters.length === 0 ? (
-            <p className="p-3 text-muted">
-              {search
-                ? "Belum ada surat yang cocok."
-                : status === "draft"
-                  ? "Belum ada draf. Surat yang sedang kamu tulis akan muncul di sini."
-                  : "Belum ada surat yang selesai."}
-            </p>
+            search ? (
+              <EmptyState scene="search" title="Belum ada surat yang cocok" className="border-0 shadow-none" />
+            ) : (
+              <EmptyState
+                scene="letter"
+                title={status === "draft" ? "Belum ada draf" : "Belum ada surat"}
+                description={
+                  status === "draft"
+                    ? "Surat yang sedang kamu tulis akan muncul di sini."
+                    : "Surat yang selesai akan tersimpan di sini."
+                }
+                className="border-0 shadow-none"
+              />
+            )
           ) : (
             <ul className="space-y-1">
               {letters.map((letter) => (

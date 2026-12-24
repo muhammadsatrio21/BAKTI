@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { TextInput } from "@/components/ui/TextInput";
+import { useToast } from "@/components/ui/Toast";
 import { useAutosave, type SaveStatus } from "@/lib/useAutosave";
 import { saveLetter, type LetterInput } from "./actions";
 import { RECIPIENTS, TITLE_MAX, type LetterStatus } from "./config";
@@ -33,6 +34,7 @@ type LetterEditorProps = { id: string; status: LetterStatus; initial: LetterInpu
 
 export function LetterEditor({ id, status, initial }: LetterEditorProps) {
   const router = useRouter();
+  const showToast = useToast();
   const editor = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState(initial);
   const [active, setActive] = useState<string[]>([]);
@@ -73,6 +75,10 @@ export function LetterEditor({ id, status, initial }: LetterEditorProps) {
     startLeaving(async () => {
       if (await autosave.saveNow(true)) router.push(`/family/letters/${id}/kartu`);
     });
+  }
+
+  async function saveByHand() {
+    if (await autosave.saveNow(true)) showToast(status === "draft" ? "Draf tersimpan" : "Surat tersimpan");
   }
 
   const isList = active.includes("insertUnorderedList");
@@ -161,7 +167,7 @@ export function LetterEditor({ id, status, initial }: LetterEditorProps) {
         <Button variant="secondary" className="px-3!" onClick={preview} isLoading={isLeaving}>
           Pratinjau kartu
         </Button>
-        <Button className="px-3!" onClick={() => autosave.saveNow(true)}>
+        <Button className="px-3!" onClick={saveByHand}>
           {status === "draft" ? "Simpan draf" : "Simpan surat"}
         </Button>
       </div>

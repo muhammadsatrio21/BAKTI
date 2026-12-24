@@ -1,7 +1,8 @@
-import { Download, Heart, Images, LayoutGrid, Lock, Plus, Search } from "lucide-react";
+import { Download, Heart, LayoutGrid, Lock, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkTabs } from "@/components/ui/LinkTabs";
 import { normalizeSearch, SEARCH_MAX } from "@/features/journal/config";
@@ -50,6 +51,7 @@ export default async function MemoriesPage({ searchParams }: PageProps<"/family/
   const memories = found.slice(0, shown);
   const filters: Filters = { jenis: kind, kategori: category, favorit: isFavorite ? "1" : undefined, cari: search };
   const isFiltered = Boolean(kind || category || isFavorite || search);
+  const newHref = kind ? `${PATH}/new?jenis=${kind}` : `${PATH}/new`;
   const tabHref = (jenis?: MemoryKind) => getHref({ ...filters, jenis });
 
   return (
@@ -64,9 +66,11 @@ export default async function MemoriesPage({ searchParams }: PageProps<"/family/
           <p className="inline-flex min-h-9 items-center gap-2 rounded-button bg-notice-bg px-3.5 text-[0.9375rem] font-semibold text-notice">
             <Lock aria-hidden size={17} /> Hanya kamu
           </p>
-          <LinkButton href={kind ? `${PATH}/new?jenis=${kind}` : `${PATH}/new`} className="max-sm:w-full">
-            <Plus aria-hidden size={20} /> Tambah kenangan
-          </LinkButton>
+          {(isFiltered || memories.length > 0) && (
+            <LinkButton href={newHref} className="max-sm:w-full">
+              <Plus aria-hidden size={20} /> Tambah kenangan
+            </LinkButton>
+          )}
         </div>
 
         <LinkTabs
@@ -136,19 +140,20 @@ export default async function MemoriesPage({ searchParams }: PageProps<"/family/
         )}
 
         {memories.length === 0 ? (
-          <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
-            <Images aria-hidden size={30} strokeWidth={1.5} className="shrink-0 text-link" />
-            {isFiltered ? (
-              <p>
-                Belum ada kenangan yang cocok.{" "}
-                <Link href={PATH} className="font-semibold text-link underline underline-offset-2">
-                  Tampilkan semua
-                </Link>
-              </p>
-            ) : (
-              <p>Belum ada kenangan. Mulailah dari satu foto lama, atau satu nasihat yang selalu kamu ingat.</p>
-            )}
-          </div>
+          isFiltered ? (
+            <EmptyState
+              scene="search"
+              title="Belum ada kenangan yang cocok"
+              action={{ href: PATH, label: "Tampilkan semua" }}
+            />
+          ) : (
+            <EmptyState
+              scene="photo"
+              title="Belum ada kenangan"
+              description="Mulailah dari satu foto lama, atau satu nasihat yang selalu kamu ingat."
+              action={{ href: newHref, label: "Tambah kenangan" }}
+            />
+          )
         ) : (
           groupByYear(memories).map(({ year, items }) => (
             <section key={year} aria-labelledby={`tahun-${year}`}>

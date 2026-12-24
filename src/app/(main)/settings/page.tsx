@@ -8,7 +8,9 @@ import { getDeviceNotifications } from "@/features/notifications/data";
 import { NotificationSettings } from "@/features/notifications/NotificationSettings";
 import { PrayerSettingsForm } from "@/features/prayer/PrayerSettingsForm";
 import { AccessibilitySettings } from "@/features/personalization/AccessibilitySettings";
-import { getAccessibility } from "@/features/personalization/config";
+import { getAccessibility, getTileIds, isTileFor, type TileId } from "@/features/personalization/config";
+import { ShortcutsEditor } from "@/features/personalization/ShortcutsEditor";
+import { isAvailable, TILES } from "@/features/personalization/tiles";
 import { requireAccount } from "@/features/profile/account";
 import { AgeGroupSettings } from "@/features/profile/AgeGroupSettings";
 import { ChangePasswordForm } from "@/features/profile/ChangePasswordForm";
@@ -36,12 +38,16 @@ function Section({ id, title, className, children }: SectionProps) {
 export default async function SettingsPage() {
   const { user, profile, preferences } = await requireAccount();
   const notifications = await getDeviceNotifications();
+  const available = (Object.keys(TILES) as TileId[]).filter(
+    (id) => isAvailable(id) && isTileFor(id, preferences.content, profile.age_group),
+  );
+  const shortcuts = getTileIds(profile.age_group, preferences.content, preferences.shortcuts).filter(isAvailable);
 
   return (
     <>
       <PageHeader title="Pengaturan" back={{ href: "/profile", label: "Profil" }} />
-      {/* Di desktop: tampilan, notifikasi, jadwal, dan akun di kiri, formulir profil yang panjang di kanan. */}
-      <div className="grid gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6 xl:gap-x-8">
+      {/* Di desktop: tampilan, notifikasi, jadwal, dan akun di kiri, formulir profil dan pintasan di kanan. */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6 xl:gap-x-8">
         <div className="space-y-8">
           <Section id="tampilan" title="Tampilan">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,6 +98,15 @@ export default async function SettingsPage() {
               ageGroup={profile.age_group}
               content={preferences.content}
               initial={{ mode: profile.mode, goals: preferences.goals ?? [] }}
+            />
+          </Section>
+          <Section id="pintasan" title="Pintasan Beranda">
+            <ShortcutsEditor
+              // Daftarnya dibuat ulang setelah disimpan, atau saat usia dan konten berganti.
+              key={`${shortcuts}-${available.length}`}
+              initial={shortcuts}
+              available={available}
+              isCustom={preferences.shortcuts !== null}
             />
           </Section>
         </div>

@@ -10,9 +10,9 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SproutScene } from "@/components/brand/Illustrations";
-import { TasbihBeads } from "@/components/brand/TasbihBeads";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { TileGrid } from "@/components/ui/TileGrid";
 import { TIMEZONE_LABELS } from "@/features/prayer/cities";
 import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
@@ -23,7 +23,7 @@ import { requireAccount } from "@/features/profile/account";
 import { ContinueReadingCard } from "@/features/quran/ContinueReadingCard";
 import { getReadingHistory } from "@/features/quran/queries";
 import { isReviewed } from "@/features/quran/review";
-import { RamadanLink } from "@/features/ramadan/RamadanLink";
+import { RamadanCard } from "@/features/ramadan/RamadanCard";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Ibadah" };
@@ -50,7 +50,7 @@ export default async function WorshipPage() {
     <>
       <PageHeader title="Ibadah" subtitle="Temani perjalanan harianmu." />
       <div className="space-y-5 md:space-y-7">
-        <div className={hasQuran ? "page-split gap-y-5" : ""}>
+        <div className={hasQuran ? "bento-pair" : ""}>
           {hasQuran && <ContinueReadingCard last={lastRead} />}
           {settings ? (
             <NextPrayerCard {...getNextPrayerProps(settings.city, settings.method, now)} />
@@ -60,17 +60,13 @@ export default async function WorshipPage() {
         </div>
 
         {isIslamic && <TileGrid label="Fitur ibadah" tiles={tiles} />}
-        <RamadanLink />
-
-        <div className={`grid gap-5 lg:items-start lg:gap-6 xl:gap-8 ${settings && isIslamic ? "lg:grid-cols-2" : ""}`}>
-          {settings && <PrayerSchedule {...settings} now={now} />}
-          {isIslamic && (
-            <div className={`grid gap-5 ${settings ? "" : "lg:grid-cols-2"}`}>
-              <DoaCard />
-              {hasDhikr && <DhikrCard />}
-            </div>
-          )}
-        </div>
+        {isIslamic && (
+          <div className="grid gap-5 lg:grid-cols-2 [&>*:only-child]:lg:col-span-2">
+            <DoaCard />
+            <RamadanCard />
+          </div>
+        )}
+        {settings && <PrayerSchedule {...settings} now={now} />}
       </div>
     </>
   );
@@ -86,25 +82,27 @@ function PrayerSchedule({ city, method, now }: PrayerScheduleProps) {
 
   return (
     <Card aria-labelledby="jadwal">
-      <SectionTitle id="jadwal">Jadwal salat hari ini</SectionTitle>
+      <SectionTitle id="jadwal" className="scroll-mt-6">Jadwal salat hari ini</SectionTitle>
       <p className="mt-1 text-muted">
         {city.name}, {formatDay(today)}
       </p>
-      <dl className="mt-3">
+      <dl className="mt-3 md:mt-5 md:grid md:grid-cols-6 md:gap-3">
         {schedule.map(({ key, name, time }) => {
           const isNext = key === nextKey;
           return (
             <div
               key={key}
-              className={`-mx-2 flex min-h-12 items-center justify-between px-2 ${
-                isNext ? "rounded-input bg-primary-soft font-bold" : "border-b border-line last:border-b-0"
+              className={`-mx-2 flex min-h-12 items-center justify-between px-2 md:mx-0 md:min-h-22 md:flex-col md:justify-center md:gap-1 md:rounded-input md:border ${
+                isNext
+                  ? "rounded-input bg-primary-soft font-bold md:border-action"
+                  : "border-b border-line last:border-b-0 md:last:border-b"
               } ${key === "sunrise" ? "text-muted" : ""}`}
             >
               <dt className={key === "sunrise" ? "" : "font-semibold"}>
                 {name}
                 {isNext && <span className="sr-only">, salat berikutnya</span>}
               </dt>
-              <dd className="font-heading text-lg tabular-nums">
+              <dd className="font-heading text-lg tabular-nums md:text-xl">
                 {formatClock(time, city.timezone)}{" "}
                 <span className="text-sm font-normal text-muted">{TIMEZONE_LABELS[city.timezone]}</span>
               </dd>
@@ -132,30 +130,10 @@ function DoaCard() {
       <SproutScene level={1} className="absolute right-0 bottom-0 -z-10 h-full max-h-52 w-[44%] max-w-64" />
       <SectionTitle id="doa-orang-tua">Doa untuk orang tua</SectionTitle>
       <p className="mt-2 max-w-[68%] text-muted">Kumpulan doa untuk kebaikan kedua orang tua.</p>
-      <Link
-        href="/doa"
-        className="group mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-button bg-gold px-5 font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
-      >
+      <LinkButton href="/doa" variant="gold" size="compact" className="group mt-5 whitespace-nowrap">
         Buka koleksi doa
         <ChevronRight aria-hidden size={19} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-      </Link>
+      </LinkButton>
     </section>
-  );
-}
-
-function DhikrCard() {
-  return (
-    <Link
-      href="/worship/zikir"
-      className="card-link flex items-center gap-4 rounded-hero border border-line bg-surface p-5 shadow-card xl:p-6"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em]">Zikir</span>
-        <span className="mt-2 block text-muted">
-          Bacaan pagi, petang, dan setelah salat dari hadis yang jelas sumbernya.
-        </span>
-      </span>
-      <TasbihBeads className="nudge w-20 shrink-0 md:w-24" />
-    </Link>
   );
 }

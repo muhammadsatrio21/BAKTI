@@ -57,32 +57,3 @@ export function SproutScene({ level, className = "" }: IllustrationProps & { lev
     </svg>
   );
 }
-
-/** Masjid di dalam lengkung emas dengan daun di sisinya, untuk bagian atas Beranda. */
-export function MosqueArch({ className = "" }: IllustrationProps) {
-  return (
-    <svg aria-hidden viewBox="0 0 160 160" className={className}>
-      <path
-        d="M26 162V72c0-15 8-23 20-29C61 35 71 23 80 8c9 15 19 27 34 35 12 6 20 14 20 29v90"
-        fill="var(--figure-arch)"
-        stroke="var(--gold)"
-        strokeWidth="4"
-      />
-      <path d="M84 38a9 9 0 1 0 4 14 10 10 0 0 1-4-14Z" fill="var(--gold)" />
-      <g fill="#4f7d5c">
-        <path d="M79 58c1 8 29 18 29 40 0 5-1 8-3 11H53c-2-3-3-6-3-11 0-22 28-32 29-40Z" />
-        <path d="M121 84c1 5 5 6 5 10v66h-10V94c0-4 4-5 5-10Z" />
-      </g>
-      <path d="M53 113h52v49H53ZM36 124h13v38H36ZM109 124h7v38h-7Z" fill="#dfe6d3" />
-      <path d="M42 108c1 5 10 8 10 16H32c0-8 9-11 10-16Z" fill="#4f7d5c" />
-      <path
-        d="M71 162v-22c0-7 4-10 8-14 4 4 8 7 8 14v22ZM58 162v-14c0-4 2-6 4-8 2 2 4 4 4 8v14ZM92 162v-14c0-4 2-6 4-8 2 2 4 4 4 8v14Z"
-        fill="#7d9c84"
-      />
-      <g fill="var(--leaf-to)">
-        <path d="M26 162c1-20-1-32-8-44M136 162c0-16 2-28 9-38" fill="none" stroke="var(--leaf-to)" strokeWidth="1.8" />
-        <path d="M18 120C7 114 4 103 7 92c10 7 14 18 11 28ZM24 140C12 140 3 132 1 121c12 0 22 8 23 19ZM23 134c0-12 7-20 17-23 1 12-5 21-17 23ZM26 158c-11 1-20-4-25-14 11-1 20 4 25 14ZM145 126c-3-11 1-20 10-27 4 11 0 21-10 27ZM138 144c-10-3-15-11-15-21 11 2 16 11 15 21ZM137 152c3-11 11-17 22-17-2 11-10 18-22 17Z" />
-      </g>
-    </svg>
-  );
-}

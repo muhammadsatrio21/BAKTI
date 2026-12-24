@@ -42,7 +42,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
       <PageHeader title={title} back={{ href: "/family/care", label: "Bhakti Care" }} />
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6 xl:gap-8">
         <div className="space-y-5">
-          <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-hero bg-linear-to-b from-scene-from to-scene-to px-6 py-5 text-on-hero shadow-card">
+          <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-hero ring-1 ring-hero-border bg-linear-to-b from-scene-from to-scene-to px-6 py-5 text-on-hero shadow-card">
             <GirihHills className="absolute inset-0 -z-10 size-full" />
             <h2 className="max-w-[70%] font-heading text-2xl leading-tight font-semibold">{heading}</h2>
           </div>

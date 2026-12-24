@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteAllMemoryFiles } from "@/features/memories/storage";
+import { isTileFor, MAX_TILES, MIN_TILES } from "@/features/personalization/config";
+import { TILES } from "@/features/personalization/tiles";
 import { findCity } from "@/features/prayer/cities";
 import { PRAYER_METHODS } from "@/features/prayer/times";
 import { updateRamadanTimes } from "@/features/ramadan/reminders";
@@ -130,6 +132,25 @@ export async function saveAccessibility(textSize: string, motion: string): Promi
     .from("user_preferences")
     .update({ text_size: textSize, motion })
     .eq("user_id", user.id);
+  if (error) return { error: getDatabaseErrorMessage(error) };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** Menyimpan pintasan Beranda sesuai urutannya. `null` mengembalikan bawaan kelompok usia. */
+export async function saveShortcuts(ids: string[] | null): Promise<{ error?: string }> {
+  const { user, profile, preferences } = await requireAccount();
+  if (ids !== null) {
+    const isValid =
+      Array.isArray(ids) &&
+      ids.length >= MIN_TILES &&
+      ids.length <= MAX_TILES &&
+      new Set(ids).size === ids.length &&
+      ids.every((id) => isOption(TILES, id) && isTileFor(id, preferences.content, profile.age_group));
+    if (!isValid) return { error: `Pilih ${MIN_TILES} sampai ${MAX_TILES} pintasan yang tersedia.` };
+  }
+  const supabase = await requireDatabase();
+  const { error } = await supabase.from("user_preferences").update({ shortcuts: ids }).eq("user_id", user.id);
   if (error) return { error: getDatabaseErrorMessage(error) };
   revalidatePath("/", "layout");
   return {};

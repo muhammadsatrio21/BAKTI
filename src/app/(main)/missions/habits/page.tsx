@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MonthPicker, WeekPicker } from "@/components/ui/Calendar";
 import { SectionTitle } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { describeDays, getSuggestions, MAX_DAYS_BACK } from "@/features/habits/config";
@@ -79,11 +80,11 @@ export default async function HabitsPage({ searchParams }: PageProps<"/missions/
                 canEdit={selected >= addDays(today, -MAX_DAYS_BACK)}
               />
             ) : (
-              <p className="text-muted">
-                {habits.length > 0
-                  ? "Tidak ada kebiasaan yang dijadwalkan pada hari ini."
-                  : "Belum ada kebiasaan. Pilih satu saran di bawah, atau buat sendiri."}
-              </p>
+              <EmptyState
+                scene="sprout"
+                title={habits.length > 0 ? "Tidak ada jadwal pada hari ini" : "Belum ada kebiasaan"}
+                description={habits.length > 0 ? undefined : "Pilih satu saran di bawah, atau buat sendiri."}
+              />
             )}
             {selected < addDays(today, -MAX_DAYS_BACK) && listed.length > 0 && (
               <p className="text-sm text-muted">Catatan yang lebih dari {MAX_DAYS_BACK} hari hanya bisa dilihat.</p>

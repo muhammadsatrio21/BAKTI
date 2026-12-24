@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { createSupabaseClient } from "@/lib/auth/supabase";
+import type { TileId } from "@/features/personalization/config";
 import {
   isGrownUp,
   type AgeGroup,
@@ -37,6 +38,8 @@ export type Preferences = {
   motion: Motion | null;
   /** Target hari berkegiatan dalam sepekan. `null` berarti tanpa target. */
   weekly_target: number | null;
+  /** Pintasan Beranda sesuai urutan pilihan. `null` berarti bawaan kelompok usia. */
+  shortcuts: TileId[] | null;
 };
 
 export type Account = {
@@ -67,7 +70,7 @@ export const getAccount = cache(async (): Promise<Account> => {
       .maybeSingle<Profile>(),
     supabase
       .from("user_preferences")
-      .select("content, family_context, city, prayer_method, timezone, goals, text_size, motion, weekly_target")
+      .select("content, family_context, city, prayer_method, timezone, goals, text_size, motion, weekly_target, shortcuts")
       .eq("user_id", user.id)
       .maybeSingle<Preferences>(),
     supabase.from("guardian_links").select("child_id").eq("child_id", user.id).maybeSingle(),

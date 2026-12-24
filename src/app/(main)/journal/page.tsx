@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MonthPicker } from "@/components/ui/Calendar";
-import { FormAlert } from "@/components/ui/FormAlert";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { TextInput } from "@/components/ui/TextInput";
+import { SavedToast } from "@/components/ui/Toast";
 import { normalizeSearch, SEARCH_MAX } from "@/features/journal/config";
 import { getJournalDays, getJournals } from "@/features/journal/data";
 import { JournalCard } from "@/features/journal/JournalCard";
@@ -19,7 +20,7 @@ const MAX_SHOWN = 500;
 
 export default async function JournalPage({ searchParams }: PageProps<"/journal">) {
   const { preferences } = await requireAccount();
-  const { cari, tanggal, bulan, jumlah, tersimpan } = await searchParams;
+  const { cari, tanggal, bulan, jumlah } = await searchParams;
   const today = getToday(preferences.timezone);
   const search = normalizeSearch(cari);
   const day = !search && isDay(tanggal) && tanggal <= today ? tanggal : undefined;
@@ -45,11 +46,13 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
       <PageHeader title="Jurnal" subtitle="Tempat menulis yang hanya untukmu." />
       <div className="page-split lg:items-start">
         <div className="space-y-5">
-          {tersimpan && <FormAlert tone="success">Jurnalmu tersimpan.</FormAlert>}
-          <LinkButton href="/journal/new" className="w-full">
-            <PenLine aria-hidden size={21} strokeWidth={1.8} />
-            Tulis jurnal
-          </LinkButton>
+          <SavedToast message="Jurnalmu tersimpan" />
+          {(isFiltered || journals.length > 0) && (
+            <LinkButton href="/journal/new" className="w-full">
+              <PenLine aria-hidden size={21} strokeWidth={1.8} />
+              Tulis jurnal
+            </LinkButton>
+          )}
           {(isFiltered || journals.length > 0) && (
             <form action="/journal" role="search" className="flex items-end gap-2.5">
               <div className="min-w-0 flex-1">
@@ -85,11 +88,16 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
             </p>
           )}
           {journals.length === 0 ? (
-            <p className="text-muted">
-              {isFiltered
-                ? "Belum ada jurnal yang cocok."
-                : "Belum ada jurnal. Satu kalimat pun sudah cukup untuk memulai."}
-            </p>
+            isFiltered ? (
+              <EmptyState scene="search" title="Belum ada jurnal yang cocok" description="Coba kata atau tanggal lain." />
+            ) : (
+              <EmptyState
+                scene="journal"
+                title="Belum ada jurnal"
+                description="Satu kalimat pun sudah cukup untuk memulai."
+                action={{ href: "/journal/new", label: "Tulis jurnal" }}
+              />
+            )
           ) : (
             <ul className="space-y-3">
               {journals.map((journal) => (

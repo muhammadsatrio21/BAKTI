@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/ui/LinkButton";
 import { ChevronRight, CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -45,13 +46,15 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
             <h2 className="font-heading text-xl leading-tight font-semibold @max-[250px]:text-base @md:text-[1.875rem]">
               {profile.age_group === "under_13" ? "Belajar menyayangi orang tua" : "Belajar mendampingi orang tua"}
             </h2>
-            <Link
+            <LinkButton
               href={`/academy/${startId}`}
-              className="mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-button bg-gold px-4 whitespace-nowrap font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
+              variant="gold"
+              size="compact"
+              className="mt-5 whitespace-nowrap"
             >
               {currentId ? "Lanjutkan" : "Mulai belajar"}
               <ChevronRight aria-hidden size={19} />
-            </Link>
+            </LinkButton>
           </HeroScene>
 
           <section aria-labelledby="kategori">

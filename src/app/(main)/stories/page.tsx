@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTitle } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { isOption } from "@/features/profile/options";
 import { requireStories } from "@/features/stories/access";
 import { getStoryProgress } from "@/features/stories/data";
@@ -124,11 +125,16 @@ export default async function StoriesPage({ searchParams }: PageProps<"/stories"
               ))}
             </ul>
           ) : (
-            <p className="rounded-card border border-line bg-surface p-5 text-muted">
-              {filter === "disimpan"
-                ? "Belum ada kisah yang disimpan. Tekan ikon penanda saat membaca untuk menyimpannya di sini."
-                : "Belum ada kisah yang ditandai sudah dibaca."}
-            </p>
+            <EmptyState
+              scene="bookmark"
+              title={filter === "disimpan" ? "Belum ada kisah yang disimpan" : "Belum ada kisah yang sudah dibaca"}
+              description={
+                filter === "disimpan"
+                  ? "Tekan ikon penanda saat membaca untuk menyimpannya di sini."
+                  : "Tandai kisah setelah selesai membacanya."
+              }
+              action={{ href: "/stories", label: "Lihat semua kisah" }}
+            />
           )}
         </section>
 
