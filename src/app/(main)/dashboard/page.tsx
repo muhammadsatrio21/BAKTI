@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake, NotebookPen } from "lucide-react";
+import { BookMarked, CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake, NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { YouthPair } from "@/components/brand/AgeFigure";
@@ -21,6 +21,7 @@ import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
 import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
+import { isReviewed } from "@/features/quran/review";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -83,6 +84,9 @@ export default async function DashboardPage() {
     challenge: <ChallengeLink />,
     habits: <HabitsLink />,
     journal: <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />,
+    story: isReviewed("stories") && (
+      <LinkRow href="/stories" Icon={BookMarked} label="Kisah teladan" description="Dari Al-Qur’an dan hadis" />
+    ),
     initiative: <InitiativeLink />,
     week: (
       <Card aria-labelledby="tujuh-hari">

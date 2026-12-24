@@ -2,7 +2,7 @@
 
 Aplikasi yang membantu keluarga membangun kebiasaan berbakti kepada orang tua. *Dari kebiasaan menjadi karakter.*
 
-Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, Kebiasaan, Jurnal, Statistik, jadwal salat, Al-Qur'an, zikir, tasbih, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
+Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, Kebiasaan, Jurnal, Statistik, jadwal salat, Al-Qur'an, zikir, tasbih, Kisah teladan, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
 
 ## 1. Menjalankan di komputer
 
