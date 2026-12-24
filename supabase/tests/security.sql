@@ -381,6 +381,8 @@ select pg_temp.expect_error($$select public.start_challenge()$$, 'permission den
 select pg_temp.expect_error($$select public.get_push_key()$$, 'permission denied');
 select pg_temp.expect_error($$select public.push_claim('uji')$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.families$$, 'permission denied');
+select pg_temp.expect_error($$select public.join_family('AAAAAAAA', 'ibu')$$, 'permission denied');
 
 -- Anak yang sudah 18 tahun dilepas oleh walinya, lalu akunnya berdiri sendiri.
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
@@ -396,6 +398,116 @@ select pg_temp.expect((select count(*) = 3 from public.get_today_missions()), 'a
 select public.set_my_age_group('under_13');
 select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not_active');
 select pg_temp.expect_error($$select public.set_my_age_group('adult')$$, 'guardian_required');
+
+-- Ruang Keluarga. Pengguna: wali (a), anaknya (b), orang dewasa lain (c), dan orang luar (d).
+select set_config('role', 'postgres', true);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-00000000000d', 'luar@uji.test', '{"full_name":"Orang Luar"}');
+insert into public.profiles (user_id, mode, age_group, display_name) values
+  ('00000000-0000-4000-8000-00000000000d', 'individual', 'adult', 'Luar');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select public.create_family('Keluarga Anak', 'anak')$$, 'account_not_active');
+select set_config('uji.kode', (select code from public.create_guardian_code()), true);
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.approve_guardian_code(current_setting('uji.kode'), 'uji');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select public.create_family('Keluarga Anak', 'anak')$$, 'family_needs_guardian');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect_error($$select public.add_child_to_family('00000000-0000-4000-8000-00000000000b')$$, 'no_family');
+select pg_temp.expect_error($$insert into public.family_goals (title, target) values ('Tanpa keluarga', 3)$$, 'row-level security');
+select public.create_family(' Keluarga Uji ', 'ayah');
+select pg_temp.expect_error($$select public.create_family('Kedua', 'ayah')$$, 'already_in_family');
+select pg_temp.expect_error($$select * from public.family_members$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.family_invites$$, 'permission denied');
+select set_config('uji.keluarga', (select code from public.create_family_code()), true);
+select pg_temp.expect(current_setting('uji.keluarga') ~ '^[A-HJKMNP-Z2-9]{8}$', 'bentuk kode keluarga');
+select pg_temp.expect_error($$select public.add_child_to_family('00000000-0000-4000-8000-00000000000c')$$, 'not_guardian');
+
+-- Anak tidak bisa bergabung sendiri memakai kode. Hanya walinya yang bisa memasukkan.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error(format('select public.preview_family_code(%L)', current_setting('uji.keluarga')), 'family_needs_guardian');
+select pg_temp.expect_error(format('select public.join_family(%L, %L)', current_setting('uji.keluarga'), 'anak'), 'family_needs_guardian');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.add_child_to_family('00000000-0000-4000-8000-00000000000b');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select family_name = 'Keluarga Uji' from public.preview_family_code(current_setting('uji.keluarga'))), 'nama keluarga terlihat sebelum setuju');
+select pg_temp.expect((select count(*) = 0 from public.families), 'keluarga belum terbaca sebelum bergabung');
+select pg_temp.expect_error($$select public.join_family('AAAAAAAA', 'ibu')$$, 'family_code_invalid');
+select public.join_family(current_setting('uji.keluarga'), 'ibu');
+select pg_temp.expect((select count(*) = 3 from public.get_family_members()), 'tiga anggota');
+select pg_temp.expect((select count(*) = 0 from public.get_family_code()), 'kode hanya untuk pengelola');
+select pg_temp.expect_error($$select public.create_family_code()$$, 'not_family_owner');
+select pg_temp.expect_error($$select public.remove_family_member('00000000-0000-4000-8000-00000000000a')$$, 'member_not_found');
+update public.families set name = 'Diganti';
+select pg_temp.expect((select name = 'Keluarga Uji' from public.families), 'nama hanya diganti pengelola');
+insert into public.family_activities (kind, title, day) values ('makan', 'Makan malam bersama', current_date);
+insert into public.family_goals (title, target) values ('Salat berjamaah', 2);
+insert into public.family_appreciations (recipient_id, message) values ('00000000-0000-4000-8000-00000000000b', 'Terima kasih sudah membantu.');
+select pg_temp.expect_error($$insert into public.family_appreciations (recipient_id, message) values ('00000000-0000-4000-8000-00000000000d', 'Halo orang luar')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.family_appreciations (recipient_id, message, user_id) values ('00000000-0000-4000-8000-00000000000b', 'Menyamar', '00000000-0000-4000-8000-00000000000a')$$, 'permission denied');
+select pg_temp.expect_error($$update public.family_goals set progress = 2$$, 'permission denied');
+
+-- Keluarga tidak membuka data pribadi anggotanya.
+select pg_temp.expect((select count(*) = 0 from public.journals where user_id <> auth.uid())
+  and (select count(*) = 0 from public.habits where user_id <> auth.uid())
+  and (select count(*) = 0 from public.initiative_logs where user_id <> auth.uid())
+  and (select count(*) = 0 from public.mission_assignments where user_id <> auth.uid())
+  and (select count(*) = 0 from public.quran_reading_progress where user_id <> auth.uid())
+  and (select count(*) = 0 from public.profiles where user_id <> auth.uid()), 'data pribadi anggota tetap tertutup');
+
+-- Kode sudah terpakai, dan orang luar tidak melihat apa pun.
+select pg_temp.login('00000000-0000-4000-8000-00000000000d');
+select pg_temp.expect_error(format('select public.join_family(%L, %L)', current_setting('uji.keluarga'), 'ayah'), 'family_code_invalid');
+select pg_temp.expect((select count(*) = 0 from public.family_activities) and (select count(*) = 0 from public.family_goals)
+  and (select count(*) = 0 from public.family_appreciations) and (select count(*) = 0 from public.get_family_members()), 'orang luar tidak melihat isi');
+
+-- Anak bisa menandai, tetapi tidak bisa mengubah agenda buatan orang lain.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 1 from public.family_appreciations), 'anak melihat apresiasi');
+select public.set_family_activity_done((select id from public.family_activities), true);
+select public.add_family_goal_progress((select id from public.family_goals), 1);
+select public.add_family_goal_progress((select id from public.family_goals), 50);
+select public.add_family_goal_progress((select id from public.family_goals), 1);
+select pg_temp.expect((select progress = 2 from public.family_goals), 'hitungan berhenti di target');
+update public.family_activities set title = 'Diubah anak';
+delete from public.family_activities;
+select pg_temp.expect((select title = 'Makan malam bersama' and done_at is not null from public.family_activities), 'agenda orang lain tidak berubah');
+
+-- Wali keluar: anaknya ikut keluar, apresiasinya terhapus, dan pengelola diteruskan.
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.remove_family_member('00000000-0000-4000-8000-00000000000a');
+set constraints all immediate;
+set constraints all deferred;
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 0 from public.family_activities), 'anak ikut keluar bersama walinya');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select count(*) = 1 and bool_and(is_owner) from public.get_family_members()), 'pengelola diteruskan');
+select pg_temp.expect((select count(*) = 0 from public.family_appreciations), 'apresiasi anggota yang keluar terhapus');
+
+-- Izin wali dicabut: anak langsung keluar dari ruang.
+select set_config('uji.keluarga', (select code from public.create_family_code()), true);
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.join_family(current_setting('uji.keluarga'), 'ayah');
+select public.add_child_to_family('00000000-0000-4000-8000-00000000000b');
+select public.withdraw_guardian_consent('00000000-0000-4000-8000-00000000000b');
+set constraints all immediate;
+set constraints all deferred;
+select pg_temp.expect((select count(*) = 2 from public.get_family_members()), 'anak keluar saat izin dicabut');
+
+-- Orang dewasa yang mengubah usianya menjadi anak juga keluar, dan ruang kosong terhapus.
+select public.set_my_age_group('teen');
+set constraints all immediate;
+set constraints all deferred;
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select count(*) = 1 from public.get_family_members()), 'akun yang menjadi anak keluar');
+select public.remove_family_member('00000000-0000-4000-8000-00000000000c');
+set constraints all immediate;
+set constraints all deferred;
+select set_config('role', 'postgres', true);
+select pg_temp.expect((select count(*) = 0 from public.families where name = 'Keluarga Uji')
+  and (select count(*) = 0 from public.family_goals where title = 'Salat berjamaah'), 'ruang kosong terhapus');
 
 -- Penghapusan akun membersihkan seluruh data.
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
