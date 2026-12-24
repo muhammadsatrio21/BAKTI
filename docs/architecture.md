@@ -93,7 +93,7 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 
 ## Mode Ramadan
 
-- Awal Ramadan tidak ditebak. Sumber tanggalnya ada di `src/features/ramadan/`, dan pengguna bisa menyesuaikannya dengan keputusan setempat.
+- `estimateRamadan()` menghitung perkiraan awal Ramadan dari kalender Umm al-Qura. Halamannya menyebutnya perkiraan, dan pengguna memilih tanggal sesuai keputusan pemerintah atau ormasnya.
 - Waktu sahur dan berbuka memakai jadwal salat dari kota yang dipilih. Jenis pengingat `sahur` dan `iftar` harus dikenal Edge Function `send-reminders`.
 
 ## Sahabat Bhakti AI
