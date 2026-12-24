@@ -147,6 +147,9 @@ export const GUIDES: Record<string, Guide> = {
 
 export type GuideItem = { id: string; topic: CompanionTopic; question: string; answer: string; refs: string[] };
 
+/** Selain doa, hanya halaman ini yang disarankan kepada anak. */
+const CHILD_REFS = new Set(["pelajaran-adab-sehari-hari", "pelajaran-meminta-maaf", "surat", "jurnal"]);
+
 export function getGuides({ isChild, isIslamic }: { isChild: boolean; isIslamic: boolean }): GuideItem[] {
   return Object.entries(GUIDES)
     .filter(([, guide]) => (isIslamic || !guide.isIslamic) && (!isChild || guide.child))
@@ -155,16 +158,6 @@ export function getGuides({ isChild, isIslamic }: { isChild: boolean; isIslamic:
       topic,
       question: (isChild && child?.question) || question,
       answer: isChild && child ? child.answer : answer,
-      // Halaman untuk orang dewasa tidak disarankan kepada anak.
-      refs: isChild
-        ? refs.filter(
-            (ref) =>
-              ref.startsWith("doa-") ||
-              ref === "pelajaran-adab-sehari-hari" ||
-              ref === "pelajaran-meminta-maaf" ||
-              ref === "surat" ||
-              ref === "jurnal",
-          )
-        : refs,
+      refs: isChild ? refs.filter((ref) => ref.startsWith("doa-") || CHILD_REFS.has(ref)) : refs,
     }));
 }

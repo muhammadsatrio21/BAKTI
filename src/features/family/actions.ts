@@ -69,11 +69,18 @@ export async function setChildAgeGroup(childId: string, ageGroup: string): Promi
   return {};
 }
 
-/** Wali mengizinkan atau menghentikan penyimpanan foto dan suara di akun anak. */
-export async function setChildMedia(childId: string, isAllowed: boolean): Promise<{ error?: string }> {
+const PERMISSION_RPC = { media: "set_child_media", ai: "set_child_ai" } as const;
+
+/** Wali membuka atau menutup izin tambahan: foto dan suara, atau bertanya kepada AI. */
+export async function setChildPermission(
+  childId: string,
+  permission: keyof typeof PERMISSION_RPC,
+  isAllowed: boolean,
+): Promise<{ error?: string }> {
   await requireAccount();
+  if (!Object.hasOwn(PERMISSION_RPC, permission)) return { error: getDatabaseErrorMessage({ message: "" }) };
   const supabase = await requireDatabase();
-  const { error } = await supabase.rpc("set_child_media", { p_child: childId, p_allow: isAllowed === true });
+  const { error } = await supabase.rpc(PERMISSION_RPC[permission], { p_child: childId, p_allow: isAllowed === true });
   if (error) return { error: getDatabaseErrorMessage(error) };
   revalidatePath("/family");
   return {};

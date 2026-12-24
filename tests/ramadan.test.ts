@@ -18,7 +18,7 @@ import {
 } from "../src/features/ramadan/config.ts";
 import { buildMessage } from "../supabase/functions/send-reminders/message.ts";
 
-const sql = readFileSync(new URL("../supabase/migrations/20261224220000_ramadan.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../supabase/migrations/20261225130000_ramadan.sql", import.meta.url), "utf8");
 const jakarta = findCity("jakarta")!;
 const goal = { starts_on: "2027-02-08", days: 30 as const };
 

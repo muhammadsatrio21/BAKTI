@@ -7,7 +7,19 @@ import type { AgeGroup, ContentPreference, FamilyContext, Goal, Motion, TextSize
  */
 
 export type DashboardSection =
-  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore" | "habits" | "journal" | "story";
+  | "prayer"
+  | "missions"
+  | "tiles"
+  | "family"
+  | "journey"
+  | "challenge"
+  | "initiative"
+  | "week"
+  | "explore"
+  | "habits"
+  | "journal"
+  | "story"
+  | "companion";
 
 export type TileId =
   | "quran"
@@ -49,7 +61,7 @@ export type AgeConfig = {
 export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   under_13: {
     greeting: "Yuk, berbuat baik hari ini!",
-    dashboard: { main: ["missions", "tiles"], side: ["journey", "habits", "initiative", "week"] },
+    dashboard: { main: ["missions", "tiles", "companion"], side: ["journey", "habits", "initiative", "week"] },
     tiles: {
       islamic: ["adab", "stories", "prayers", "quran", "worship", "family"],
       universal: ["adab", "challenge", "family"],
@@ -63,7 +75,10 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   teen: {
     greeting: "Satu kebaikan kecil hari ini sudah berarti.",
-    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"] },
+    dashboard: {
+      main: ["prayer", "missions", "tiles", "companion"],
+      side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"],
+    },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
       universal: ["academy", "care", "reminders", "initiative"],
@@ -78,7 +93,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   adult: {
     greeting: "Tumbuh dalam kebaikan.",
     dashboard: {
-      main: ["prayer", "missions", "tiles", "family"],
+      main: ["prayer", "missions", "tiles", "family", "companion"],
       side: ["journey", "habits", "journal", "story", "initiative", "week", "explore"],
     },
     tiles: {
@@ -94,7 +109,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   senior: {
     greeting: "Semoga harimu tenang.",
-    dashboard: { main: ["prayer", "tiles", "missions"], side: ["story", "initiative", "journey"] },
+    dashboard: { main: ["prayer", "tiles", "missions", "companion"], side: ["story", "initiative", "journey"] },
     tiles: {
       islamic: ["quran", "parentPrayers", "tasbih", "contacts"],
       universal: ["contacts", "reminders", "academy", "initiative"],

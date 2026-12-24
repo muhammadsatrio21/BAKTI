@@ -12,7 +12,7 @@ import {
 import { BODY_MAX, fromParagraphs, groupBlocks, parseContent, toPlainText } from "../src/features/letters/content.ts";
 import { buildLettersFile } from "../src/features/letters/export.ts";
 
-const sql = readFileSync(new URL("../supabase/migrations/20261224200000_parent_letters.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../supabase/migrations/20261225110000_parent_letters.sql", import.meta.url), "utf8");
 
 test("pilihan surat sama dengan aturan database", () => {
   const read = (column: string) => sql.match(new RegExp(`${column} in \\(([^)]*)\\)`))?.[1].match(/[a-z]+/g);

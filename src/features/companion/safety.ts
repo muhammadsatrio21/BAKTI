@@ -17,7 +17,7 @@ export function detectHelp(text: string): HelpKind | null {
  * ayat dan hadis hanya tampil dari halaman BHAKTI yang sumbernya sudah diperiksa.
  */
 const SACRED_QUOTE =
-  /[\u0621-\u064A][\u0610-\u061A\u064B-\u065F\u0670]*[\u0621-\u064A]|\bQ\.?S\.?\s*[:.]?\s*(al|an|ar|as|at|az|ad|ash|\(|\d|[A-Z])|\bH\.?R\.?\s*[:.]?\s*\(?[A-Z]|\b(surah?|surat)\s+(al|an|ar|as|at|az|ad|ash)[-\s‘’']?\w+\s*(\(\d+\)\s*)?(ayat|:|\[)\s*\d|(bersabda|berfirman)(\s+\S+){0,8}?\s*[:“"]/i;
+  /[\u0621-\u064A][\u0610-\u061A\u064B-\u065F\u0670]*[\u0621-\u064A]|\bQ\.?S\.?\s*[:.]?\s*(al|an|ar|as|at|az|ad|ash|\(|\d|[A-Z])|\bH\.?R\.?\s*[:.]?\s*\(?[A-Z]|\b(surah?|surat)\s+(al|an|ar|as|at|az|ad|ash)[-\s‘’']?\w+\s*(\(\d+\)\s*)?(ayat|:|\[)\s*\d|\bayat\s+(ke-?\s?)?\d|\b(bersabda|berfirman|sabda|firman|hadis|hadits|ayat)\b[^.!?\n]{0,80}[:“"«]|\b(diriwayatkan|riwayat)\s+(oleh\s+)?(imam\s+)?(al-?\s?)?(bukhari|muslim|tirmi[dz]i|abu da|nasa|ibnu? majah|ahmad)/i;
 
 export const hasSacredQuote = (text: string) => SACRED_QUOTE.test(text);
 

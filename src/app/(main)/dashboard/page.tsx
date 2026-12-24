@@ -1,4 +1,12 @@
-import { BookMarked, CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake, NotebookPen } from "lucide-react";
+import {
+  BookMarked,
+  CalendarCheck,
+  CalendarHeart,
+  GraduationCap,
+  HeartHandshake,
+  MessageCircleHeart,
+  NotebookPen,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { YouthPair } from "@/components/brand/AgeFigure";
@@ -87,6 +95,16 @@ export default async function DashboardPage() {
     journal: <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />,
     story: isReviewed("stories") && (
       <LinkRow href="/stories" Icon={BookMarked} label="Kisah teladan" description="Dari Al-Qur’an dan hadis" />
+    ),
+    companion: (
+      <LinkRow
+        href="/sahabat-ai"
+        Icon={MessageCircleHeart}
+        label={profile.age_group === "under_13" ? "Sahabat Bhakti" : "Sahabat Bhakti AI"}
+        description={
+          profile.age_group === "under_13" ? "Belajar adab lewat tanya jawab" : "Teman belajar adab dan komunikasi"
+        }
+      />
     ),
     initiative: <InitiativeLink />,
     week: (

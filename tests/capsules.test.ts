@@ -14,7 +14,7 @@ import {
 import { buildCapsulesFile } from "../src/features/capsules/export.ts";
 import { buildMessage } from "../supabase/functions/send-reminders/message.ts";
 
-const sql = readFileSync(new URL("../supabase/migrations/20261224210000_time_capsules.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../supabase/migrations/20261225120000_time_capsules.sql", import.meta.url), "utf8");
 const TODAY = "2026-12-24";
 
 test("pilihan kapsul sama dengan aturan database", () => {

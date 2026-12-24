@@ -19,7 +19,7 @@ import {
 } from "../src/features/memories/config.ts";
 import { buildMemoriesFile } from "../src/features/memories/export.ts";
 
-const sql = readFileSync(new URL("../supabase/migrations/20261224230000_memories.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../supabase/migrations/20261225140000_memories.sql", import.meta.url), "utf8");
 const memory: Memory = {
   id: "1",
   kind: "catatan",
