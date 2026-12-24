@@ -235,6 +235,43 @@ select pg_temp.expect(pg_temp.due_when($$update public.care_reminders set kind =
 select pg_temp.expect(pg_temp.due_when($$delete from public.guardian_links$$) = 0, 'terkunci tanpa wali');
 select pg_temp.expect(pg_temp.due_when($$delete from auth.sessions where user_id = '00000000-0000-4000-8000-00000000000b'$$) = 0, 'berhenti setelah keluar dari akun');
 
+-- Tunda pengingat: hanya pemilik, hanya hari ini, dan notifikasinya pindah ke jam baru.
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+insert into public.user_preferences (user_id) values ('00000000-0000-4000-8000-00000000000c') on conflict do nothing;
+select pg_temp.expect_error(format('select public.snooze_reminder(%L, 15)', current_setting('uji.pengingat')), 'reminder_missing');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error(format('select public.snooze_reminder(%L, 7)', current_setting('uji.pengingat')), 'snooze_invalid');
+select pg_temp.expect_error(format('select public.snooze_reminder(%L, null)', current_setting('uji.pengingat')), 'snooze_invalid');
+select pg_temp.expect_error(format('insert into public.care_snoozes values (%L, auth.uid(), current_date, ''08:00'')', current_setting('uji.pengingat')), 'permission denied');
+select set_config('role', 'postgres', true);
+-- Pengingat uji dimundurkan 10 menit, lalu ditunda ke p_shift dari sekarang.
+create function pg_temp.snooze_to(p_shift text) returns text language sql as $$
+  select format('update public.care_reminders set at_time = at_time - interval ''10 minutes'';
+    insert into public.care_snoozes select id, user_id, starts_on,
+      date_trunc(''minute'', now() at time zone ''Asia/Jakarta'' + interval %L)::time from public.care_reminders;', p_shift) $$;
+select pg_temp.expect((now() at time zone 'Asia/Jakarta')::time between '00:12' and '23:40', 'uji penundaan dijalankan antara 00.12 dan 23.40 WIB');
+select pg_temp.expect(pg_temp.due_when(pg_temp.snooze_to('5 minutes')) = 0, 'yang ditunda menunggu jam barunya');
+select pg_temp.expect(pg_temp.due_when(pg_temp.snooze_to('-1 minute')) = 1, 'yang ditunda terkirim sekali di jam barunya');
+select pg_temp.expect(pg_temp.due_when(pg_temp.snooze_to('-1 minute') || $$update public.user_preferences set family_context = 'passed'$$) = 0, 'penundaan ikut aturan orang tua wafat');
+select pg_temp.expect(pg_temp.due_when(pg_temp.snooze_to('-1 minute') || $$insert into public.care_logs select id, user_id, starts_on from public.care_reminders$$) = 0, 'yang ditunda lalu ditandai tidak dikirim');
+select pg_temp.expect(pg_temp.due_when(pg_temp.snooze_to('5 minutes') || $$update public.care_reminders set repeats = 'weekly'$$) = 1, 'jadwal yang diubah menghapus penundaan');
+insert into public.care_snoozes select id, user_id, starts_on, '23:59' from public.care_reminders;
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.care_snoozes), 'wali tidak melihat penundaan anak');
+delete from public.care_snoozes;
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 1 from public.care_snoozes), 'orang lain tidak bisa membatalkan penundaan');
+update public.care_reminders set title = 'Obat pagi hari';
+select pg_temp.expect((select count(*) = 1 from public.care_snoozes), 'ganti judul tidak menghapus penundaan');
+select pg_temp.expect_error(format('select public.snooze_reminder(%L, 15)', current_setting('uji.pengingat')), 'snooze_too_late');
+delete from public.care_snoozes;
+select pg_temp.expect((select count(*) = 0 from public.care_snoozes), 'pemilik membatalkan penundaan');
+select public.snooze_reminder(current_setting('uji.pengingat')::uuid, 15);
+select pg_temp.expect((select at_time = date_trunc('minute', now() at time zone 'Asia/Jakarta')::time + interval '15 minutes'
+  from public.care_snoozes), 'ditunda 15 menit dari sekarang');
+delete from public.care_snoozes;
+select set_config('role', 'postgres', true);
+
 -- Pengingat kebiasaan. Hari ini sudah ditandai di atas, jadi catatannya dihapus dulu.
 select pg_temp.expect(pg_temp.due_when($$update public.habits set remind_at = (select at_time from public.care_reminders), created_at = now() - interval '30 days'$$) = 1, 'kebiasaan yang sudah ditandai tidak diingatkan');
 delete from public.habit_logs;
@@ -516,6 +553,7 @@ select set_config('role', 'postgres', true);
 select pg_temp.expect((select count(*) = 0 from public.initiative_logs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.xp_ledger where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.care_reminders where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.care_snoozes where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.habits where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.habit_logs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.journals where user_id = '00000000-0000-4000-8000-00000000000b')

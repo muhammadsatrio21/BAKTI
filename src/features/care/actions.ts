@@ -94,7 +94,10 @@ export async function setReminderActive(id: string, isActive: boolean): Promise<
   await requireAccount();
   if (!UUID.test(id)) return EXPIRED;
   const supabase = await requireDatabase();
-  const { error } = await supabase.from("care_reminders").update({ is_active: isActive === true }).eq("id", id);
+  const { error } = await supabase
+    .from("care_reminders")
+    .update({ is_active: isActive === true })
+    .eq("id", id);
   return finish(error);
 }
 
@@ -120,6 +123,23 @@ export async function setReminderLogged(id: string, day: string, isLogged: boole
   const { error } = await supabase.from("care_logs").insert({ reminder_id: id, day });
   // 23505 = sudah tercatat, misalnya karena tombol diketuk dua kali.
   return finish(error?.code === "23505" ? null : error);
+}
+
+/** Menunda pengingat hari ini saja. Batas waktunya dihitung di database. */
+export async function snoozeReminder(id: string, minutes: number): Promise<ActionResult> {
+  await requireAccount();
+  if (!UUID.test(id)) return EXPIRED;
+  const supabase = await requireDatabase();
+  const { error } = await supabase.rpc("snooze_reminder", { p_reminder: id, p_minutes: minutes });
+  return finish(error);
+}
+
+export async function cancelSnooze(id: string, day: string): Promise<ActionResult> {
+  await requireAccount();
+  if (!UUID.test(id) || !isDay(day)) return EXPIRED;
+  const supabase = await requireDatabase();
+  const { error } = await supabase.from("care_snoozes").delete().eq("reminder_id", id).eq("day", day);
+  return finish(error);
 }
 
 export async function addContact(_previous: FormState, formData: FormData): Promise<FormState> {

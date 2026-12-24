@@ -11,7 +11,7 @@ import { addDefaultReminder, setReminderActive } from "@/features/care/actions";
 import { KINDS, REPEATS, getAvailableKinds, type Repeat } from "@/features/care/config";
 import { getReminders } from "@/features/care/data";
 import { ReminderToggle } from "@/features/care/ReminderToggle";
-import { TOPICS } from "@/features/doa/topics";
+import { TOPICS, type TopicKey } from "@/features/doa/topics";
 import { requireAccount } from "@/features/profile/account";
 
 export const metadata: Metadata = { title: "Doa & Pengingat" };
@@ -30,6 +30,12 @@ type Row = {
 export default async function DoaPage() {
   const { preferences } = await requireAccount();
   const isIslamic = preferences.content === "islamic";
+  // Doa untuk orang tua yang wafat didahulukan jika itu keadaan pengguna.
+  const topics: TopicKey[] =
+    preferences.family_context === "passed"
+      ? ["wafat", "orang-tua", "kesembuhan"]
+      : ["orang-tua", "kesembuhan", "wafat"];
+  const [featured, ...others] = topics;
   const kinds = (["prayer", "contact"] as const).filter((kind) => getAvailableKinds(preferences).includes(kind));
   const reminders = await getReminders();
 
@@ -59,17 +65,17 @@ export default async function DoaPage() {
           <div className="space-y-4">
             <HeroScene image={SCENES.prayer}>
               <h2 className="font-heading text-[1.375rem] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[1.875rem]">
-                Doa untuk orang tua
+                {TOPICS[featured].title}
               </h2>
               <Link
-                href="/doa/orang-tua"
+                href={`/doa/${featured}`}
                 className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-button bg-gold px-5 whitespace-nowrap font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
               >
                 Baca doa
                 <ChevronRight aria-hidden size={19} />
               </Link>
             </HeroScene>
-            {(["kesembuhan", "wafat"] as const).map((topic) => (
+            {others.map((topic) => (
               <LinkRow key={topic} href={`/doa/${topic}`} Icon={TOPICS[topic].Icon} label={TOPICS[topic].title} />
             ))}
           </div>
