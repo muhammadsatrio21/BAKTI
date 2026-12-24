@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { FormStatus } from "@/components/auth/FormStatus";
 import { useAuthForm } from "@/components/auth/useAuthForm";
+import { LegalName } from "@/components/legal/LegalName";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { FormAlert } from "@/components/ui/FormAlert";
@@ -60,6 +61,9 @@ function ApprovalForm({ child }: { child: NonNullable<PreviewState["child"]> }) 
             <li key={point}>{point}</li>
           ))}
         </ul>
+        <p className="mt-3 text-[15px]">
+          Selengkapnya ada di <LegalName document="privacy" /> dan <LegalName document="terms" />.
+        </p>
       </div>
       <Checkbox name="guardian_consent" error={state.fieldErrors?.guardian_consent}>
         Saya orang tua atau wali anak ini, dan saya menyetujui penggunaan bhakti.

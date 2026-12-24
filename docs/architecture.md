@@ -58,12 +58,18 @@ Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSE
 
 Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan di database, jadi jangan diganti setelah dipakai.
 
+## Dokumen hukum
+
+Kebijakan Privasi dan Syarat & Ketentuan ada di `src/app/(legal)/`. Pengelola dan versinya diatur di `src/lib/auth/legal.ts`. **Setiap fitur yang menyimpan data baru atau memakai layanan luar baru harus ikut memperbarui Kebijakan Privasi**, dan `CONSENT_POINTS` di `src/features/family/consent.ts` jika menyangkut data anak.
+
+Versi yang disetujui saat mendaftar tersimpan di `auth.users.raw_user_meta_data.legal_version`.
+
 ## Tahap pengembangan
 
 | Tahap | Status |
 |---|---|
 | 1. Fondasi | Selesai |
-| 2. Autentikasi dan onboarding | Selesai, kecuali email sendiri (SMTP) dan dokumen hukum |
+| 2. Autentikasi dan onboarding | Selesai. SMTP dan identitas pengelola diisi pemilik aplikasi, lihat [email.md](email.md) |
 | 3. Aplikasi inti | Selesai |
 | 4. Al-Qur'an, doa, zikir, pengingat salat | Jadwal salat harian dan doa untuk orang tua sudah ada, sisanya menyusul |
 | 5. Kiblat, Hijriah, tilawah, Ramadan | Belum |
