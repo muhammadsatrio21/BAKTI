@@ -10,7 +10,16 @@ import { TextArea } from "@/components/ui/TextArea";
 import { TextInput } from "@/components/ui/TextInput";
 import type { FamilyContext } from "@/features/profile/options";
 import { saveJournal } from "./actions";
-import { getPrompts, JOURNAL_MAX, MOODS, PROMPTS, validateJournalBody, type Journal, type Mood } from "./config";
+import {
+  getPrompts,
+  JOURNAL_MAX,
+  MOODS,
+  PROMPTS,
+  validateJournalBody,
+  type Journal,
+  type Mood,
+  type Prompt,
+} from "./config";
 import { MOOD_ICONS } from "./moodIcons";
 import { useDraft, type DraftStatus } from "./useDraft";
 
@@ -35,15 +44,17 @@ type JournalFormProps = {
   journal?: Journal;
   /** Tulisan terakhir yang belum disimpan. */
   draft?: string;
+  /** Pertanyaan yang langsung terpilih untuk jurnal baru. */
+  prompt?: Prompt;
 };
 
-export function JournalForm({ today, familyContext, journal, draft = "" }: JournalFormProps) {
+export function JournalForm({ today, familyContext, journal, draft = "", prompt }: JournalFormProps) {
   const [mood, setMood] = useState<string>(journal?.mood ?? "");
   const { values, state, isPending, formProps, field } = useAuthForm({
     action: saveJournal,
     initialValues: {
       day: journal?.day ?? today,
-      prompt: journal?.prompt ?? "",
+      prompt: journal?.prompt ?? prompt ?? "",
       body: journal?.body ?? draft,
     } as Record<"day" | "prompt" | "body", string>,
     validators: {
@@ -58,6 +69,7 @@ export function JournalForm({ today, familyContext, journal, draft = "" }: Journ
     ...getPrompts(familyContext),
     // Pertanyaan lama tetap ada di daftar walau keadaan keluarganya kemudian diganti.
     ...(journal?.prompt && { [journal.prompt]: PROMPTS[journal.prompt] }),
+    ...(prompt && { [prompt]: PROMPTS[prompt] }),
   };
   const body = field("body");
 

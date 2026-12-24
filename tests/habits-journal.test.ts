@@ -40,7 +40,9 @@ const row = (day: string, values: Partial<Activity> = {}): Activity => ({
 test("pilihan di aplikasi sama dengan aturan database", () => {
   const read = (column: string) => sql.match(new RegExp(`${column} in \\(([^)]*)\\)`))?.[1].match(/[a-z]+/g);
   assert.deepEqual(read("kind"), Object.keys(HABIT_KINDS));
-  assert.deepEqual(read("prompt"), Object.keys(PROMPTS));
+  // Daftar pertanyaan diperbarui oleh migrasi Ramadan.
+  const ramadan = readFileSync(new URL("../supabase/migrations/20261224220000_ramadan.sql", import.meta.url), "utf8");
+  assert.deepEqual(ramadan.match(/prompt in \(([^)]*)\)/)?.[1].match(/[a-z]+/g), Object.keys(PROMPTS));
   assert.deepEqual(read("mood"), Object.keys(MOODS));
 });
 

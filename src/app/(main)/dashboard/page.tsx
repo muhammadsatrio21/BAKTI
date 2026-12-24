@@ -22,6 +22,7 @@ import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
 import { isReviewed } from "@/features/quran/review";
+import { RamadanLink } from "@/features/ramadan/RamadanLink";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -128,7 +129,10 @@ export default async function DashboardPage() {
         }
       />
       <div className="page-split lg:items-start">
-        <div className="stagger grid min-w-0 gap-7 *:min-w-0">{render(main)}</div>
+        <div className="stagger grid min-w-0 gap-7 *:min-w-0">
+          <RamadanLink isSeasonal />
+          {render(main)}
+        </div>
         <div className="stagger grid min-w-0 gap-5 *:min-w-0">{render(side)}</div>
       </div>
     </>

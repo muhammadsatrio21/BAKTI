@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { findCity } from "@/features/prayer/cities";
 import { PRAYER_METHODS } from "@/features/prayer/times";
+import { updateRamadanTimes } from "@/features/ramadan/reminders";
 import type { FormState } from "@/lib/auth/actions";
 import { getCommonErrorMessage } from "@/lib/auth/messages";
 import { requireUser } from "@/lib/auth/session";
@@ -195,6 +196,9 @@ export async function savePrayerSettings(_previous: FormState, formData: FormDat
     redirect("/onboarding/selesai");
   }
 
+  // Jam sahur dan berbuka ikut berubah bersama kotanya.
+  const ramadanError = await updateRamadanTimes(supabase, { city: city?.id ?? null, prayer_method: method });
+  if (ramadanError) return { status: "error", message: ramadanError };
   revalidatePath("/", "layout");
   return SAVED;
 }

@@ -7,6 +7,7 @@ export const PROMPTS = {
   perbaikan: { label: "Apa yang ingin aku perbaiki?" },
   keluarga: { label: "Bagaimana aku bisa membantu keluargaku?" },
   kenangan: { label: "Kenangan baik apa yang ingin aku simpan?" },
+  ramadan: { label: "Apa yang ingin aku jaga dari Ramadan hari ini?" },
 } as const;
 
 export const MOODS = {
@@ -28,9 +29,13 @@ export type Journal = {
   body: string;
 };
 
-/** Pertanyaan tentang kenangan hanya muncul jika orang tua sudah wafat, dan didahulukan. */
+/**
+ * Pertanyaan tentang kenangan hanya muncul jika orang tua sudah wafat, dan didahulukan.
+ * Pertanyaan Ramadan hanya muncul saat jurnal dibuka dari Mode Ramadan.
+ */
 export function getPrompts(familyContext: FamilyContext): Partial<typeof PROMPTS> {
-  const { kenangan, ...others } = PROMPTS;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { kenangan, ramadan, ...others } = PROMPTS;
   return familyContext === "passed" ? { kenangan, ...others } : others;
 }
 

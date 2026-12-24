@@ -391,6 +391,31 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select public.open_capsule('00000000-0000-4000-8000-0000000000e2');
 select pg_temp.expect((select body = 'Isi rahasia' from public.read_capsules('00000000-0000-4000-8000-0000000000e2')), 'kapsul terbuka bisa dibaca');
 
+-- Mode Ramadan: catatan pribadi, hanya untuk hari Ramadan yang sudah tiba.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, current_date, 'doakan')$$, 'row-level security');
+insert into public.ramadan_goals (hijri_year, starts_on, pages_per_day, sahur_lead, sahur_times, iftar_times)
+  select 1448, (now() at time zone 'Asia/Jakarta')::date - 2, 4, 30, array_fill(t, array[30]), array_fill(t, array[30]) from (select date_trunc('minute', now() at time zone 'Asia/Jakarta')::time) n (t);
+insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'tilawah', 4);
+insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'tilawah', 6)
+  on conflict (user_id, day, kind) do update set amount = excluded.amount;
+select pg_temp.expect((select amount = 6 from public.ramadan_activity_logs), 'tilawah diperbarui');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, (now() at time zone 'Asia/Jakarta')::date + 1, 'doakan')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind) values (1448, (now() at time zone 'Asia/Jakarta')::date - 3, 'doakan')$$, 'row-level security');
+select pg_temp.expect_error($$insert into public.ramadan_activity_logs (hijri_year, day, kind, amount) values (1448, (now() at time zone 'Asia/Jakarta')::date, 'doakan', 5)$$, 'check constraint');
+insert into public.journals (day, prompt, body) values (current_date - 1, 'ramadan', 'Tenang');
+delete from public.journals where prompt = 'ramadan';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.ramadan_goals) and (select count(*) = 0 from public.ramadan_activity_logs), 'wali tidak bisa melihat catatan Ramadan anak');
+select set_config('role', 'postgres', true);
+update public.ramadan_goals set updated_at = now() - interval '3 days';
+-- Akun uji memakai konten umum, jadi pengingat ibadahnya tidak boleh terkirim.
+select pg_temp.expect((select count(*) = 0 from private.due_pushes() d join public.ramadan_goals g on d.reminder_id in (g.sahur_id, g.iftar_id)), 'pengingat Ramadan tidak untuk konten umum');
+update public.user_preferences set content = 'islamic' where user_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.expect((select count(*) = 2 from private.due_pushes() d join public.ramadan_goals g on d.reminder_id in (g.sahur_id, g.iftar_id)), 'sahur dan berbuka diingatkan');
+select pg_temp.expect(pg_temp.due_when($$update public.ramadan_goals set starts_on = (now() at time zone 'Asia/Jakarta')::date - 29, days = 29$$) = pg_temp.due_when($$update public.ramadan_goals set sahur_times = null, iftar_times = null$$), 'berhenti setelah hari terakhir');
+select pg_temp.expect(public.push_claim('uji') -> 'messages' @> '[{"kind":"sahur"},{"kind":"iftar"}]', 'isi kiriman Ramadan');
+
 -- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
 select set_config('role', 'postgres', true);
 do $$
@@ -432,6 +457,8 @@ select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permi
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ramadan_goals$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.ramadan_activity_logs$$, 'permission denied');
 select pg_temp.expect_error($$select id from public.time_capsules$$, 'permission denied');
 select pg_temp.expect_error($$select public.read_capsules()$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.parent_letters$$, 'permission denied');
@@ -474,6 +501,8 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.parent_letters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.time_capsules where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.story_progress where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ramadan_goals where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.ramadan_activity_logs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;
