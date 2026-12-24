@@ -10,7 +10,7 @@ export function ContinueReadingCard({ last }: { last?: ReadingProgress }) {
   return (
     <section
       aria-label={last ? "Lanjutkan membaca" : "Mulai membaca"}
-      className="relative isolate min-h-48 overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card sm:p-6"
+      className="relative isolate min-h-48 overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card xl:p-7"
     >
       <ReadingRefresh />
       <QuranScene className="absolute right-0 bottom-0 -z-10 h-[88%] w-[52%] max-w-64" />
@@ -23,7 +23,7 @@ export function ContinueReadingCard({ last }: { last?: ReadingProgress }) {
       </p>
       <Link
         href={getAyahHref(surah.number, last?.ayah ?? 1)}
-        className="mt-4 inline-flex min-h-12 items-center rounded-button bg-gold px-7 font-heading font-semibold text-on-gold focus-visible:outline-gold"
+        className="mt-4 inline-flex min-h-12 items-center rounded-button bg-gold px-7 font-heading font-semibold text-on-gold transition-transform active:scale-[0.97] focus-visible:outline-gold"
       >
         Baca
       </Link>

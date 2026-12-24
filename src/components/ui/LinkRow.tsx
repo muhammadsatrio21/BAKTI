@@ -8,7 +8,7 @@ export function LinkRow({ href, Icon, label, description }: LinkRowProps) {
   return (
     <Link
       href={href}
-      className="flex min-h-18 items-center gap-4 rounded-card border border-line bg-surface px-4 py-3 shadow-card transition-colors hover:border-input-line"
+      className="card-link flex min-h-18 items-center gap-4 rounded-card border border-line bg-surface px-4 py-3 shadow-card"
     >
       <Icon aria-hidden size={27} strokeWidth={1.5} className="shrink-0 text-link" />
       <span aria-hidden className="h-9 w-px shrink-0 bg-line" />
@@ -16,7 +16,7 @@ export function LinkRow({ href, Icon, label, description }: LinkRowProps) {
         <span className="block leading-snug font-semibold break-words">{label}</span>
         {description && <span className="block text-[15px] text-muted">{description}</span>}
       </span>
-      <ChevronRight aria-hidden size={21} className="shrink-0 text-link" />
+      <ChevronRight aria-hidden size={21} className="nudge shrink-0 text-link" />
     </Link>
   );
 }

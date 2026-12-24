@@ -23,7 +23,12 @@ export default async function CarePage() {
   const kinds = getAvailableKinds(preferences);
 
   const tiles = [
-    { href: "/family/care/agenda?jenis=kesehatan", Icon: Pill, label: "Pengingat Obat", isShown: kinds.includes("medicine") },
+    {
+      href: "/family/care/agenda?jenis=kesehatan",
+      Icon: Pill,
+      label: "Pengingat Obat",
+      isShown: kinds.includes("medicine"),
+    },
     {
       href: "/family/care/agenda?jenis=kesehatan",
       Icon: CalendarPlus,
@@ -41,12 +46,14 @@ export default async function CarePage() {
       <PageHeader title="Bhakti Care" back={{ href: "/family", label: "Keluarga" }} />
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="space-y-8">
-          <HeroScene image={SCENES.parents} className="min-h-72 items-start sm:min-h-80" imageWidth="max-w-[88%]">
+          <HeroScene image={SCENES.parents} size="tall" imageWidth="max-w-[88%]">
             <HeroPill>
               <Lock aria-hidden size={17} />
               Ruang pribadi
             </HeroPill>
-            <h2 className="mt-4 font-heading text-[26px] leading-tight font-semibold max-[359px]:text-xl sm:text-3xl">Orang tua tercinta</h2>
+            <h2 className="mt-4 font-heading text-[26px] leading-tight font-semibold text-balance @max-[250px]:text-xl @md:text-[30px]">
+              Orang tua tercinta
+            </h2>
           </HeroScene>
 
           <section aria-labelledby="pendampingan">

@@ -45,6 +45,14 @@
   --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;
 
+  /* Lebar isi: `max-w-page` untuk halaman biasa, `max-w-reading` untuk bacaan dan formulir. */
+  --container-page: 80rem;
+  --container-reading: 48rem;
+
+  --animate-page-in: fade-in 260ms ease-out backwards;
+  --animate-pop: pop 260ms var(--ease-calm) backwards;
+  --animate-fill: fill-in 800ms var(--ease-calm) backwards;
+  --animate-sprout: sprout 900ms var(--ease-calm) backwards;
   --animate-logo-in: logo-in 600ms var(--ease-calm) both;
   --animate-fade-in: fade-in 500ms ease-out both;
 }
@@ -59,6 +67,67 @@
 @keyframes fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/* Centang yang baru diberi tanda. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Isi bilah kemajuan terbuka dari kiri. */
+@keyframes fill-in {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+}
+
+/* Tunas tumbuh dari tanah. */
+@keyframes sprout {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* Dua kolom mulai dari 1024px: isi utama di kiri, ringkasan di kanan. */
+@utility page-split {
+  display: grid;
+  gap: 1.75rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(270px, 38%, 460px));
+    column-gap: 1.5rem;
+  }
+  @media (min-width: 1280px) {
+    column-gap: 2rem;
+  }
+}
+
+/* Kartu yang bisa ditekan. Beri kelas `nudge` pada panahnya agar ikut bergeser. */
+@utility card-link {
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform 200ms var(--ease-calm);
+
+  & .nudge {
+    transition: transform 200ms var(--ease-calm);
+  }
+  &:active {
+    transform: scale(0.985);
+  }
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--input-border);
+      box-shadow: var(--shadow-soft);
+    }
+    &:hover .nudge {
+      transform: translateX(3px);
+    }
   }
 }
 

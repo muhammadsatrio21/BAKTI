@@ -35,8 +35,8 @@ export default async function QuranSearchPage({ searchParams }: PageProps<"/wors
 
   return (
     <>
-      <PageHeader title="Cari di Al-Qur’an" back={{ href: "/worship/quran", label: "Al-Qur’an" }} />
-      <div className="max-w-2xl space-y-7">
+      <PageHeader isNarrow title="Cari di Al-Qur’an" back={{ href: "/worship/quran", label: "Al-Qur’an" }} />
+      <div className="mx-auto max-w-reading space-y-7">
         <QuranSearchForm query={query} />
 
         {surahLinks.length > 0 && (

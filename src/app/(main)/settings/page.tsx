@@ -15,9 +15,11 @@ import { logout } from "@/lib/auth/actions";
 
 export const metadata: Metadata = { title: "Pengaturan" };
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+type SectionProps = { id: string; title: string; className?: string; children: ReactNode };
+
+function Section({ id, title, className, children }: SectionProps) {
   return (
-    <section aria-labelledby={id}>
+    <section aria-labelledby={id} className={className}>
       <SectionTitle id={id} className="mb-4 scroll-mt-6">
         {title}
       </SectionTitle>
@@ -33,23 +35,26 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Pengaturan" back={{ href: "/profile", label: "Profil" }} />
-      <div className="max-w-2xl space-y-9">
-        <Section id="tampilan" title="Tampilan">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p>Tema terang, gelap, atau ikuti sistem</p>
-            <ThemeSwitcher />
-          </div>
-        </Section>
-        <Section id="notifikasi" title="Notifikasi">
-          <NotificationSettings {...notifications} />
-        </Section>
-        <Section id="jadwal-salat" title="Jadwal salat">
-          <PrayerSettingsForm
-            source="settings"
-            initial={{ city: preferences.city ?? "", prayer_method: preferences.prayer_method }}
-          />
-        </Section>
-        <Section id="profil" title="Profil dan konten">
+      {/* Di desktop: tampilan, notifikasi, jadwal, dan akun di kiri, formulir profil yang panjang di kanan. */}
+      <div className="grid gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6 xl:gap-x-8">
+        <div className="space-y-8">
+          <Section id="tampilan" title="Tampilan">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p>Tema terang, gelap, atau ikuti sistem</p>
+              <ThemeSwitcher />
+            </div>
+          </Section>
+          <Section id="notifikasi" title="Notifikasi">
+            <NotificationSettings {...notifications} />
+          </Section>
+          <Section id="jadwal-salat" title="Jadwal salat">
+            <PrayerSettingsForm
+              source="settings"
+              initial={{ city: preferences.city ?? "", prayer_method: preferences.prayer_method }}
+            />
+          </Section>
+        </div>
+        <Section id="profil" title="Profil dan konten" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <PersonalizationForm
             source="settings"
             initial={{
@@ -60,7 +65,7 @@ export default async function SettingsPage() {
             }}
           />
         </Section>
-        <Section id="akun" title="Akun">
+        <Section id="akun" title="Akun" className="lg:col-start-1 lg:row-start-2">
           <p className="text-sm text-muted">Masuk sebagai</p>
           <p className="font-semibold break-words">{user.email}</p>
           <div className="mt-4">

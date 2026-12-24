@@ -51,14 +51,26 @@ function MissionItem({ mission, variant, onError }: MissionItemProps) {
     <li
       className={`flex items-center gap-3 rounded-card border border-line pr-2 pl-4 shadow-card transition-colors ${
         isDone ? "bg-primary-soft" : "bg-surface"
-      } ${isDetailed ? "py-4" : "py-2"}`}
+      } ${isDetailed ? "py-4 md:gap-5 md:pr-4 md:pl-5" : "py-2 md:pr-3"}`}
     >
-      <Icon aria-hidden size={26} strokeWidth={1.6} className="shrink-0 text-link" />
-      <span aria-hidden className="h-8 w-px shrink-0 bg-line" />
+      {isDetailed ? (
+        <span
+          className={`grid size-12 shrink-0 place-items-center rounded-card text-link transition-colors md:size-16 ${
+            isDone ? "bg-surface" : "bg-primary-soft"
+          }`}
+        >
+          <Icon aria-hidden strokeWidth={1.6} className="size-6.5 md:size-8" />
+        </span>
+      ) : (
+        <>
+          <Icon aria-hidden size={26} strokeWidth={1.6} className="shrink-0 text-link" />
+          <span aria-hidden className="h-8 w-px shrink-0 bg-line" />
+        </>
+      )}
 
       <div className="min-w-0 flex-1">
         {isDetailed ? (
-          <h2 className="font-heading text-[17px] leading-snug font-semibold">{mission.title}</h2>
+          <h2 className="font-heading text-[17px] leading-snug font-semibold md:text-lg">{mission.title}</h2>
         ) : (
           <Link
             href={`/missions/${mission.id}`}
@@ -93,14 +105,14 @@ function MissionItem({ mission, variant, onError }: MissionItemProps) {
         aria-label={`Selesai: ${mission.title}`}
         disabled={isPending}
         onClick={toggle}
-        className="grid size-12 shrink-0 place-items-center rounded-input"
+        className="group grid size-12 shrink-0 place-items-center rounded-input"
       >
         <span
-          className={`grid size-7 place-items-center rounded-lg border-[1.5px] transition-colors ${
-            isDone ? "border-action bg-action text-on-action" : "border-input-line bg-surface"
+          className={`grid size-7 place-items-center rounded-lg border-[1.5px] transition-[background-color,border-color,transform] duration-200 group-active:scale-90 ${
+            isDone ? "border-action bg-action text-on-action" : "border-input-line bg-surface group-hover:border-action"
           }`}
         >
-          {isDone && <Check aria-hidden size={18} strokeWidth={3} />}
+          {isDone && <Check aria-hidden size={18} strokeWidth={3} className="animate-pop" />}
         </span>
       </button>
     </li>

@@ -39,7 +39,7 @@
   --on-hero-muted: #dfeadf;
 
   /* Latar lembut dan label XP */
-  --primary-soft: light-dark(#dfeadf, #2d4236);
+  --primary-soft: light-dark(#dfeadf, #33503f);
   --on-gold: #25372e;
 
   /* Merek dan ornamen */
@@ -67,6 +67,9 @@
   --shadow-card: 0 2px 10px light-dark(rgb(37 55 46 / 0.06), rgb(0 0 0 / 0.2));
   --shadow-soft: 0 8px 24px light-dark(rgb(37 55 46 / 0.12), rgb(0 0 0 / 0.3));
 
+  /* Jarak tepi halaman. Bertambah di layar yang lebih lebar, lihat bagian bawah berkas. */
+  --gutter: 16px;
+
   /* Gerak */
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -78,4 +81,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+@media (min-width: 360px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 40px;
+  }
 }

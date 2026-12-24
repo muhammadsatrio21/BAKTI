@@ -37,7 +37,7 @@ export default async function ChallengePage() {
       {/* Di HP: spanduk, petak hari, lalu misi. Di layar lebar petak hari pindah ke kolom kanan. */}
       <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
         <HeroScene image={SCENES.calendar}>
-          <p className="leading-snug sm:text-lg">Berbakti setiap hari, membiasakan kebaikan.</p>
+          <p className="leading-snug @md:text-lg">Berbakti setiap hari, membiasakan kebaikan.</p>
           {challenge && (
             <>
               <p className="mt-4">
@@ -72,11 +72,7 @@ export default async function ChallengePage() {
                 key={day}
                 aria-current={isNext ? "step" : undefined}
                 className={`flex min-h-13 flex-col items-center justify-center rounded-input border leading-tight font-semibold tabular-nums ${
-                  isDone
-                    ? "border-transparent bg-primary-soft"
-                    : isNext
-                      ? "border-2 border-gold bg-gold/25"
-                      : "border-line"
+                  isDone ? "border-transparent bg-primary-soft" : isNext ? "border-2 border-gold bg-gold/25" : "border-line"
                 }`}
               >
                 {day}
@@ -96,8 +92,8 @@ export default async function ChallengePage() {
           {!challenge ? (
             <>
               <p className="max-w-[85%]">
-                Setiap hari ada satu kebaikan kecil untuk orang tua. Kalau ada hari yang terlewat, tantanganmu tetap berjalan dari
-                hari terakhir.
+                Setiap hari ada satu kebaikan kecil untuk orang tua. Kalau ada hari yang terlewat, tantanganmu tetap berjalan
+                dari hari terakhir.
               </p>
               <StartChallengeButton label="Mulai tantangan" />
             </>

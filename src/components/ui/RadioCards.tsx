@@ -12,7 +12,7 @@ type RadioCardsProps = {
   /** Teks bantuan di bawah judul kelompok. */
   hint?: string;
   icons?: Record<string, LucideIcon>;
-  /** "grid" menyusun dua kolom mulai dari tablet. */
+  /** "grid" menyusun dua kolom jika tempatnya cukup lebar. */
   layout?: "list" | "grid";
   onChange: (event: { target: { value: string } }) => void;
 };
@@ -22,10 +22,10 @@ export function RadioCards({ name, label, options, value, error, hint, icons, la
   const errorId = `${name}-error`;
 
   return (
-    <fieldset aria-describedby={error ? errorId : undefined}>
+    <fieldset className="@container min-w-0" aria-describedby={error ? errorId : undefined}>
       <legend className="mb-2 text-sm font-bold">{label}</legend>
       {hint && <p className="-mt-1 mb-3 text-sm text-muted">{hint}</p>}
-      <div className={`grid gap-2.5 ${layout === "grid" ? "sm:grid-cols-2" : ""}`}>
+      <div className={`grid gap-2.5 ${layout === "grid" ? "@md:grid-cols-2" : ""}`}>
         {Object.entries(options).map(([id, option]) => {
           const Icon = icons?.[id];
           return (

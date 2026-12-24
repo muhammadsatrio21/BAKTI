@@ -21,11 +21,12 @@ export default async function ReminderPage({ params }: PageProps<"/family/care/r
   return (
     <>
       <PageHeader
+        isNarrow
         title="Ubah pengingat"
         subtitle={KINDS[reminder.kind].label}
         back={{ href: getReminderHome(reminder.kind), label: "Kembali" }}
       />
-      <div className="max-w-2xl space-y-5">
+      <div className="mx-auto max-w-reading space-y-5">
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold">Pengingat aktif</p>
           <ReminderToggle

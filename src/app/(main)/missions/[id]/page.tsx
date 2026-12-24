@@ -22,8 +22,13 @@ export default async function MissionDetailPage({ params }: PageProps<"/missions
   const Icon = CATEGORY_ICONS[mission.category];
   return (
     <>
-      <PageHeader title={mission.title} subtitle={CATEGORIES[mission.category].label} back={{ href: "/missions", label: "Misi" }} />
-      <div className="max-w-2xl space-y-6">
+      <PageHeader
+        isNarrow
+        title={mission.title}
+        subtitle={CATEGORIES[mission.category].label}
+        back={{ href: "/missions", label: "Misi" }}
+      />
+      <div className="mx-auto max-w-reading space-y-6">
         <Card className="space-y-5">
           <div className="flex flex-wrap items-center gap-3">
             <Icon aria-hidden size={30} strokeWidth={1.6} className="text-link" />

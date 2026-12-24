@@ -21,7 +21,7 @@ function describe(day: string, today: string, reminders: Reminder[]) {
 /** Senin sampai Minggu pada pekan tanggal yang dipilih. */
 export function WeekPicker({ selected, today, reminders, hrefFor }: DayPickerProps) {
   return (
-    <ul className="grid grid-cols-7 gap-1.5 sm:gap-2">
+    <ul className="grid grid-cols-7 gap-1 sm:gap-2">
       {getWeek(selected).map((day) => (
         <li key={day}>
           <Link
@@ -56,7 +56,7 @@ export function MonthPicker({ month, selected, today, reminders, hrefFor, hrefFo
   const arrow = "grid size-11 place-items-center rounded-input text-link hover:bg-surface-2";
 
   return (
-    <div className="rounded-card border border-line bg-surface p-3 shadow-card sm:p-4">
+    <div className="rounded-card border border-line bg-surface px-1.5 py-3 shadow-card sm:p-4">
       <div className="flex items-center justify-between">
         <Link href={hrefForMonth(addDays(days[0], -1))} scroll={false} aria-label="Bulan sebelumnya" className={arrow}>
           <ChevronLeft aria-hidden size={22} />
@@ -76,7 +76,7 @@ export function MonthPicker({ month, selected, today, reminders, hrefFor, hrefFo
           <span key={day}>{formatWeekday(day)}</span>
         ))}
       </div>
-      <ul className="mt-1 grid grid-cols-7 gap-1">
+      <ul className="mt-1 grid grid-cols-7 gap-0.5 sm:gap-1">
         {days.map((day, index) => (
           <li key={day} style={index === 0 ? { gridColumnStart: getWeekdayIndex(day) + 1 } : undefined}>
             <Link

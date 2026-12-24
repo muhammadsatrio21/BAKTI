@@ -11,41 +11,58 @@ type PageHeaderProps = {
   subtitle?: string;
   /** Tautan kembali untuk halaman rincian. */
   back?: { href: string; label: string };
+  /** Judul sejajar dengan isi selebar `max-w-reading`, untuk halaman bacaan dan formulir. */
+  isNarrow?: boolean;
 };
 
-/** Bagian atas setiap halaman, dengan ornamen botanical seperti gambar referensi. */
-export function PageHeader({ title, subtitle, back }: PageHeaderProps) {
+/** Judul yang lebih panjang dari ini memakai lebar penuh di HP, jadi rantingnya tidak ditampilkan. */
+const MAX_TITLE_WITH_SPRIG = 24;
+
+/** Bagian atas setiap halaman. Ornamennya hanya di HP; di layar lebar latarnya dibiarkan bersih. */
+export function PageHeader({ title, subtitle, back, isNarrow = false }: PageHeaderProps) {
+  const hasSprig = title.length <= MAX_TITLE_WITH_SPRIG;
+
   return (
-    <header className="pt-[max(20px,env(safe-area-inset-top))] pb-6 sm:pt-8">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden">
-        <SageCircles className="w-full max-w-3xl opacity-70 sm:ml-auto" />
-        <GoldSparkle className="absolute top-8 left-1/2 size-4 max-[359px]:hidden sm:hidden" />
-        {/* Di layar lebar tempat ranting dipakai oleh lonceng dan avatar. */}
-        <BotanicalSprig className={`absolute -right-px w-[clamp(60px,20vw,96px)] sm:hidden ${back ? "top-17" : "top-20"}`} />
+    <header className="pt-[max(20px,env(safe-area-inset-top))] pb-6 md:pt-8 md:pb-7">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden md:hidden">
+        <SageCircles className="w-full opacity-70" />
+        <GoldSparkle className="absolute top-8 left-1/2 size-4 max-[359px]:hidden" />
+        {hasSprig && (
+          <BotanicalSprig className={`absolute -right-px w-[clamp(60px,20vw,96px)] ${back ? "top-17" : "top-20"}`} />
+        )}
       </div>
 
-      <div className="flex min-h-11 items-center justify-between sm:absolute sm:top-8 sm:right-8 lg:right-10">
-        <span className="sm:hidden">
-          <BrandLogo />
-        </span>
-        <HeaderActions />
+      {/* Mulai dari tablet, lonceng dan avatar menempel di kanan atas, segaris dengan tepi isi halaman. */}
+      <div className="md:pointer-events-none md:absolute md:inset-x-0 md:top-7 md:px-(--gutter)">
+        <div className="mx-auto flex min-h-11 max-w-page items-center justify-between md:justify-end">
+          <span className="md:hidden">
+            <BrandLogo />
+          </span>
+          <div className="md:pointer-events-auto">
+            <HeaderActions />
+          </div>
+        </div>
       </div>
 
-      {back && (
-        <Link
-          href={back.href}
-          className="mt-4 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 font-semibold text-link underline-offset-4 hover:underline sm:mt-0"
+      <div className={`md:pr-32 ${isNarrow ? "mx-auto max-w-reading" : ""}`}>
+        {back && (
+          <Link
+            href={back.href}
+            className="group mt-4 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 font-semibold text-link underline-offset-4 hover:underline md:-mt-2"
+          >
+            <ArrowLeft aria-hidden size={19} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+            {back.label}
+          </Link>
+        )}
+        <h1
+          className={`font-heading text-[28px] leading-[1.18] font-semibold tracking-[-0.02em] break-words md:text-[34px] xl:text-[38px] ${
+            hasSprig ? "max-w-[84%] md:max-w-none" : ""
+          } ${back ? "mt-1" : "mt-6 md:mt-0"}`}
         >
-          <ArrowLeft aria-hidden size={19} />
-          {back.label}
-        </Link>
-      )}
-      <h1
-        className={`max-w-[88%] sm:max-w-[80%] font-heading text-[28px] leading-[1.18] font-semibold tracking-[-0.02em] text-balance break-words sm:text-[34px] ${back ? "mt-1" : "mt-6 sm:mt-0"}`}
-      >
-        {title}
-      </h1>
-      {subtitle && <p className="mt-1.5 max-w-[80%] text-[17px] leading-relaxed text-muted">{subtitle}</p>}
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1.5 max-w-[84%] text-[17px] leading-relaxed text-muted md:max-w-none">{subtitle}</p>}
+      </div>
     </header>
   );
 }

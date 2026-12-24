@@ -22,8 +22,13 @@ export default async function LessonPage({ params }: PageProps<"/academy/[lesson
 
   return (
     <>
-      <PageHeader title={title} subtitle={CATEGORIES[category].label} back={{ href: "/academy", label: "Bhakti Academy" }} />
-      <div className="max-w-2xl space-y-6">
+      <PageHeader
+        isNarrow
+        title={title}
+        subtitle={CATEGORIES[category].label}
+        back={{ href: "/academy", label: "Bhakti Academy" }}
+      />
+      <div className="mx-auto max-w-reading space-y-6">
         <LessonReader
           lessonId={id}
           initialStep={initialStep}

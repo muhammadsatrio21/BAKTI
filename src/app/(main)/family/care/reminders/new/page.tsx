@@ -24,11 +24,12 @@ export default async function NewReminderPage({ searchParams }: PageProps<"/fami
     return (
       <>
         <PageHeader
+          isNarrow
           title="Tambah pengingat"
           subtitle="Pilih jenisnya."
           back={{ href: `/family/care/agenda?jenis=${group}`, label: "Agenda" }}
         />
-        <ul className="max-w-2xl space-y-3">
+        <ul className="mx-auto max-w-reading space-y-3">
           {(choices.length ? choices : getAvailableKinds(preferences)).map((choice) => (
             <li key={choice}>
               <LinkRow
@@ -46,11 +47,12 @@ export default async function NewReminderPage({ searchParams }: PageProps<"/fami
   return (
     <>
       <PageHeader
+        isNarrow
         title="Tambah pengingat"
         subtitle={KINDS[kind].label}
         back={{ href: getReminderHome(kind), label: "Kembali" }}
       />
-      <Card className="max-w-2xl">
+      <Card className="mx-auto max-w-reading">
         <ReminderForm key={kind} kind={kind} startsOn={startsOn} />
       </Card>
     </>
