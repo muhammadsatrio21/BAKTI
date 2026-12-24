@@ -52,6 +52,12 @@
   --panel-from: light-dark(#dfe7dc, #223129);
   --panel-to: light-dark(#bccdbb, #1b2a22);
 
+  /* Kalender kegiatan: satu warna, makin banyak makin kontras dengan latarnya. */
+  --heat-1: light-dark(#bdd3c1, #3f5f4c);
+  --heat-2: light-dark(#8bb096, #62876f);
+  --heat-3: light-dark(#5d8a6d, #8bab94);
+  --heat-4: light-dark(#345a45, #c3d8c5);
+
   /* Status: selalu dipasangkan dengan ikon dan teks, tidak hanya warna. */
   --danger: light-dark(#a23b32, #f2aaa2);
   --danger-bg: light-dark(#fbeeeb, #3b2725);

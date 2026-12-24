@@ -95,11 +95,11 @@ function MissionItem({ mission, variant, isLarge, showXp, onError }: MissionItem
 
       <div className="min-w-0 flex-1">
         {isDetailed ? (
-          <h2 className="font-heading text-[1.0625rem] leading-snug font-semibold md:text-lg">{mission.title}</h2>
+          <h2 className="font-heading text-[1.0625rem] leading-snug font-semibold wrap-anywhere md:text-lg">{mission.title}</h2>
         ) : (
           <Link
             href={`/missions/${mission.id}`}
-            className={`flex min-h-11 items-center rounded-md leading-snug font-semibold underline-offset-4 hover:underline ${isLarge ? "text-[1.0625rem]" : ""}`}
+            className={`flex min-h-11 items-center rounded-md leading-snug font-semibold wrap-anywhere underline-offset-4 hover:underline ${isLarge ? "text-[1.0625rem]" : ""}`}
           >
             {mission.title}
           </Link>

@@ -94,7 +94,7 @@ export function NotificationSettings({ publicKey, saved }: DeviceNotifications) 
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-semibold">Notifikasi di perangkat ini</p>
-          <p className="text-[0.9375rem] text-muted">Pengingat obat, doa, dan menghubungi orang tua muncul walau BHAKTI ditutup.</p>
+          <p className="text-[0.9375rem] text-muted">Pengingat obat, doa, kebiasaan, dan menghubungi orang tua muncul walau BHAKTI ditutup.</p>
         </div>
         <Switch
           label="Notifikasi di perangkat ini"

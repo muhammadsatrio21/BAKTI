@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake } from "lucide-react";
+import { CalendarCheck, CalendarHeart, GraduationCap, HeartHandshake, NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { YouthPair } from "@/components/brand/AgeFigure";
@@ -9,6 +9,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { TileGrid } from "@/components/ui/TileGrid";
 import { ChallengeLink } from "@/features/challenge/ChallengeLink";
+import { HabitsLink } from "@/features/habits/HabitsLink";
 import { getJourney, getTodayMissions } from "@/features/missions/data";
 import { InitiativeLink } from "@/features/missions/InitiativeLink";
 import { JourneyCard } from "@/features/missions/JourneyCard";
@@ -80,6 +81,8 @@ export default async function DashboardPage() {
       </section>
     ),
     challenge: <ChallengeLink />,
+    habits: <HabitsLink />,
+    journal: <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />,
     initiative: <InitiativeLink />,
     week: (
       <Card aria-labelledby="tujuh-hari">

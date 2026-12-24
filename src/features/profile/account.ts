@@ -35,6 +35,8 @@ export type Preferences = {
   /** `null` berarti mengikuti bawaan kelompok usia. */
   text_size: TextSize | null;
   motion: Motion | null;
+  /** Target hari berkegiatan dalam sepekan. `null` berarti tanpa target. */
+  weekly_target: number | null;
 };
 
 export type Account = {
@@ -65,7 +67,7 @@ export const getAccount = cache(async (): Promise<Account> => {
       .maybeSingle<Profile>(),
     supabase
       .from("user_preferences")
-      .select("content, family_context, city, prayer_method, timezone, goals, text_size, motion")
+      .select("content, family_context, city, prayer_method, timezone, goals, text_size, motion, weekly_target")
       .eq("user_id", user.id)
       .maybeSingle<Preferences>(),
     supabase.from("guardian_links").select("child_id").eq("child_id", user.id).maybeSingle(),

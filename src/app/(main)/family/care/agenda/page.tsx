@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GirihHills } from "@/components/brand/GirihHills";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { MonthPicker, WeekPicker } from "@/components/ui/Calendar";
 import { SectionTitle } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { formatTime, getAgenda } from "@/features/care/agenda";
 import { GROUPS, KINDS, REPEATS } from "@/features/care/config";
 import { getLoggedIds, getReminders } from "@/features/care/data";
-import { MonthPicker, WeekPicker } from "@/features/care/DayPicker";
 import { ReminderCard } from "@/features/care/ReminderCard";
 import { requireAccount } from "@/features/profile/account";
 import { isOption } from "@/features/profile/options";
@@ -33,6 +33,8 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
 
   const hrefFor = (day: string, shownMonth?: string) =>
     `/family/care/agenda?jenis=${group}&tanggal=${day}${shownMonth ? `&bulan=${shownMonth}` : ""}`;
+  const countOn = (day: string) => getAgenda(reminders, day).length;
+  const calendar = { selected, today, describe: (day: string) => `${countOn(day)} agenda` };
   const heading = selected === today ? "Agenda hari ini" : formatWeekdayLong(selected);
 
   return (
@@ -45,7 +47,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
             <h2 className="max-w-[70%] font-heading text-2xl leading-tight font-semibold">{heading}</h2>
           </div>
 
-          <WeekPicker selected={selected} today={today} reminders={reminders} hrefFor={(day) => hrefFor(day, month)} />
+          <WeekPicker {...calendar} hrefFor={(day) => hrefFor(day, month)} />
 
           {agenda.length === 0 ? (
             <p className="py-3 text-muted">Belum ada agenda pada tanggal ini.</p>
@@ -68,9 +70,8 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
           {month ? (
             <MonthPicker
               month={month}
-              selected={selected}
-              today={today}
-              reminders={reminders}
+              {...calendar}
+              isMarked={(day) => countOn(day) > 0}
               hrefFor={(day) => hrefFor(day, day)}
               hrefForMonth={(shown) => hrefFor(selected, shown)}
             />

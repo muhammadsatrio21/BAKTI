@@ -2,7 +2,7 @@
 
 Aplikasi yang membantu keluarga membangun kebiasaan berbakti kepada orang tua. *Dari kebiasaan menjadi karakter.*
 
-Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, jadwal salat, Al-Qur'an, zikir, tasbih, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
+Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, Kebiasaan, Jurnal, Statistik, jadwal salat, Al-Qur'an, zikir, tasbih, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
 
 ## 1. Menjalankan di komputer
 
@@ -63,7 +63,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 |---|---|
 | `npm run dev` | Menjalankan saat mengembangkan |
 | `npm run build` lalu `npm start` | Membuat dan menjalankan versi produksi |
-| `npm test` | Menguji validasi, Beranda per usia, level, badge, agenda, jadwal salat, dan keutuhan teks Al-Qur'an |
+| `npm test` | Menguji validasi, Beranda per usia, level, badge, agenda, kebiasaan, jurnal, statistik, jadwal salat, dan keutuhan teks Al-Qur'an |
 | `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security.sql` | Menguji hak akses database, lalu membatalkan semua data uji |
 | `npm run lint` dan `npm run typecheck` | Mencari kesalahan kode |
 
