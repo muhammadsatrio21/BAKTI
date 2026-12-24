@@ -26,3 +26,39 @@ export function OpenEnvelopeScene({ className = "" }: SceneProps) {
     </svg>
   );
 }
+
+/** Amplop tersegel dan jam, di atas kartu hijau tua. Untuk halaman Kapsul Waktu. */
+export function SealedEnvelopeScene({ className = "" }: SceneProps) {
+  return (
+    <svg aria-hidden viewBox="0 0 240 190" fill="none" className={`overflow-visible ${className}`}>
+      <path d="M0 190c40-34 78-24 112-44 40-24 84-22 128-14 160 28 320-20 500-10v68Z" fill="#6f9878" fillOpacity="0.45" />
+      <path d="M36 28a15 15 0 1 0 8 23 18 18 0 0 1-8-23Z" fill="var(--gold)" />
+      <g fill="var(--gold)">
+        <path d="m92 18 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM214 74l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" />
+      </g>
+      {/* Jam di belakang amplop. */}
+      <circle cx="164" cy="62" r="42" fill="#2a5039" stroke="var(--gold)" strokeWidth="5" />
+      <path
+        d="M164 30v6M164 88v6M132 62h6M190 62h6"
+        stroke="#f8f5ee"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeOpacity="0.8"
+      />
+      <path d="M164 62V42M164 62l14 9" stroke="#f8f5ee" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="164" cy="62" r="4" fill="var(--gold)" />
+      <g transform="rotate(-5 110 130)">
+        <rect x="42" y="84" width="136" height="90" rx="9" fill="#f8f5ee" />
+        <path d="m46 170 50-42 14 11 14-11 50 42Z" fill="#e6dcc4" fillOpacity="0.7" />
+        <path
+          d="M44 87c2-2 4-3 7-3h118c3 0 5 1 7 3l-58 47q-8 6-16 0Z"
+          fill="#efe6d2"
+          stroke="#dcceae"
+          strokeWidth="1.5"
+        />
+        <circle cx="110" cy="130" r="15" fill="var(--gold)" />
+        <path d="M110 138c-7-5-9-8-9-11 0-5 6-6 9-2 3-4 9-3 9 2 0 3-2 6-9 11Z" fill="#f8f5ee" />
+      </g>
+    </svg>
+  );
+}

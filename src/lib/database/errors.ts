@@ -13,6 +13,10 @@ const DATABASE_MESSAGES: Record<string, string> = {
   date_out_of_range: "Pilih tanggal dalam 7 hari terakhir.",
   challenge_not_started: "Tantangan ini belum dimulai. Muat ulang halaman.",
   challenge_done_today: "Misi tantangan hari ini sudah selesai. Lanjutkan besok, ya.",
+  capsule_not_draft: "Kapsul ini sudah terkunci atau dihapus. Muat ulang halaman.",
+  capsule_empty: "Tulis pesanmu dulu sebelum mengunci kapsul.",
+  capsule_date: "Pilih tanggal mulai besok, paling lama 50 tahun lagi.",
+  capsule_not_ready: "Kapsul ini belum waktunya dibuka.",
   row_limit: "Jumlahnya sudah mencapai batas. Hapus yang tidak dipakai, lalu coba lagi.",
   daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
 };

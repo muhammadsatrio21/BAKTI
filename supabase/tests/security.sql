@@ -340,6 +340,43 @@ select pg_temp.expect_error($$insert into public.parent_letters (id, recipient) 
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select title = 'Rahasia' from public.parent_letters), 'surat tidak bisa diubah atau dihapus orang lain');
 
+-- Kapsul waktu: isi terkunci tidak bisa dibaca siapa pun, dan tanggalnya diperiksa server.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', '', null, true);
+select pg_temp.expect_error($$select public.lock_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_empty');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', 'Nanti', 'Isi rahasia', private_day.day, true) from (select (now() at time zone 'Asia/Jakarta')::date as day) private_day;
+select pg_temp.expect_error($$select public.lock_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_date');
+select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', 'Nanti', 'Isi rahasia', (now() at time zone 'Asia/Jakarta')::date + 1, true);
+select pg_temp.expect((select body = 'Isi rahasia' from public.read_capsules()), 'draf bisa dibaca');
+select pg_temp.expect_error($$select body from public.time_capsules$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.time_capsules (recipient) values ('diri')$$, 'permission denied');
+select public.lock_capsule('00000000-0000-4000-8000-0000000000e2');
+select pg_temp.expect((select count(*) = 0 from public.read_capsules()), 'isi kapsul terkunci tidak bisa dibaca pemilik');
+select pg_temp.expect_error($$select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', 'ganti', null, true)$$, 'capsule_not_draft');
+select pg_temp.expect_error($$select public.open_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_not_ready');
+select pg_temp.expect_error($$update public.time_capsules set opens_on = current_date - 1$$, 'permission denied');
+select pg_temp.expect_error($$update public.time_capsules set status = 'opened'$$, 'permission denied');
+update public.time_capsules set remind = true;
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from (select id from public.time_capsules) s) and (select count(*) = 0 from public.read_capsules()), 'wali tidak bisa melihat kapsul anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$select public.save_capsule('00000000-0000-4000-8000-0000000000e2', 'diri', '', 'curang', null, true)$$, 'capsule_not_draft');
+select pg_temp.expect_error($$select public.open_capsule('00000000-0000-4000-8000-0000000000e2')$$, 'capsule_not_ready');
+delete from public.time_capsules;
+-- Hari pembukaan tiba. Jam 08.00 diganti jam sekarang supaya notifikasinya bisa diuji kapan saja.
+select set_config('role', 'postgres', true);
+update public.time_capsules set opens_on = opens_on - 1, locked_at = now() - interval '30 days';
+do $$ begin
+  execute replace(pg_get_functiondef('private.due_pushes()'::regprocedure), '''08:00''',
+    quote_literal(date_trunc('minute', now() at time zone 'Asia/Jakarta')::time));
+end $$;
+select pg_temp.expect((select count(*) = 1 from private.due_pushes() where reminder_id = '00000000-0000-4000-8000-0000000000e2'), 'kapsul siap dibuka diingatkan');
+select pg_temp.expect((select count(*) = 0 from public.time_capsules where not remind) and pg_temp.due_when($$update public.time_capsules set remind = false$$) = (select count(*) - 1 from private.due_pushes()), 'tanpa pengingat tidak dikirim');
+select pg_temp.expect(public.push_claim('uji') -> 'messages' @> '[{"kind":"capsule","title":"Nanti"}]', 'isi kiriman kapsul');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.open_capsule('00000000-0000-4000-8000-0000000000e2');
+select pg_temp.expect((select body = 'Isi rahasia' from public.read_capsules('00000000-0000-4000-8000-0000000000e2')), 'kapsul terbuka bisa dibaca');
+
 -- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
 select set_config('role', 'postgres', true);
 do $$
@@ -380,6 +417,8 @@ select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permi
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
+select pg_temp.expect_error($$select id from public.time_capsules$$, 'permission denied');
+select pg_temp.expect_error($$select public.read_capsules()$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.parent_letters$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_push_key()$$, 'permission denied');
 select pg_temp.expect_error($$select public.push_claim('uji')$$, 'permission denied');
@@ -418,6 +457,7 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.quran_settings where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.tasbih_counters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.parent_letters where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.time_capsules where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;

@@ -1,9 +1,11 @@
-import { HeartHandshake, Mail } from "lucide-react";
+import { HeartHandshake, Hourglass, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { LinkRow } from "@/components/ui/LinkRow";
+import { getCapsuleState } from "@/features/capsules/config";
+import { getCapsules } from "@/features/capsules/data";
 import { withdrawConsent } from "@/features/family/actions";
 import { ChildAgeForm } from "@/features/family/ChildAgeForm";
 import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
@@ -12,6 +14,7 @@ import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
 import { getAgeLabel, isGrownUp } from "@/features/profile/options";
+import { getToday } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Keluarga" };
 
@@ -41,14 +44,30 @@ const LINKS = [
     label: "Surat untuk Ayah & Ibu",
     description: "Tulis rasa syukur, cinta, dan doa",
   },
+  {
+    href: "/family/time-capsule",
+    Icon: Hourglass,
+    label: "Kapsul Waktu",
+    description: "Pesan yang baru terbuka di masa depan",
+  },
 ];
 
-function FamilyLinks() {
+async function FamilyLinks() {
+  const [capsules, { preferences }] = await Promise.all([getCapsules(), requireAccount()]);
+  const today = getToday(preferences.timezone);
+  const readyCount = capsules.filter((capsule) => getCapsuleState(capsule, today) === "ready").length;
   return (
     <ul className="stagger grid gap-3 lg:grid-cols-2">
       {LINKS.map((link) => (
         <li key={link.href}>
-          <LinkRow {...link} />
+          <LinkRow
+            {...link}
+            description={
+              link.href === "/family/time-capsule" && readyCount > 0
+                ? `${readyCount} kapsul siap dibuka`
+                : link.description
+            }
+          />
         </li>
       ))}
     </ul>
