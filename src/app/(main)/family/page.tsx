@@ -1,7 +1,9 @@
+import { HeartHandshake } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
+import { LinkRow } from "@/components/ui/LinkRow";
 import { withdrawConsent } from "@/features/family/actions";
 import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
 import { GuardianApproval } from "@/features/family/GuardianApproval";
@@ -16,6 +18,14 @@ export default async function FamilyPage() {
   return (
     <>
       <PageHeader title="Keluarga" subtitle="Bertumbuh bersama, saling menguatkan." />
+      <div className="mb-8 max-w-2xl">
+        <LinkRow
+          href="/family/care"
+          Icon={HeartHandshake}
+          label="Bhakti Care"
+          description="Pengingat, kunjungan, dan catatan untuk orang tua"
+        />
+      </div>
       {profile.age_group === "adult" ? <GuardianView /> : <ChildView />}
     </>
   );

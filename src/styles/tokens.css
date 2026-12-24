@@ -32,6 +32,9 @@
   /* Kartu utama: tetap hijau tua di kedua mode, jadi teksnya selalu terang. */
   --hero-from: light-dark(#3f6b52, #35594a);
   --hero-to: light-dark(#305541, #24402f);
+  /* Kartu berilustrasi: warnanya sama dengan latar gambar di public/assets/illustrations. */
+  --scene-from: #467152;
+  --scene-to: #2f5e43;
   --on-hero: #ffffff;
   --on-hero-muted: #dfeadf;
 

@@ -1,36 +1,34 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { SageCircles } from "@/components/auth/AuthBackground";
 import { BotanicalSprig } from "@/components/brand/BotanicalSprig";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { GoldSparkle } from "@/components/brand/IslamicOrnament";
+import { HeaderActions } from "./HeaderActions";
 
 type PageHeaderProps = {
   title: string;
   subtitle?: string;
   /** Tautan kembali untuk halaman rincian. */
   back?: { href: string; label: string };
-  /** Elemen di kanan atas, misalnya avatar. */
-  action?: ReactNode;
 };
 
 /** Bagian atas setiap halaman, dengan ornamen botanical seperti gambar referensi. */
-export function PageHeader({ title, subtitle, back, action }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, back }: PageHeaderProps) {
   return (
     <header className="pt-[max(20px,env(safe-area-inset-top))] pb-6 sm:pt-8">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 overflow-hidden">
         <SageCircles className="w-full max-w-3xl opacity-70 sm:ml-auto" />
-        <GoldSparkle className="absolute top-8 left-1/2 size-4 sm:hidden" />
-        {/* Di layar lebar tempat ranting dipakai oleh avatar. */}
-        <BotanicalSprig className={`absolute top-20 -right-px w-[clamp(60px,20vw,96px)] sm:top-6 sm:w-32 ${action ? "sm:hidden" : ""}`} />
+        <GoldSparkle className="absolute top-8 left-1/2 size-4 max-[359px]:hidden sm:hidden" />
+        {/* Di layar lebar tempat ranting dipakai oleh lonceng dan avatar. */}
+        <BotanicalSprig className={`absolute -right-px w-[clamp(60px,20vw,96px)] sm:hidden ${back ? "top-17" : "top-20"}`} />
       </div>
 
       <div className="flex min-h-11 items-center justify-between sm:absolute sm:top-8 sm:right-8 lg:right-10">
         <span className="sm:hidden">
           <BrandLogo />
         </span>
-        {action}
+        <HeaderActions />
       </div>
 
       {back && (

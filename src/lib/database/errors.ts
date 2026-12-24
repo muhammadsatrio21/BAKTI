@@ -8,6 +8,9 @@ const DATABASE_MESSAGES: Record<string, string> = {
   mission_not_available: "Misi ini sudah berganti. Muat ulang halaman untuk melihat misi terbaru.",
   no_replacement: "Belum ada misi pengganti lagi untuk hari ini.",
   date_out_of_range: "Pilih tanggal dalam 7 hari terakhir.",
+  challenge_not_started: "Tantangan ini belum dimulai. Muat ulang halaman.",
+  challenge_done_today: "Misi tantangan hari ini sudah selesai. Lanjutkan besok, ya.",
+  row_limit: "Jumlahnya sudah mencapai batas. Hapus yang tidak dipakai, lalu coba lagi.",
   daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
 };
 

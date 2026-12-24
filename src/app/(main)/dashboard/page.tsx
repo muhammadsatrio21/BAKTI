@@ -1,8 +1,9 @@
-import { ChevronRight } from "lucide-react";
+import { Bell, CalendarCheck, ChevronRight, GraduationCap, HandsFolded, HeartHandshake } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { IconTile } from "@/components/ui/IconTile";
 import { getJourney, getTodayMissions } from "@/features/missions/data";
 import { InitiativeLink } from "@/features/missions/InitiativeLink";
 import { JourneyCard } from "@/features/missions/JourneyCard";
@@ -12,7 +13,6 @@ import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
 import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
-import { AvatarBadge } from "@/features/profile/AvatarBadge";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -25,16 +25,18 @@ export default async function DashboardPage() {
   const done = missions.filter(({ status }) => status === "completed").length;
   const summary = `${done} dari ${missions.length} misi selesai`;
 
+  const shortcuts = [
+    { href: "/family/care", Icon: HeartHandshake, label: "Bhakti Care" },
+    { href: "/missions/30-hari", Icon: CalendarCheck, label: "30 Hari Berbakti" },
+    { href: "/doa", Icon: isIslamic ? HandsFolded : Bell, label: isIslamic ? "Doa & Pengingat" : "Pengingat" },
+    { href: "/academy", Icon: GraduationCap, label: "Bhakti Academy" },
+  ];
+
   return (
     <>
       <PageHeader
         title={`${isIslamic ? "Assalamu’alaikum" : "Halo"}, ${profile.display_name}!`}
         subtitle="Tumbuh dalam kebaikan."
-        action={
-          <Link href="/profile" aria-label="Buka profil" className="rounded-full">
-            <AvatarBadge avatar={profile.avatar} />
-          </Link>
-        }
       />
 
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -64,6 +66,19 @@ export default async function DashboardPage() {
               Lihat semua misi
               <ChevronRight aria-hidden size={19} />
             </Link>
+          </section>
+
+          <section aria-labelledby="jelajahi">
+            <SectionTitle id="jelajahi" className="mb-4">
+              Jelajahi
+            </SectionTitle>
+            <ul className="grid grid-cols-2 gap-3">
+              {shortcuts.map((shortcut) => (
+                <li key={shortcut.href}>
+                  <IconTile {...shortcut} />
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 

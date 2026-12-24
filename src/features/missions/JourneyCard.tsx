@@ -1,3 +1,5 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { SproutScene } from "@/components/brand/Illustrations";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getLevel } from "./config";
@@ -38,6 +40,15 @@ export function JourneyCard({ totalXp, summary, tone = "soft" }: JourneyCardProp
       <p className={`mt-2 max-w-[60%] text-sm ${isHero ? "text-on-hero-muted" : "text-muted"}`}>
         {level.next ? `${level.next.minXp - totalXp} XP lagi menuju ${level.next.name}` : "Kamu sudah di level tertinggi"}
       </p>
+      <Link
+        href="/missions/journey"
+        className={`mt-1 -mb-2 inline-flex min-h-11 items-center gap-1 rounded-md font-semibold underline-offset-4 hover:underline ${
+          isHero ? "" : "text-link"
+        }`}
+      >
+        Lihat perjalanan
+        <ChevronRight aria-hidden size={18} />
+      </Link>
     </section>
   );
 }

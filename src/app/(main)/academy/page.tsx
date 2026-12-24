@@ -1,0 +1,134 @@
+import { ChevronRight, CircleCheck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BooksSprout } from "@/components/brand/BooksSprout";
+import { HeroScene } from "@/components/brand/HeroScene";
+import { SCENES } from "@/components/brand/scenes";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTitle } from "@/components/ui/Card";
+import { IconTile } from "@/components/ui/IconTile";
+import { LinkRow } from "@/components/ui/LinkRow";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { getLessonProgress } from "@/features/academy/data";
+import { CATEGORIES, LESSONS, getLessonPercent } from "@/features/academy/lessons";
+import { requireAccount } from "@/features/profile/account";
+import { isOption } from "@/features/profile/options";
+
+export const metadata: Metadata = { title: "Bhakti Academy" };
+
+/** Pelajaran pertama yang disarankan, sesuai kondisi keluarga. */
+const FIRST_LESSON = {
+  together: "memahami-kebutuhan",
+  apart: "hadir-dari-jauh",
+  passed: "mengenang-orang-tua",
+  unspecified: "adab-sehari-hari",
+} as const;
+
+export default async function AcademyPage({ searchParams }: PageProps<"/academy">) {
+  const { preferences } = await requireAccount();
+  const { kategori } = await searchParams;
+  const category = typeof kategori === "string" && isOption(CATEGORIES, kategori) ? kategori : undefined;
+
+  const progress = await getLessonProgress();
+  const progressById = new Map(progress.map((item) => [item.lesson_id, item]));
+  const currentId = progress.find(({ lesson_id, completed_at }) => !completed_at && Object.hasOwn(LESSONS, lesson_id))?.lesson_id;
+
+  const suggested = FIRST_LESSON[preferences.family_context];
+  const startId =
+    currentId ??
+    [suggested, ...Object.keys(LESSONS)].find((id) => !progressById.get(id)?.completed_at) ??
+    suggested;
+  const lessons = Object.entries(LESSONS).filter(([, lesson]) => !category || lesson.category === category);
+
+  return (
+    <>
+      <PageHeader title="Bhakti Academy" back={{ href: "/dashboard", label: "Beranda" }} />
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-8">
+          <HeroScene image={SCENES.companion}>
+            <h2 className="font-heading text-[22px] leading-tight font-semibold max-[359px]:text-lg sm:text-3xl">Belajar mendampingi orang tua</h2>
+            <Link
+              href={`/academy/${startId}`}
+              className="mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-button bg-gold px-4 whitespace-nowrap font-heading font-semibold text-on-gold"
+            >
+              {currentId ? "Lanjutkan" : "Mulai belajar"}
+              <ChevronRight aria-hidden size={19} />
+            </Link>
+          </HeroScene>
+
+          <section aria-labelledby="kategori">
+            <SectionTitle id="kategori" className="mb-4">
+              Kategori belajar
+            </SectionTitle>
+            <ul className="grid grid-cols-2 gap-3">
+              {Object.entries(CATEGORIES).map(([key, { label, Icon }]) => (
+                <li key={key}>
+                  <IconTile href={`/academy?kategori=${key}#pelajaran`} Icon={Icon} label={label} layout="stack" />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {currentId && (
+            <section aria-labelledby="lanjutkan">
+              <SectionTitle id="lanjutkan" className="mb-4">
+                Lanjutkan belajar
+              </SectionTitle>
+              <Link
+                href={`/academy/${currentId}`}
+                className="flex items-center gap-4 rounded-card border border-line bg-primary-soft p-4 shadow-card transition-colors hover:border-input-line"
+              >
+                <BooksSprout className="w-24 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-heading text-lg leading-snug font-semibold">{LESSONS[currentId].title}</span>
+                  <span className="mt-3 flex items-center gap-3">
+                    <ProgressBar
+                      percent={getLessonPercent(LESSONS[currentId], progressById.get(currentId))}
+                      label={`Kemajuan ${LESSONS[currentId].title}`}
+                      className="flex-1"
+                    />
+                    <span className="text-[15px] tabular-nums">
+                      {getLessonPercent(LESSONS[currentId], progressById.get(currentId))}%
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight aria-hidden size={21} className="shrink-0 text-link" />
+              </Link>
+            </section>
+          )}
+        </div>
+
+        <section aria-labelledby="pelajaran" className="scroll-mt-6">
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <SectionTitle id="pelajaran">{category ? CATEGORIES[category].label : "Semua pelajaran"}</SectionTitle>
+            {category && (
+              <Link
+                href="/academy#pelajaran"
+                className="-my-2 inline-flex min-h-11 items-center rounded-md font-semibold text-link underline-offset-4 hover:underline"
+              >
+                Lihat semua
+              </Link>
+            )}
+          </div>
+          <ul className="space-y-3">
+            {lessons.map(([id, lesson]) => {
+              const percent = getLessonPercent(lesson, progressById.get(id));
+              return (
+                <li key={id}>
+                  <LinkRow
+                    href={`/academy/${id}`}
+                    Icon={percent === 100 ? CircleCheck : CATEGORIES[lesson.category].Icon}
+                    label={lesson.title}
+                    description={
+                      percent === 100 ? "Selesai" : percent > 0 ? `${percent}% selesai` : `Sekitar ${lesson.minutes} menit`
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+    </>
+  );
+}

@@ -21,6 +21,8 @@
   --color-gold: var(--gold);
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
+  --color-scene-from: var(--scene-from);
+  --color-scene-to: var(--scene-to);
   --color-on-hero: var(--on-hero);
   --color-on-hero-muted: var(--on-hero-muted);
   --color-primary-soft: var(--primary-soft);
@@ -40,6 +42,7 @@
   --shadow-soft: var(--shadow-soft);
 
   --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --font-arabic: var(--font-amiri), "Traditional Arabic", serif;
   --font-body: var(--font-nunito), system-ui, sans-serif;
 
   --animate-logo-in: logo-in 600ms var(--ease-calm) both;
