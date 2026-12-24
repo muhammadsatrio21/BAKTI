@@ -52,6 +52,11 @@ const SECTIONS: LegalSection[] = [
             dilakukan, nomor telepon keluarga, dan catatan perhatian.
           </li>
           <li>
+            <strong>Notifikasi, jika kamu menyalakannya:</strong> alamat notifikasi dan kunci enkripsi perangkatmu. Keduanya
+            terhapus saat kamu mematikan notifikasi, keluar dari akun, atau menghapus akun. Catatan waktu kiriman disimpan
+            sekitar 7 hari.
+          </li>
+          <li>
             <strong>Hubungan wali:</strong> akun wali yang terhubung serta riwayat persetujuannya.
           </li>
           <li>
@@ -72,6 +77,7 @@ const SECTIONS: LegalSection[] = [
           <li>Membuat akunmu dan menjaganya tetap aman.</li>
           <li>Memilih misi yang sesuai usia dan keadaan keluargamu.</li>
           <li>Menampilkan jadwal salat, pengingat, dan kemajuanmu.</li>
+          <li>Mengirim notifikasi pengingat jika kamu menyalakannya.</li>
           <li>Menghubungkan akun anak dengan walinya.</li>
           <li>Mengirim email yang kamu minta, misalnya untuk mengatur ulang kata sandi.</li>
         </ul>
@@ -137,6 +143,11 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>{LEGAL_OPERATOR?.emailProvider ?? "Layanan pengirim email"}</strong> mengirim email dari BHAKTI. Yang
             diterimanya hanya alamat emailmu dan isi email itu.
+          </li>
+          <li>
+            <strong>Layanan notifikasi browsermu</strong> (Google, Apple, Mozilla, atau Microsoft) mengantar notifikasi jika
+            kamu menyalakannya. Isinya terenkripsi sehingga tidak bisa mereka baca, tetapi mereka mengetahui perangkat tujuan
+            dan waktu kirimnya. Judul pengingat hanya ikut dikirim jika kamu memilihnya.
           </li>
         </ul>
         <p>Artinya, datamu disimpan dan diproses di luar Indonesia.</p>

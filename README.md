@@ -2,7 +2,7 @@
 
 Aplikasi yang membantu keluarga membangun kebiasaan berbakti kepada orang tua. *Dari kebiasaan menjadi karakter.*
 
-Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, jadwal salat, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
+Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, jadwal salat, Al-Qur'an, zikir, tasbih, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
 
 ## 1. Menjalankan di komputer
 
@@ -44,7 +44,18 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
    > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BHAKTI memakai email akun Supabase-mu. Cara membukanya untuk semua pengguna ada di [docs/email.md](docs/email.md).
 
 5. Siapkan database: buka **SQL Editor**, lalu jalankan isi semua berkas di `supabase/migrations/` satu per satu, sesuai urutan nama.
-6. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
+6. Siapkan notifikasi HP (boleh dilewati saat mengembangkan):
+   - Pasang Edge Function: `npx supabase functions deploy send-reminders --no-verify-jwt --project-ref KODE-PROJECT`. Function ini memeriksa kunci rahasianya sendiri.
+   - Di **SQL Editor**, isi alamatnya, lalu panggil sekali untuk membuat kunci push:
+
+     ```sql
+     update private.push_config set function_url = 'https://KODE-PROJECT.supabase.co/functions/v1/send-reminders';
+     select net.http_post(url := function_url, headers := jsonb_build_object('x-push-secret', secret), timeout_milliseconds := 30000)
+       from private.push_config;
+     ```
+
+   Setelah itu, **Pengaturan > Notifikasi** bisa dinyalakan. Jangan mengganti kuncinya, karena semua perangkat harus mendaftar ulang.
+7. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
 
@@ -52,7 +63,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 |---|---|
 | `npm run dev` | Menjalankan saat mengembangkan |
 | `npm run build` lalu `npm start` | Membuat dan menjalankan versi produksi |
-| `npm test` | Menguji validasi, level, badge, agenda, dan jadwal salat |
+| `npm test` | Menguji validasi, level, badge, agenda, jadwal salat, dan keutuhan teks Al-Qur'an |
 | `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security.sql` | Menguji hak akses database, lalu membatalkan semua data uji |
 | `npm run lint` dan `npm run typecheck` | Mencari kesalahan kode |
 
@@ -71,6 +82,8 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 | `src/features/` | Logika dan tampilan per fitur |
 | `src/components/navigation/` | Navigasi HP, tablet, dan desktop |
 | `supabase/migrations/` | Struktur database, aturan akses, dan katalog misi |
+| `supabase/functions/send-reminders/` | Pengirim notifikasi ke HP |
+| `public/sw.js` | Penerima notifikasi di HP |
 | `src/components/brand/` | Logo, splash screen, ornamen |
 | `src/components/auth/` | Kerangka halaman dan formulir |
 | `src/components/ui/` | Tombol, input, checkbox, pesan |

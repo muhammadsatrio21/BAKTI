@@ -37,5 +37,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Lewati splash screen, berkas statis, dan rute yang mengurus sesinya sendiri.
-  matcher: ["/((?!$|_next/static|_next/image|assets/|icon|apple-icon|api/auth/|auth/confirm).*)"],
+  matcher: ["/((?!$|_next/static|_next/image|assets/|icon|apple-icon|sw\\.js|manifest\\.webmanifest|api/auth/|auth/confirm).*)"],
 };

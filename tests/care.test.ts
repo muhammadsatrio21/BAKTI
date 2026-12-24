@@ -6,6 +6,7 @@ import { getAvailableKinds, normalizePhone, toWhatsAppNumber, validatePhone } fr
 import { buildCalendarFile } from "../src/features/care/ics.ts";
 import { getBadges } from "../src/features/missions/badges.ts";
 import { getMonth, getToday, getWeek, isDay } from "../src/lib/dates.ts";
+import { buildMessage } from "../supabase/functions/send-reminders/message.ts";
 
 const base: Reminder = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -88,4 +89,19 @@ test("pelajaran: kunci cocok dengan aturan database, dan 100% hanya setelah sele
     assert.ok(lesson.steps.length <= 30);
     assert.ok(getLessonPercent(lesson, { step: lesson.steps.length, completed_at: null }) < 100);
   }
+});
+
+test("notifikasi: judul pribadi hanya tampil jika dipilih, dan jamnya jam setempat", () => {
+  const claimed = {
+    reminder_id: base.id,
+    occurs_at: "2026-12-24T08:05:00",
+    kind: "medicine" as const,
+    title: "Obat darah tinggi Ibu",
+    devices: null,
+  };
+  const discreet = buildMessage(claimed, false);
+  assert.doesNotMatch(JSON.stringify(discreet), /obat|Ibu/i);
+  assert.match(discreet.body, /08\.05/);
+  assert.equal(discreet.url, "/family/care/agenda?jenis=semua&tanggal=2026-12-24");
+  assert.equal(buildMessage(claimed, true).title, claimed.title);
 });

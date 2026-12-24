@@ -28,9 +28,12 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `mission_assignments`, `xp_ledger` | Misi harian dan buku besar XP | Pemilik |
 | `initiative_logs` | Bhakti Tanpa Disuruh | Pemilik, dan wali jika dibagikan |
 | `care_reminders`, `care_logs` | Pengingat dan tanda selesainya | Pemilik |
+| `push_subscriptions` | Perangkat yang menyalakan notifikasi | Pemilik, hanya perangkat yang sedang dipakai |
 | `care_contacts`, `care_notes` | Nomor keluarga dan catatan perhatian | Pemilik |
 | `challenge_runs`, `challenge_days` | 30 Hari Berbakti | Pemilik |
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
+| `quran_reading_progress`, `quran_bookmarks`, `quran_settings` | Posisi bacaan, penanda, dan tampilan Al-Qur'an | Pemilik, wali pun tidak |
+| `tasbih_counters` | Hitungan tasbih terakhir | Pemilik, wali pun tidak |
 
 XP hanya bisa ditulis oleh fungsi database. Kunci unik `(user_id, source)` membuat XP untuk kegiatan yang sama tidak mungkin tercatat dua kali.
 
@@ -43,8 +46,21 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 ## Bhakti Care dan pengingat
 
 - `src/features/care/agenda.ts` menentukan pengingat mana yang jatuh pada suatu tanggal. Database hanya menyimpan aturannya, bukan satu baris per hari.
-- Aplikasi belum mengirim notifikasi ke HP. Lonceng menampilkan agenda hari ini, dan `/api/reminders/[id]/calendar` membuat berkas `.ics` supaya alarmnya berbunyi dari kalender HP.
+- Lonceng menampilkan agenda hari ini, dan `/api/reminders/[id]/calendar` membuat berkas `.ics` sebagai alarm cadangan di kalender HP.
 - Jenis pengingat mengikuti kondisi keluarga dan pilihan konten (`getAvailableKinds` di `src/features/care/config.ts`).
+
+## Notifikasi ke HP
+
+1. Pengguna menyalakan notifikasi di **Pengaturan > Notifikasi**. Alamat perangkatnya disimpan di `push_subscriptions` dan terikat pada sesi login, jadi keluar dari akun otomatis menghentikan notifikasi di perangkat itu.
+2. Setiap menit, `pg_cron` di Supabase menjalankan `private.push_tick()`. Jika ada pengingat yang jatuh tempo, fungsi ini memanggil Edge Function `send-reminders`.
+3. Edge Function mengirim notifikasi terenkripsi lewat layanan push milik browser. Kiriman yang gagal dicoba lagi selama 15 menit.
+4. `public/sw.js` menampilkan notifikasi di HP dan membuka agenda saat diketuk.
+
+- Penjadwalnya di Supabase karena paket Hobby Vercel paling cepat setiap 15 menit.
+- Judul pengingat bawaannya tidak dikirim, sebab layar kunci bisa dibaca orang lain. Catatan pengingat tidak pernah dikirim.
+- Aturan tanggal ada di dua tempat dan harus sama: `occursOn()` di `agenda.ts` dan `private.due_pushes()` di database. Hal yang sama berlaku untuk `getAvailableKinds()`.
+- iPhone dan iPad harus memasang BHAKTI di layar utama (iOS 16.4 atau lebih baru).
+- Izin notifikasi berlaku per alamat situs. Jika alamat utama berganti, pengguna perlu menyalakannya lagi di alamat baru.
 
 ## 30 Hari Berbakti dan badge
 
@@ -53,6 +69,15 @@ Tantangan maju setelah satu hari diselesaikan, paling banyak satu per tanggal. H
 ## Ayat dan doa
 
 Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSES_REVIEWED` bernilai `false`, pengguna hanya melihat nama surah dan nomor ayat. Ubah menjadi `true` setelah teksnya diperiksa orang yang berwenang. Ketentuan QuranEnc: teks tidak boleh diubah, sumber dan nomor versi harus tampil, dan versi terbaru harus dipakai.
+
+## Al-Qur'an, zikir, dan tasbih
+
+- Teksnya tersimpan di aplikasi: `src/features/quran/data/` (satu berkas per surah) dan `src/features/dhikr/hadiths.json`. Sumber dan ketentuannya ada di [SOURCES.md](../src/features/quran/SOURCES.md).
+- `src/features/quran/review.ts` adalah pintu pemeriksaan. Nilainya `true` sejak pemilik aplikasi menyatakan sudah memeriksa teksnya (24 Desember 2026). Jika `false`, halaman dan tautannya tidak muncul. Untuk melihat hasilnya di komputer sendiri, jalankan `SHOW_UNREVIEWED_TEXT=1 npm run dev`. Jangan memasang pengaturan ini di Vercel.
+- Posisi bacaan mengikuti ayat yang melewati bagian atas layar, lalu disimpan sesaat setelah pengguna berhenti menggulir (`useReadingPosition.ts`). Membuka surah saja tidak menimpa posisi lama.
+- Pencarian berjalan di server terhadap teks yang sama, tanpa layanan luar.
+- Tasbih menyimpan satu hitungan per akun, tanpa riwayat harian dan tanpa XP, karena jumlah hitungan bukan ukuran ibadah.
+- Audio murottal belum ada karena belum ditemukan rekaman dengan izin yang jelas.
 
 ## Bhakti Academy
 
@@ -71,7 +96,7 @@ Versi yang disetujui saat mendaftar tersimpan di `auth.users.raw_user_meta_data.
 | 1. Fondasi | Selesai |
 | 2. Autentikasi dan onboarding | Selesai. SMTP dan identitas pengelola diisi pemilik aplikasi, lihat [email.md](email.md) |
 | 3. Aplikasi inti | Selesai |
-| 4. Al-Qur'an, doa, zikir, pengingat salat | Jadwal salat harian dan doa untuk orang tua sudah ada, sisanya menyusul |
-| 5. Kiblat, Hijriah, tilawah, Ramadan | Belum |
+| 4. Al-Qur'an, doa, zikir, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
+| 5. Kiblat, Hijriah, target tilawah, Ramadan | Belum |
 | 6. Badge, Pohon Bhakti, Academy, ruang keluarga | XP, badge, dan Academy sudah ada, sisanya menyusul |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
