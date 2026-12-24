@@ -2,14 +2,20 @@
 
 import { RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import { LogoIcon, Wordmark } from "./BrandLogo";
 import { KhatamStar, MihrabArch } from "./IslamicOrnament";
 
-/** Batas menunggu server. Bukan jeda buatan: splash selesai begitu jawaban diterima. */
+/** Batas menunggu server sebelum menampilkan pesan gangguan. */
 const REQUEST_TIMEOUT_MS = 10_000;
+
+/**
+ * Lama minimal splash screen tampil, sejak halaman aktif. Pemeriksaan sesi
+ * berjalan di waktu yang sama, jadi durasinya tidak saling ditambahkan.
+ */
+const MIN_VISIBLE_MS = 2_500;
 
 type Phase = "checking" | "leaving" | "error";
 
@@ -17,9 +23,13 @@ export function SplashScreen() {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("checking");
   const [attempt, setAttempt] = useState(0);
+  const shownAt = useRef<number | null>(null);
 
   useEffect(() => {
     let isActive = true;
+    // Dicatat sekali saja, supaya "Coba lagi" tidak menunggu dari awal.
+    shownAt.current ??= performance.now();
+    const visibleUntil = shownAt.current + MIN_VISIBLE_MS;
 
     async function checkSession() {
       try {
@@ -30,6 +40,12 @@ export function SplashScreen() {
         if (!response.ok) throw new Error("Pemeriksaan sesi gagal");
         const { destination } = (await response.json()) as { destination: string };
         if (!isActive) return;
+
+        // Halaman tujuan disiapkan selama splash masih tampil.
+        router.prefetch(destination);
+        await new Promise((resolve) => setTimeout(resolve, Math.max(0, visibleUntil - performance.now())));
+        if (!isActive) return;
+
         setPhase("leaving");
         router.replace(destination);
       } catch {
@@ -63,7 +79,7 @@ export function SplashScreen() {
         <Wordmark className="mt-2 w-[clamp(130px,35vw,168px)] animate-fade-in [animation-delay:150ms] short:w-[112px]" />
       </h1>
 
-      <div className="row-start-3 pt-7 pb-8 text-center">
+      <div className="row-start-3 pt-7 pb-8 text-center short:pt-4">
         {phase === "error" ? (
           <div role="alert" className="max-w-xs animate-fade-in">
             <p className="font-heading text-lg font-semibold">Belum bisa terhubung</p>
@@ -74,10 +90,10 @@ export function SplashScreen() {
             </Button>
           </div>
         ) : (
-          // Baru terlihat jika pemeriksaan memakan waktu lebih dari satu detik.
-          <div role="status" className="animate-fade-in text-link [animation-delay:1000ms]">
-            <LoadingIndicator />
-            <span className="sr-only">Menyiapkan BHAKTI</span>
+          // Muncul setelah logo dan tulisan selesai tampil.
+          <div role="status" className="animate-fade-in text-link [animation-delay:500ms]">
+            <LoadingIndicator size={28} />
+            <p className="mt-3 text-sm text-muted short:sr-only">Menyiapkan BHAKTI</p>
           </div>
         )}
 
