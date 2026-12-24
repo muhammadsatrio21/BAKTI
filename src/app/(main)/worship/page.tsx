@@ -1,15 +1,18 @@
-import { HandsFolded } from "lucide-react";
+import { BookOpen, CircleDotDashed, GraduationCap, HandsFolded, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
-import { LinkRow } from "@/components/ui/LinkRow";
+import { IconTile } from "@/components/ui/IconTile";
 import { TIMEZONE_LABELS } from "@/features/prayer/cities";
 import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
 import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { PRAYER_METHODS, formatClock, getLocalDay, getPrayerTimes } from "@/features/prayer/times";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
+import { ContinueReadingCard } from "@/features/quran/ContinueReadingCard";
+import { getReadingHistory } from "@/features/quran/queries";
+import { isReviewed } from "@/features/quran/review";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Ibadah" };
@@ -17,17 +20,39 @@ export const metadata: Metadata = { title: "Ibadah" };
 export default async function WorshipPage() {
   const { preferences } = await requireAccount();
   const settings = readPrayerSettings(preferences);
-  const prayerLink = preferences.content === "islamic" && (
-    <LinkRow href="/doa" Icon={HandsFolded} label="Doa & Pengingat" description="Doa untuk orang tua dari Al-Qur’an" />
+  const isIslamic = preferences.content === "islamic";
+  const hasQuran = isIslamic && isReviewed("quran");
+  const [lastRead] = hasQuran ? await getReadingHistory(1) : [];
+
+  const features = isIslamic
+    ? [
+        ...(hasQuran ? [{ href: "/worship/quran", Icon: BookOpen, label: "Al-Qur’an" }] : []),
+        { href: "/doa", Icon: HandsFolded, label: "Doa" },
+        ...(isReviewed("dhikr") ? [{ href: "/worship/zikir", Icon: Sparkles, label: "Zikir" }] : []),
+        { href: "/worship/tasbih", Icon: CircleDotDashed, label: "Tasbih" },
+        { href: "/academy", Icon: GraduationCap, label: "Belajar" },
+      ]
+    : [];
+  const worshipFeatures = isIslamic && (
+    <div className="mb-7 space-y-5">
+      {hasQuran && <ContinueReadingCard last={lastRead} />}
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-3">
+        {features.map((feature) => (
+          <li key={feature.href}>
+            <IconTile {...feature} layout="stack" />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 
   if (!settings) {
     return (
       <>
         <PageHeader title="Ibadah" subtitle="Temani perjalanan harianmu." />
-        <div className="max-w-2xl space-y-5">
+        {worshipFeatures}
+        <div className="max-w-2xl">
           <PrayerSetupCard />
-          {prayerLink}
         </div>
       </>
     );
@@ -41,6 +66,7 @@ export default async function WorshipPage() {
   return (
     <>
       <PageHeader title="Ibadah" subtitle="Temani perjalanan harianmu." />
+      {worshipFeatures}
       <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
         <NextPrayerCard {...getNextPrayerProps(city, method, now)} />
 
@@ -68,12 +94,6 @@ export default async function WorshipPage() {
             </Link>
           </p>
         </Card>
-      </div>
-      <div className="mt-7 max-w-2xl space-y-5">
-        {prayerLink}
-        <p className="text-muted">
-          Al-Qur’an lengkap dan zikir sedang disiapkan. Teksnya baru ditampilkan setelah sumbernya diperiksa.
-        </p>
       </div>
     </>
   );

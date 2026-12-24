@@ -138,6 +138,31 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000c');
 select pg_temp.expect((select count(*) = 0 from public.care_reminders) and (select count(*) = 0 from public.care_notes), 'Bhakti Care orang lain tertutup');
 select pg_temp.expect_error(format('insert into public.care_logs (reminder_id, day) values (%L, current_date)', current_setting('uji.pengingat')), 'foreign key');
 
+-- Al-Qur'an dan tasbih: hanya pemilik, wali pun tidak.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.quran_reading_progress (surah, ayah) values (2, 5);
+insert into public.quran_reading_progress (surah, ayah) values (2, 255) on conflict (user_id, surah) do update set ayah = excluded.ayah;
+insert into public.quran_bookmarks (surah, ayah) values (2, 255);
+insert into public.quran_settings (font_size) values (3);
+insert into public.tasbih_counters (count, target) values (12, null);
+select pg_temp.expect((select ayah = 255 from public.quran_reading_progress), 'posisi bacaan tersimpan');
+select pg_temp.expect_error($$insert into public.quran_bookmarks (surah, ayah) values (115, 1)$$, 'check constraint');
+select pg_temp.expect_error($$update public.tasbih_counters set count = -1$$, 'check constraint');
+select pg_temp.expect_error($$insert into public.quran_bookmarks (user_id, surah, ayah) values ('00000000-0000-4000-8000-00000000000c', 1, 1)$$, 'permission denied');
+select pg_temp.expect_error($$update public.tasbih_counters set user_id = '00000000-0000-4000-8000-00000000000c'$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.quran_bookmarks (surah, ayah) select 1 + n / 200, 1 + n % 200 from generate_series(0, 520) n$$, 'row_limit');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.quran_reading_progress) and (select count(*) = 0 from public.quran_bookmarks)
+  and (select count(*) = 0 from public.quran_settings) and (select count(*) = 0 from public.tasbih_counters), 'wali tidak membaca riwayat ibadah anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+update public.tasbih_counters set count = 99;
+delete from public.quran_reading_progress;
+delete from public.quran_bookmarks;
+select pg_temp.expect((select count(*) = 0 from public.quran_bookmarks), 'penanda orang lain tertutup');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count = 12 from public.tasbih_counters) and (select count(*) = 1 from public.quran_reading_progress)
+  and (select count(*) = 1 from public.quran_bookmarks), 'riwayat ibadah tidak bisa diubah orang lain');
+
 -- Pencabutan langsung mengunci akun anak, dan tercatat.
 select pg_temp.login('00000000-0000-4000-8000-00000000000a');
 select public.withdraw_guardian_consent('00000000-0000-4000-8000-00000000000b');
@@ -147,6 +172,8 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select count(*) = 2 from public.initiative_logs), 'catatan anak tidak bisa dihapus wali');
 select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not_active');
 select pg_temp.expect((select count(*) = 0 from public.care_notes), 'Bhakti Care terkunci tanpa wali');
+select pg_temp.expect((select count(*) = 0 from public.quran_bookmarks), 'penanda terkunci tanpa wali');
+select pg_temp.expect_error($$insert into public.tasbih_counters (count) values (1)$$, 'row-level security');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'account_not_active');
 
 -- Pengunjung tanpa login.
@@ -154,6 +181,8 @@ select set_config('role', 'anon', true), set_config('request.jwt.claims', '', tr
 select pg_temp.expect_error($$select * from public.profiles$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_journey()$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.care_notes$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
 
@@ -165,6 +194,10 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.xp_ledger where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.care_reminders where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.challenge_runs where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.quran_reading_progress where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.quran_bookmarks where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.quran_settings where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.tasbih_counters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;
