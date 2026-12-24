@@ -6,8 +6,11 @@
  * - Terjemahan: Kementerian Agama RI dari QuranEnc.com, versi 1.0.1.
  */
 
-/** Ubah menjadi `true` hanya setelah pemilik aplikasi atau ustaz memeriksa semua teks di bawah. */
-export const VERSES_REVIEWED: boolean = false;
+/**
+ * Pemilik aplikasi menyatakan sudah memeriksa semua teks di bawah pada 24 Desember 2026.
+ * Ubah menjadi `false` bila menambah ayat yang belum diperiksa.
+ */
+export const VERSES_REVIEWED: boolean = true;
 
 export type Verse = { surah: string; reference: string; arabic: string; translation: string };
 
