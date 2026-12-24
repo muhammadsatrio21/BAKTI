@@ -44,6 +44,10 @@ const SECTIONS: LegalSection[] = [
             <strong>Kegiatan:</strong> misi, XP, tantangan 30 hari, kemajuan belajar, dan catatan kebaikan.
           </li>
           <li>
+            <strong>Al-Qur&apos;an dan tasbih, jika kamu memakainya:</strong> ayat terakhir yang dibaca di setiap surah beserta
+            waktunya, ayat yang ditandai, pengaturan tampilan, serta hitungan tasbih terakhir dan targetnya.
+          </li>
+          <li>
             <strong>Bhakti Care, jika kamu mengisinya:</strong> pengingat obat, kontrol, kunjungan, dan doa, tanda sudah
             dilakukan, nomor telepon keluarga, dan catatan perhatian.
           </li>
@@ -109,7 +113,7 @@ const SECTIONS: LegalSection[] = [
           <li>jumlah hari aktif selama tujuh hari terakhir,</li>
           <li>catatan kebaikan yang sengaja dibagikan anak.</li>
         </ul>
-        <p>Judul misi, catatan lain, dan isi Bhakti Care milik anak tidak terlihat oleh wali.</p>
+        <p>Judul misi, catatan lain, bacaan Al-Qur&apos;an, tasbih, dan isi Bhakti Care milik anak tidak terlihat oleh wali.</p>
         <p>
           Wali bisa mencabut persetujuan kapan saja di halaman Keluarga. Akun anak langsung terkunci, tetapi datanya belum
           terhapus. Untuk menghapusnya, pakai tombol Hapus akun di akun anak atau minta kepada kami lewat email.
