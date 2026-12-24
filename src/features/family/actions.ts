@@ -69,6 +69,16 @@ export async function setChildAgeGroup(childId: string, ageGroup: string): Promi
   return {};
 }
 
+/** Wali mengizinkan atau menghentikan penyimpanan foto dan suara di akun anak. */
+export async function setChildMedia(childId: string, isAllowed: boolean): Promise<{ error?: string }> {
+  await requireAccount();
+  const supabase = await requireDatabase();
+  const { error } = await supabase.rpc("set_child_media", { p_child: childId, p_allow: isAllowed === true });
+  if (error) return { error: getDatabaseErrorMessage(error) };
+  revalidatePath("/family");
+  return {};
+}
+
 export async function withdrawConsent(childId: string): Promise<{ error?: string }> {
   await requireAccount();
   const supabase = await requireDatabase();

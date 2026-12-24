@@ -17,6 +17,13 @@ const DATABASE_MESSAGES: Record<string, string> = {
   capsule_empty: "Tulis pesanmu dulu sebelum mengunci kapsul.",
   capsule_date: "Pilih tanggal mulai besok, paling lama 50 tahun lagi.",
   capsule_not_ready: "Kapsul ini belum waktunya dibuka.",
+  memory_files: "Berkas ini tidak bisa dipakai. Pilih berkas lain, ya.",
+  memory_date: "Pilih tanggal hari ini atau sebelumnya.",
+  memory_upload: "Unggahan belum lengkap. Periksa koneksi internetmu, lalu coba lagi.",
+  memory_pending: "Masih ada unggahan yang belum selesai. Coba lagi dalam dua jam.",
+  memory_quota: "Ruang penyimpananmu sudah penuh. Hapus kenangan yang tidak diperlukan, lalu coba lagi.",
+  media_not_allowed: "Foto dan suara bisa dipakai setelah walimu mengizinkannya di halaman Keluarga.",
+  media_consent: "Centang persetujuan orang yang ada di dalamnya.",
   row_limit: "Jumlahnya sudah mencapai batas. Hapus yang tidak dipakai, lalu coba lagi.",
   daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
 };

@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { deleteAllMemoryFiles } from "@/features/memories/storage";
 import { findCity } from "@/features/prayer/cities";
 import { PRAYER_METHODS } from "@/features/prayer/times";
 import { updateRamadanTimes } from "@/features/ramadan/reminders";
@@ -218,6 +219,13 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
       : { status: "error", message: getCommonErrorMessage(passwordError) };
   }
 
+  // Foto dan rekaman dihapus lebih dulu, karena lokasinya ikut hilang bersama akun.
+  if (!(await deleteAllMemoryFiles(supabase))) {
+    return {
+      status: "error",
+      message: "Foto dan rekamanmu belum terhapus, jadi akunmu masih ada. Coba lagi sebentar lagi.",
+    };
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return { status: "error", message: "Akun belum terhapus. Coba lagi sebentar lagi." };
 

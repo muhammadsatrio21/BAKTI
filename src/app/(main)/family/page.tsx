@@ -1,4 +1,4 @@
-import { HeartHandshake, Hourglass, Mail } from "lucide-react";
+import { HeartHandshake, Hourglass, Images, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
@@ -8,8 +8,9 @@ import { getCapsuleState } from "@/features/capsules/config";
 import { getCapsules } from "@/features/capsules/data";
 import { withdrawConsent } from "@/features/family/actions";
 import { ChildAgeForm } from "@/features/family/ChildAgeForm";
-import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
+import { getMediaPermissions, getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
 import { GuardianApproval } from "@/features/family/GuardianApproval";
+import { MediaPermission } from "@/features/family/MediaPermission";
 import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
@@ -49,6 +50,12 @@ const LINKS = [
     Icon: Hourglass,
     label: "Kapsul Waktu",
     description: "Pesan yang baru terbuka di masa depan",
+  },
+  {
+    href: "/family/memories",
+    Icon: Images,
+    label: "Ruang Kenangan",
+    description: "Foto, suara, dan cerita keluarga",
   },
 ];
 
@@ -92,7 +99,7 @@ async function ChildView() {
 
 async function GuardianView() {
   const children = await getMyChildren();
-  const shared = await getSharedInitiatives(children);
+  const [shared, mediaPermissions] = await Promise.all([getSharedInitiatives(children), getMediaPermissions(children)]);
   const names = new Map(children.map(({ child_id, child_name }) => [child_id, child_name]));
 
   return (
@@ -126,6 +133,13 @@ async function GuardianView() {
                     name={child.child_name}
                     current={child.age_group}
                   />
+                  {child.age_group === "under_13" && (
+                    <MediaPermission
+                      childId={child.child_id}
+                      name={child.child_name}
+                      isAllowed={mediaPermissions.has(child.child_id)}
+                    />
+                  )}
                   <ConfirmAction
                     label="Cabut persetujuan"
                     question={`Akun ${child.child_name} langsung terkunci dan tidak lagi terhubung denganmu. Datanya tetap tersimpan sampai akunnya dihapus.`}

@@ -316,3 +316,11 @@ html:has([data-motion="reduced"]) {
     animation: none !important;
   }
 }
+
+/* Penampil foto di Ruang Kenangan. */
+.photo-dialog[open] {
+  animation: fade-in 200ms ease-out;
+}
+.photo-dialog::backdrop {
+  background: rgb(23 35 29 / 92%);
+}

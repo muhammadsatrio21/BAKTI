@@ -416,6 +416,64 @@ select pg_temp.expect((select count(*) = 2 from private.due_pushes() d join publ
 select pg_temp.expect(pg_temp.due_when($$update public.ramadan_goals set starts_on = (now() at time zone 'Asia/Jakarta')::date - 29, days = 29$$) = pg_temp.due_when($$update public.ramadan_goals set sahur_times = null, iftar_times = null$$), 'berhenti setelah hari terakhir');
 select pg_temp.expect(public.push_claim('uji') -> 'messages' @> '[{"kind":"sahur"},{"kind":"iftar"}]', 'isi kiriman Ramadan');
 
+-- Ruang Kenangan: hanya pemilik, media anak menunggu izin wali, dan berkas hanya di lokasi yang dicatat.
+select set_config('role', 'postgres', true);
+select set_config('uji.usia', (select age_group from public.profiles where user_id = '00000000-0000-4000-8000-00000000000b'), true);
+update public.profiles set age_group = 'under_13' where user_id = '00000000-0000-4000-8000-00000000000b';
+select pg_temp.expect((select not public and file_size_limit = 10485760 and cardinality(allowed_mime_types) > 0 from storage.buckets where id = 'kenangan'), 'bucket kenangan pribadi dan terbatas');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_not_allowed');
+select pg_temp.expect_error($$select public.set_child_media('00000000-0000-4000-8000-00000000000b', true)$$, 'not_guardian');
+select pg_temp.expect_error($$update public.guardian_links set allow_media = true$$, 'permission denied');
+select public.create_memory('00000000-0000-4000-8000-0000000000e6', 'catatan', 'nasihat', 'Pesan', 'Saling menjaga', current_date - 2, false, '[]');
+select pg_temp.expect((select is_ready from public.memory_entries), 'catatan langsung tersimpan');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$select public.set_child_media('00000000-0000-4000-8000-00000000000b', true)$$, 'not_guardian');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.set_child_media('00000000-0000-4000-8000-00000000000b', true);
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, false, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_consent');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[]')$$, 'memory_files');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"audio/mpeg","width":10,"height":10},{"role":"kecil","mime":"audio/mpeg","width":5,"height":5}]')$$, 'memory_files');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/svg+xml","width":10,"height":10},{"role":"kecil","mime":"image/svg+xml","width":5,"height":5}]')$$, 'memory_attachments_mime_check');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date + 5, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'memory_date');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+select * from public.create_memory('00000000-0000-4000-8000-0000000000e5', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]');
+select pg_temp.expect((select not is_ready from public.memory_entries where kind = 'foto'), 'foto menunggu unggahan');
+select pg_temp.expect_error($$update public.memory_entries set is_ready = true$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.memory_attachments (entry_id, role, path, mime) values ('00000000-0000-4000-8000-0000000000e5', 'utama', 'x', 'image/webp')$$, 'permission denied');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'memory_upload');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/lain.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/kecil.webp', '{"size": 50, "mimetype": "image/webp"}');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e6/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'memory_upload');
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan') and (select count(*) = 0 from public.memory_entries) and (select count(*) = 0 from public.memory_attachments) and (select count(*) = 0 from public.list_my_memory_files()), 'akun lain tidak melihat kenangan');
+delete from storage.objects where bucket_id = 'kenangan';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan') and (select count(*) = 0 from public.memory_entries), 'wali tidak melihat kenangan anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select public.finish_memory('00000000-0000-4000-8000-0000000000e5');
+select pg_temp.expect((select used_bytes = 150 and can_store_media from public.get_memory_usage()), 'ukuran asli dihitung');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e5/utama.webp', '{"size": 100, "mimetype": "image/webp"}')$$, 'row-level security');
+-- Batas penyimpanan dihitung dari ukuran berkas sebenarnya.
+select * from public.create_memory('00000000-0000-4000-8000-0000000000e7', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e7/utama.webp', '{"size": 52428800, "mimetype": "image/webp"}');
+insert into storage.objects (bucket_id, name, metadata) values ('kenangan', '00000000-0000-4000-8000-00000000000b/00000000-0000-4000-8000-0000000000e7/kecil.webp', '{"size": 50, "mimetype": "image/webp"}');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e7')$$, 'memory_quota');
+delete from storage.objects where name like '%e7/%';
+delete from public.memory_entries where id = '00000000-0000-4000-8000-0000000000e7';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.set_child_media('00000000-0000-4000-8000-00000000000b', false);
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select * from public.create_memory('00000000-0000-4000-8000-0000000000e8', 'foto', 'keluarga', 'Pulang', '', current_date - 2, true, '[{"role":"utama","mime":"image/webp","width":10,"height":10},{"role":"kecil","mime":"image/webp","width":5,"height":5}]')$$, 'media_not_allowed');
+select pg_temp.expect((select count(*) = 2 from storage.objects where bucket_id = 'kenangan'), 'media lama tetap milik anak');
+delete from storage.objects where bucket_id = 'kenangan';
+select pg_temp.expect((select count(*) = 0 from storage.objects where bucket_id = 'kenangan'), 'pemilik bisa menghapus berkas');
+select set_config('role', 'postgres', true);
+update public.profiles set age_group = current_setting('uji.usia') where user_id = '00000000-0000-4000-8000-00000000000b';
+
 -- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
 select set_config('role', 'postgres', true);
 do $$
@@ -457,6 +515,10 @@ select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permi
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.memory_entries$$, 'permission denied');
+select pg_temp.expect_error($$select public.get_memory_usage()$$, 'permission denied');
+select pg_temp.expect_error($$select public.finish_memory('00000000-0000-4000-8000-0000000000e5')$$, 'permission denied');
+select pg_temp.expect_error($$select public.list_my_memory_files()$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.ramadan_goals$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.ramadan_activity_logs$$, 'permission denied');
 select pg_temp.expect_error($$select id from public.time_capsules$$, 'permission denied');
@@ -503,6 +565,8 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.story_progress where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.ramadan_goals where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.ramadan_activity_logs where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.memory_entries where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.memory_attachments where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;

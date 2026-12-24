@@ -37,6 +37,22 @@ export async function getSharedInitiatives(children: Child[]): Promise<Initiativ
   return data;
 }
 
+/** Anak yang diizinkan walinya menyimpan foto dan suara. */
+export async function getMediaPermissions(children: Child[]): Promise<Set<string>> {
+  if (children.length === 0) return new Set();
+  const supabase = await requireDatabase();
+  const { data, error } = await supabase
+    .from("guardian_links")
+    .select("child_id")
+    .in(
+      "child_id",
+      children.map(({ child_id }) => child_id),
+    )
+    .eq("allow_media", true);
+  if (error) throw new Error("Izin media gagal dimuat", { cause: error });
+  return new Set(data.map(({ child_id }) => child_id as string));
+}
+
 export async function getMyGuardianName(): Promise<string | null> {
   const supabase = await requireDatabase();
   const { data, error } = await supabase.rpc("get_my_guardian").maybeSingle<{ guardian_name: string }>();
