@@ -1,5 +1,6 @@
 import { CalendarDays, CirclePlus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GirihHills } from "@/components/brand/GirihHills";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTitle } from "@/components/ui/Card";
@@ -110,8 +111,11 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
           </section>
         )}
         <p className="text-sm text-muted">
-          BHAKTI belum mengirim notifikasi ke HP. Pilih “Simpan ke kalender HP” pada pengingat supaya alarmnya berbunyi dari
-          aplikasi kalender.
+          Supaya pengingat muncul di HP walau BHAKTI ditutup, nyalakan{" "}
+          <Link href="/settings#notifikasi" className="font-semibold text-link underline underline-offset-2">
+            notifikasi
+          </Link>
+          . Untuk jadwal yang penting, simpan juga ke kalender HP supaya ada alarm cadangan.
         </p>
       </div>
     </>

@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { getDeviceNotifications } from "@/features/notifications/data";
+import { NotificationSettings } from "@/features/notifications/NotificationSettings";
 import { PrayerSettingsForm } from "@/features/prayer/PrayerSettingsForm";
 import { requireAccount } from "@/features/profile/account";
 import { ChangePasswordForm } from "@/features/profile/ChangePasswordForm";
@@ -26,6 +28,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export default async function SettingsPage() {
   const { user, profile, preferences } = await requireAccount();
+  const notifications = await getDeviceNotifications();
 
   return (
     <>
@@ -36,6 +39,9 @@ export default async function SettingsPage() {
             <p>Tema terang, gelap, atau ikuti sistem</p>
             <ThemeSwitcher />
           </div>
+        </Section>
+        <Section id="notifikasi" title="Notifikasi">
+          <NotificationSettings {...notifications} />
         </Section>
         <Section id="jadwal-salat" title="Jadwal salat">
           <PrayerSettingsForm

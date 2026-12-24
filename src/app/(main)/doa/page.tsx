@@ -115,11 +115,11 @@ export default async function DoaPage() {
             Tambah pengingat
           </Link>
           <p className="mt-4 text-sm text-muted">
-            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Untuk alarm di HP, buka{" "}
-            <Link href="/family/care/agenda?jenis=semua" className="font-semibold text-link underline underline-offset-2">
-              agenda
-            </Link>{" "}
-            lalu pilih “Simpan ke kalender HP”.
+            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Supaya muncul juga di HP walau BHAKTI ditutup, nyalakan{" "}
+            <Link href="/settings#notifikasi" className="font-semibold text-link underline underline-offset-2">
+              notifikasi
+            </Link>
+            .
           </p>
         </section>
       </div>
