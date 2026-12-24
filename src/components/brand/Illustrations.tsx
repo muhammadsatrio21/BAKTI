@@ -30,8 +30,8 @@ export function MosqueScene({ className = "" }: IllustrationProps) {
 export function SproutScene({ level, className = "" }: IllustrationProps & { level: number }) {
   return (
     <svg aria-hidden viewBox="0 0 220 180" fill="none" preserveAspectRatio="xMaxYMax meet" className={className}>
-      <path d="M0 182c40-8 70-40 122-46 40-4 66-26 98-36v82Z" fill="var(--sage-wash)" fillOpacity="0.55" />
-      <path d="M30 182c40-26 110-40 190-30v30Z" fill="var(--sage-wash)" />
+      <path d="M0 182c40-8 70-40 122-46 40-4 66-26 98-36h300v82Z" fill="var(--sage-wash)" fillOpacity="0.55" />
+      <path d="M30 182c40-26 110-40 190-30h300v30Z" fill="var(--sage-wash)" />
       <g transform={`translate(132 146) scale(${0.72 + Math.min(level, 5) * 0.07})`}>
         <path d="M0 4C2-30-2-52-4-72" stroke="var(--gold)" strokeWidth="4" strokeLinecap="round" />
         <path d="M-4-64C-34-60-56-76-62-104-32-104-8-92-4-64Z" fill="var(--gold)" />

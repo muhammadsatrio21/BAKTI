@@ -102,6 +102,42 @@ select pg_temp.expect((select count(*) = 0 from public.list_my_children()), 'ana
 select pg_temp.expect_error($$select public.withdraw_guardian_consent('00000000-0000-4000-8000-00000000000b')$$, 'not_guardian');
 select pg_temp.expect_error(format('select public.set_mission_done(%L, true)', current_setting('uji.misi')), 'mission_not_available');
 
+-- Bhakti Care, tantangan, dan Academy: hanya pemilik yang bisa membaca atau mengubah.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.care_reminders (kind, title, at_time, repeats, starts_on) values ('medicine', 'Obat pagi', '08:00', 'daily', current_date - 1);
+insert into public.care_contacts (label, phone) values ('Ibu', '081234567890');
+insert into public.care_notes (body) values ('Suka teh hangat');
+insert into public.lesson_progress (lesson_id, step) values ('adab-sehari-hari', 1);
+select set_config('uji.pengingat', (select id::text from public.care_reminders), true);
+insert into public.care_logs (reminder_id, day) values (current_setting('uji.pengingat')::uuid, current_date - 1);
+select pg_temp.expect_error(format('insert into public.care_logs (reminder_id, day) values (%L, current_date + 3)', current_setting('uji.pengingat')), 'row-level security');
+select pg_temp.expect_error($$insert into public.care_notes (user_id, body) values ('00000000-0000-4000-8000-00000000000c', 'Titipan')$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.care_contacts (label, phone) select 'Kontak', '0812345678' || n from generate_series(10, 20) n$$, 'row_limit');
+
+select pg_temp.expect_error($$select public.complete_challenge_day()$$, 'challenge_not_started');
+select public.start_challenge();
+select public.start_challenge();
+select pg_temp.expect((select count(*) = 1 from public.challenge_runs) and (select count(*) = 1 from public.challenge_days), 'tantangan tidak ganda');
+select set_config('uji.misi_tantangan', (select template_id from public.challenge_days), true);
+select public.swap_challenge_mission();
+select pg_temp.expect((select template_id <> current_setting('uji.misi_tantangan') from public.challenge_days), 'misi tantangan berganti');
+select pg_temp.expect(public.complete_challenge_day() = 1, 'hari pertama selesai');
+select pg_temp.expect_error($$select public.complete_challenge_day()$$, 'challenge_done_today');
+select pg_temp.expect((select count(*) = 1 from public.xp_ledger where source like 'challenge:%'), 'XP tantangan sekali');
+select pg_temp.expect((select challenge_days = 1 and challenges_completed = 0 from public.get_progress()), 'angka perjalanan');
+select pg_temp.expect_error($$update public.challenge_days set done_on = current_date$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.challenge_runs (user_id, started_on) values (auth.uid(), current_date)$$, 'permission denied');
+
+-- Wali dan orang lain sama-sama tidak melihat apa pun.
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.care_reminders) and (select count(*) = 0 from public.care_logs)
+  and (select count(*) = 0 from public.care_contacts) and (select count(*) = 0 from public.care_notes)
+  and (select count(*) = 0 from public.lesson_progress) and (select count(*) = 0 from public.challenge_runs)
+  and (select count(*) = 0 from public.challenge_days), 'wali tidak membaca Bhakti Care anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select count(*) = 0 from public.care_reminders) and (select count(*) = 0 from public.care_notes), 'Bhakti Care orang lain tertutup');
+select pg_temp.expect_error(format('insert into public.care_logs (reminder_id, day) values (%L, current_date)', current_setting('uji.pengingat')), 'foreign key');
+
 -- Pencabutan langsung mengunci akun anak, dan tercatat.
 select pg_temp.login('00000000-0000-4000-8000-00000000000a');
 select public.withdraw_guardian_consent('00000000-0000-4000-8000-00000000000b');
@@ -110,11 +146,15 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs), 'akses 
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select count(*) = 2 from public.initiative_logs), 'catatan anak tidak bisa dihapus wali');
 select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not_active');
+select pg_temp.expect((select count(*) = 0 from public.care_notes), 'Bhakti Care terkunci tanpa wali');
+select pg_temp.expect_error($$select public.start_challenge()$$, 'account_not_active');
 
 -- Pengunjung tanpa login.
 select set_config('role', 'anon', true), set_config('request.jwt.claims', '', true);
 select pg_temp.expect_error($$select * from public.profiles$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_journey()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.care_notes$$, 'permission denied');
+select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
 
 -- Penghapusan akun membersihkan seluruh data.
@@ -123,6 +163,8 @@ select public.delete_my_account();
 select set_config('role', 'postgres', true);
 select pg_temp.expect((select count(*) = 0 from public.initiative_logs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.xp_ledger where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.care_reminders where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.challenge_runs where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;

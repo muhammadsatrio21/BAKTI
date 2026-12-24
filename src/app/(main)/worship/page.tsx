@@ -1,7 +1,9 @@
+import { HandsFolded } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { LinkRow } from "@/components/ui/LinkRow";
 import { TIMEZONE_LABELS } from "@/features/prayer/cities";
 import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
 import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
@@ -15,13 +17,17 @@ export const metadata: Metadata = { title: "Ibadah" };
 export default async function WorshipPage() {
   const { preferences } = await requireAccount();
   const settings = readPrayerSettings(preferences);
+  const prayerLink = preferences.content === "islamic" && (
+    <LinkRow href="/doa" Icon={HandsFolded} label="Doa & Pengingat" description="Doa untuk orang tua dari Al-Qur’an" />
+  );
 
   if (!settings) {
     return (
       <>
         <PageHeader title="Ibadah" subtitle="Temani perjalanan harianmu." />
-        <div className="max-w-2xl">
+        <div className="max-w-2xl space-y-5">
           <PrayerSetupCard />
+          {prayerLink}
         </div>
       </>
     );
@@ -63,9 +69,12 @@ export default async function WorshipPage() {
           </p>
         </Card>
       </div>
-      <p className="mt-7 max-w-2xl text-muted">
-        Al-Qur’an, doa, dan zikir sedang disiapkan. Teksnya baru ditampilkan setelah sumbernya diperiksa.
-      </p>
+      <div className="mt-7 max-w-2xl space-y-5">
+        {prayerLink}
+        <p className="text-muted">
+          Al-Qur’an lengkap dan zikir sedang disiapkan. Teksnya baru ditampilkan setelah sumbernya diperiksa.
+        </p>
+      </div>
     </>
   );
 }

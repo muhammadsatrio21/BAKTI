@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { requireDatabase } from "@/features/profile/account";
+import type { Progress } from "./badges";
 import type { Category } from "./config";
 
 export type Mission = {
@@ -41,6 +42,13 @@ export const getJourney = cache(async (): Promise<Journey> => {
   if (error) throw new Error("Perjalanan gagal dimuat", { cause: error });
   return data;
 });
+
+export async function getProgress(): Promise<Progress> {
+  const supabase = await requireDatabase();
+  const { data, error } = await supabase.rpc("get_progress").single<Progress>();
+  if (error) throw new Error("Pencapaian gagal dimuat", { cause: error });
+  return data;
+}
 
 export async function getMyInitiatives(userId: string, limit = 20): Promise<Initiative[]> {
   const supabase = await requireDatabase();

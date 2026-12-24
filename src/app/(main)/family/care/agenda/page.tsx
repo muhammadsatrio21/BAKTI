@@ -1,0 +1,119 @@
+import { CalendarDays, CirclePlus } from "lucide-react";
+import type { Metadata } from "next";
+import { GirihHills } from "@/components/brand/GirihHills";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTitle } from "@/components/ui/Card";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { LinkRow } from "@/components/ui/LinkRow";
+import { formatTime, getAgenda } from "@/features/care/agenda";
+import { GROUPS, KINDS, REPEATS } from "@/features/care/config";
+import { getLoggedIds, getReminders } from "@/features/care/data";
+import { MonthPicker, WeekPicker } from "@/features/care/DayPicker";
+import { ReminderCard } from "@/features/care/ReminderCard";
+import { requireAccount } from "@/features/profile/account";
+import { isOption } from "@/features/profile/options";
+import { formatDay, formatWeekdayLong, getToday, isDay } from "@/lib/dates";
+
+export const metadata: Metadata = { title: "Agenda" };
+
+export default async function AgendaPage({ searchParams }: PageProps<"/family/care/agenda">) {
+  const { preferences } = await requireAccount();
+  const { jenis, tanggal, bulan } = await searchParams;
+
+  const group = typeof jenis === "string" && isOption(GROUPS, jenis) ? jenis : "semua";
+  const { title, kinds, footnote } = GROUPS[group];
+  const today = getToday(preferences.timezone);
+  const selected = isDay(tanggal) ? tanggal : today;
+  const month = isDay(bulan) ? bulan : undefined;
+
+  const [all, logged] = await Promise.all([getReminders(), getLoggedIds(selected)]);
+  const reminders = all.filter(({ kind }) => kinds.includes(kind));
+  const agenda = getAgenda(reminders, selected);
+
+  const hrefFor = (day: string, shownMonth?: string) =>
+    `/family/care/agenda?jenis=${group}&tanggal=${day}${shownMonth ? `&bulan=${shownMonth}` : ""}`;
+  const heading = selected === today ? "Agenda hari ini" : formatWeekdayLong(selected);
+
+  return (
+    <>
+      <PageHeader title={title} back={{ href: "/family/care", label: "Bhakti Care" }} />
+      <div className="max-w-2xl space-y-5">
+        <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-hero bg-linear-to-b from-scene-from to-scene-to px-6 py-5 text-on-hero shadow-card">
+          <GirihHills className="absolute inset-0 -z-10 size-full" />
+          <h2 className="max-w-[70%] font-heading text-2xl leading-tight font-semibold">{heading}</h2>
+        </div>
+
+        <WeekPicker selected={selected} today={today} reminders={reminders} hrefFor={(day) => hrefFor(day, month)} />
+
+        {agenda.length === 0 ? (
+          <p className="py-3 text-muted">Belum ada agenda pada tanggal ini.</p>
+        ) : (
+          <ul className="space-y-3">
+            {agenda.map((reminder) => (
+              <ReminderCard
+                key={`${reminder.id}:${selected}`}
+                reminder={reminder}
+                day={selected}
+                isLogged={logged.has(reminder.id)}
+                canLog={selected <= today}
+              />
+            ))}
+          </ul>
+        )}
+
+        {month ? (
+          <MonthPicker
+            month={month}
+            selected={selected}
+            today={today}
+            reminders={reminders}
+            hrefFor={(day) => hrefFor(day, day)}
+            hrefForMonth={(shown) => hrefFor(selected, shown)}
+          />
+        ) : (
+          <LinkRow href={hrefFor(selected, selected)} Icon={CalendarDays} label="Lihat kalender" />
+        )}
+
+        <LinkButton href={`/family/care/reminders/new?kelompok=${group}&tanggal=${selected}`} className="w-full">
+          <CirclePlus aria-hidden size={23} strokeWidth={1.8} />
+          Tambah pengingat
+        </LinkButton>
+        {footnote && (
+          <p className="flex items-center gap-4 text-center text-[15px] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            {footnote}
+          </p>
+        )}
+
+        {reminders.length > 0 && (
+          <section aria-labelledby="semua-jadwal" className="pt-3">
+            <SectionTitle id="semua-jadwal" className="mb-4">
+              Semua jadwal
+            </SectionTitle>
+            <ul className="space-y-3">
+              {reminders.map(({ id, kind, title: name, at_time, repeats, starts_on, is_active }) => (
+                <li key={id}>
+                  <LinkRow
+                    href={`/family/care/reminders/${id}`}
+                    Icon={KINDS[kind].Icon}
+                    label={name}
+                    description={[
+                      is_active ? undefined : "Dimatikan",
+                      repeats === "once" ? formatDay(starts_on) : REPEATS[repeats].label,
+                      formatTime(at_time),
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className="text-sm text-muted">
+          BHAKTI belum mengirim notifikasi ke HP. Pilih “Simpan ke kalender HP” pada pengingat supaya alarmnya berbunyi dari
+          aplikasi kalender.
+        </p>
+      </div>
+    </>
+  );
+}

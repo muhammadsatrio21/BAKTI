@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Amiri, Nunito_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme/theme";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+// Hanya untuk ayat, jadi tidak ikut diunduh di halaman lain.
+const amiri = Amiri({ subsets: ["arabic"], weight: "400", variable: "--font-amiri", preload: false });
 const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito" });
 
 export const metadata: Metadata = {
@@ -41,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = await readTheme();
 
   return (
-    <html lang="id" data-theme={theme} className={`${jakarta.variable} ${nunito.variable} antialiased`}>
+    <html lang="id" data-theme={theme} className={`${jakarta.variable} ${nunito.variable} ${amiri.variable} antialiased`}>
       <body>
         <ThemeProvider initialTheme={theme}>{children}</ThemeProvider>
       </body>

@@ -43,7 +43,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
    > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BHAKTI memakai email akun Supabase-mu. Lihat [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
-5. Siapkan database: buka **SQL Editor**, lalu jalankan isi kedua berkas di `supabase/migrations/` satu per satu, sesuai urutan nama.
+5. Siapkan database: buka **SQL Editor**, lalu jalankan isi semua berkas di `supabase/migrations/` satu per satu, sesuai urutan nama.
 6. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
@@ -52,7 +52,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 |---|---|
 | `npm run dev` | Menjalankan saat mengembangkan |
 | `npm run build` lalu `npm start` | Membuat dan menjalankan versi produksi |
-| `npm test` | Menguji validasi, level, dan jadwal salat |
+| `npm test` | Menguji validasi, level, badge, agenda, dan jadwal salat |
 | `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security.sql` | Menguji hak akses database, lalu membatalkan semua data uji |
 | `npm run lint` dan `npm run typecheck` | Mencari kesalahan kode |
 

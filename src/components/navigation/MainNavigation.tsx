@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { BrandLogo, LogoIcon } from "@/components/brand/BrandLogo";
 
 const ITEMS = [
-  { href: "/dashboard", label: "Beranda", Icon: House },
+  { href: "/dashboard", label: "Beranda", Icon: House, also: ["/doa", "/academy"] },
   { href: "/missions", label: "Misi", Icon: Flag },
   { href: "/worship", label: "Ibadah", Icon: BookOpen },
   { href: "/family", label: "Keluarga", Icon: UsersRound },
-  { href: "/profile", label: "Profil", Icon: UserRound, also: "/settings" },
+  { href: "/profile", label: "Profil", Icon: UserRound, also: ["/settings"] },
 ];
 
 /**
@@ -19,7 +19,7 @@ const ITEMS = [
  */
 export function MainNavigation() {
   const pathname = usePathname();
-  const isWithin = (href?: string) => href !== undefined && (pathname === href || pathname.startsWith(`${href}/`));
+  const isWithin = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <nav
@@ -35,7 +35,7 @@ export function MainNavigation() {
 
       <ul className="mx-auto flex max-w-lg sm:flex-col sm:gap-1 sm:px-2 lg:px-4">
         {ITEMS.map(({ href, label, Icon, also }) => {
-          const isActive = isWithin(href) || isWithin(also);
+          const isActive = isWithin(href) || also?.some(isWithin);
           return (
             <li key={href} className="flex-1">
               <Link
