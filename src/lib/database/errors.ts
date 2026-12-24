@@ -24,6 +24,11 @@ const DATABASE_MESSAGES: Record<string, string> = {
   memory_quota: "Ruang penyimpananmu sudah penuh. Hapus kenangan yang tidak diperlukan, lalu coba lagi.",
   media_not_allowed: "Foto dan suara bisa dipakai setelah walimu mengizinkannya di halaman Keluarga.",
   media_consent: "Centang persetujuan orang yang ada di dalamnya.",
+  ai_not_allowed: "Sahabat Bhakti AI belum dibuka untuk akunmu.",
+  ai_not_accepted: "Setujui penjelasan penggunaan AI lebih dulu. Muat ulang halaman.",
+  ai_too_fast: "Pertanyaannya terlalu cepat. Tunggu satu menit, lalu coba lagi.",
+  ai_daily: "Kamu sudah bertanya 30 kali dalam 24 jam terakhir. Lanjutkan besok, ya.",
+  ai_busy: "Sahabat Bhakti AI sedang sangat ramai. Coba lagi beberapa jam lagi.",
   row_limit: "Jumlahnya sudah mencapai batas. Hapus yang tidak dipakai, lalu coba lagi.",
   daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
 };

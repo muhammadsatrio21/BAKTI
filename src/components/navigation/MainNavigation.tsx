@@ -8,7 +8,7 @@ import { BrandLogo, LogoIcon } from "@/components/brand/BrandLogo";
 import { DomeIcon } from "@/components/brand/DomeIcon";
 
 const ITEMS = [
-  { href: "/dashboard", label: "Beranda", Icon: House, also: ["/doa", "/academy"] },
+  { href: "/dashboard", label: "Beranda", Icon: House, also: ["/doa", "/academy", "/sahabat-ai"] },
   { href: "/missions", label: "Misi", Icon: Flag },
   { href: "/worship", label: "Ibadah", Icon: DomeIcon, also: ["/stories"] },
   { href: "/family", label: "Keluarga", Icon: UsersRound },
@@ -29,7 +29,12 @@ export function MainNavigation() {
       aria-label="Navigasi utama"
       className="reading-hide fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-22 md:overflow-y-auto md:border-t-0 md:border-r md:pb-0 md:short:pt-2 lg:w-58 xl:w-66"
     >
-      <Link href="/dashboard" tabIndex={-1} aria-hidden className="hidden pt-7 pb-6 md:block md:short:hidden lg:px-6 xl:px-7">
+      <Link
+        href="/dashboard"
+        tabIndex={-1}
+        aria-hidden
+        className="hidden pt-7 pb-6 md:block md:short:hidden lg:px-6 xl:px-7"
+      >
         <LogoIcon className="mx-auto w-11 lg:hidden" sizes="56px" />
         <span className="hidden lg:block">
           <BrandLogo />
