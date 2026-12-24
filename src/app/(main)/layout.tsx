@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MainNavigation } from "@/components/navigation/MainNavigation";
+import { ToastProvider } from "@/components/ui/Toast";
 import { ExperienceRoot } from "@/features/personalization/ExperienceRoot";
 
 /** Kerangka semua halaman aplikasi. Setiap halaman tetap memanggil requireAccount() sendiri. */
@@ -18,7 +19,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         className="relative isolate min-h-dvh overflow-x-clip px-(--gutter) pb-[calc(104px+env(safe-area-inset-bottom))] md:pb-14"
       >
         {/* Setiap halaman baru muncul perlahan. Elemen yang sudah tampil tidak dianimasikan ulang. */}
-        <div className="mx-auto max-w-page *:animate-page-in">{children}</div>
+        <ToastProvider>
+          <div className="mx-auto max-w-page *:animate-page-in">{children}</div>
+        </ToastProvider>
       </main>
     </ExperienceRoot>
   );

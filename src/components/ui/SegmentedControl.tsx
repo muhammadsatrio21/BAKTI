@@ -12,7 +12,7 @@ export function SegmentedControl({ name, label, options, value, disabled, onChan
   return (
     <fieldset className="min-w-0" disabled={disabled}>
       <legend className="mb-2 text-sm font-bold">{label}</legend>
-      <div className="flex gap-1 rounded-button border border-line bg-surface-2 p-1">
+      <div className="flex flex-wrap gap-1 rounded-button border border-line bg-surface-2 p-1">
         {Object.entries(options).map(([id, option]) => (
           <label
             key={id}

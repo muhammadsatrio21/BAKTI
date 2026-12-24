@@ -1,7 +1,7 @@
 import { CalendarCheck, NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, SectionTitle } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { HabitsLink } from "@/features/habits/HabitsLink";
@@ -38,12 +38,7 @@ export default async function MissionsPage() {
         </div>
 
         <div className="space-y-5">
-          <section aria-labelledby="perjalanan">
-            <SectionTitle id="perjalanan" className="mb-4">
-              Perjalanan Bhakti
-            </SectionTitle>
-            <JourneyCard totalXp={journey.total_xp} summary={`${done} dari ${missions.length} misi selesai`} />
-          </section>
+          <JourneyCard totalXp={journey.total_xp} summary={`${done} dari ${missions.length} misi selesai`} />
           <InitiativeLink />
           <LinkRow
             href="/missions/30-hari"

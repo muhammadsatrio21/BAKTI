@@ -25,3 +25,12 @@ export const getBadges = (progress: Progress) =>
     const current = Math.min(progress[metric], target);
     return { ...badge, target, current, isEarned: current >= target };
   });
+
+/** Badge yang belum diraih dan paling dekat selesai. */
+export const getNextBadge = (progress: Progress) =>
+  getBadges(progress)
+    .filter(({ isEarned }) => !isEarned)
+    .reduce<ReturnType<typeof getBadges>[number] | undefined>(
+      (best, badge) => (!best || badge.current / badge.target > best.current / best.target ? badge : best),
+      undefined,
+    );

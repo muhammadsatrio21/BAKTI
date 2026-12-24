@@ -31,7 +31,7 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 
 | Tabel | Isi | Siapa yang bisa membaca |
 |---|---|---|
-| `profiles`, `user_preferences` | Peran, usia, nama tampilan, konten, kota, tujuan, ukuran teks, animasi | Pemilik |
+| `profiles`, `user_preferences` | Peran, usia, nama tampilan, konten, kota, tujuan, ukuran teks, animasi, pintasan Beranda | Pemilik |
 | `guardian_invites` | Kode wali | Tidak ada, hanya lewat fungsi |
 | `guardian_links`, `consent_records` | Hubungan dan riwayat persetujuan | Anak dan walinya |
 | `mission_templates`, `xp_rules` | Katalog misi dan besar XP | Semua yang sudah masuk |
@@ -185,7 +185,17 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 - Jarak tepi halaman diatur satu kali lewat `--gutter` di `src/styles/tokens.css`.
 - Kelas `page-split` (dua kolom) dan `card-link` (kartu yang bisa ditekan) ada di `src/app/globals.css`, bersama semua animasi. Animasi otomatis dimatikan untuk pengguna yang mengurangi gerakan di perangkatnya.
 - Halaman bacaan dan formulir memakai `max-w-reading`, dengan `isNarrow` di `PageHeader` agar judulnya sejajar.
+- Beranda memakai Bento Grid. Susunan barisnya (`pair`, `full`, `split`, `cards`) diatur per usia di `personalization/config.ts`, dan lebarnya oleh kelas `bento-pair` serta `bento-cards` di `globals.css`.
 - `TileGrid` menyusun deretan pintasan. Menu utama dan halaman yang ikut menyalakannya diatur di `ITEMS` pada `MainNavigation.tsx`.
+
+## Desain premium V3.1
+
+- Semua warna ada di `src/styles/tokens.css`, untuk mode terang dan gelap sekaligus. Jangan menulis kode warna di komponen.
+- Gaya tombol ada di `components/ui/buttonStyles.ts`: `primary`, `secondary`, `gold` (ajakan di kartu berilustrasi), dan `danger`.
+- `EmptyState` dipakai saat belum ada isi. Beri `action` hanya jika formulirnya belum terlihat di halaman itu.
+- `useToast` mengabarkan bahwa sesuatu tersimpan. Kesalahan tetap memakai `FormAlert` di dekat tombolnya. Untuk halaman yang dibuka setelah menyimpan, pakai `SavedToast` dan alamat `?tersimpan=ya`.
+- `LevelUp` muncul saat level bertambah selama halaman terbuka, bukan setiap kali halaman dibuka.
+- Pintasan Beranda pilihan pengguna disimpan di `user_preferences.shortcuts`. Kunci baru harus ditambahkan di `TileId`, `tiles.ts`, dan aturan `check` di database. `tests/personalization.test.ts` memeriksa ketiganya.
 
 ## Saat sinyal terputus
 
@@ -206,6 +216,7 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 5. Kiblat, Hijriah, target tilawah, Ramadan | Mode Ramadan sudah ada, sisanya belum |
 | 6. Badge, Pohon Bhakti, Academy, Ruang Keluarga | XP, badge, Academy, dan Ruang Keluarga sudah ada, sisanya menyusul |
 | 6b. Surat, Kapsul Waktu, Ruang Kenangan, Sahabat Bhakti AI | Selesai |
+| 6c. Desain premium V3.1 (Bento Grid, Dark Mode, badge, tampilan kosong) | Selesai |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
 
 ## Urutan memasang versi baru

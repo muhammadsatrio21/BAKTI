@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/ui/LinkButton";
 import { ChevronRight, CirclePlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,13 +68,15 @@ export default async function DoaPage() {
               <h2 className="font-heading text-[1.375rem] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[1.875rem]">
                 {TOPICS[featured].title}
               </h2>
-              <Link
+              <LinkButton
                 href={`/doa/${featured}`}
-                className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-button bg-gold px-5 whitespace-nowrap font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
+                variant="gold"
+                size="compact"
+                className="mt-5 whitespace-nowrap"
               >
                 Baca doa
                 <ChevronRight aria-hidden size={19} />
-              </Link>
+              </LinkButton>
             </HeroScene>
             {others.map((topic) => (
               <LinkRow key={topic} href={`/doa/${topic}`} Icon={TOPICS[topic].Icon} label={TOPICS[topic].title} />

@@ -25,7 +25,13 @@
   --color-scene-to: var(--scene-to);
   --color-on-hero: var(--on-hero);
   --color-on-hero-muted: var(--on-hero-muted);
+  --color-hero-border: var(--hero-border);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-hover: var(--primary-soft-hover);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
+  --color-on-nav-active: var(--on-nav-active);
+  --color-gold-hover: var(--gold-hover);
   --color-on-gold: var(--on-gold);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
@@ -62,6 +68,8 @@
   --animate-logo-in: logo-in 600ms var(--ease-calm) both;
   --animate-fade-in: fade-in 500ms ease-out both;
   --animate-letter-rise: letter-rise 900ms var(--ease-calm) backwards;
+  --animate-toast-in: toast-in 260ms var(--ease-calm) backwards;
+  --animate-medal: medal-in 800ms var(--ease-calm) backwards;
   --animate-flap-open: flap-open 600ms ease-in-out both;
 }
 
@@ -125,6 +133,22 @@
   }
 }
 
+/* Pemberitahuan kecil muncul dari tepi layar. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* Lencana berputar sedikit lalu berhenti, saat naik level. */
+@keyframes medal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-24deg);
+  }
+}
+
 /* Surat naik dari dalam amplop. */
 @keyframes letter-rise {
   from {
@@ -153,6 +177,43 @@
   }
   & > :nth-child(n + 4) {
     animation-delay: 180ms;
+  }
+}
+
+/*
+ * Bento Grid Beranda.
+ * bento-pair  = dua kartu sama tinggi, kartu kiri sedikit lebih lebar.
+ * bento-cards = kartu kecil yang membagi rata lebar yang ada. Lebar minimalnya memakai rem,
+ *               jadi otomatis menjadi satu kolom saat teks diperbesar.
+ */
+@utility bento-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+@utility bento-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  /* Kartu terakhir yang sendirian memakai lebar penuh. */
+  @media (max-width: 1023px) {
+    & > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem;
   }
 }
 
@@ -315,6 +376,20 @@ html:has([data-motion="reduced"]) {
     padding: 0 !important;
     animation: none !important;
   }
+}
+
+/* Ganti tema: layar lama dan baru bertukar perlahan. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+
+/* Ucapan naik level. */
+.level-dialog[open] {
+  animation: rise-in 300ms var(--ease-calm);
+}
+.level-dialog::backdrop {
+  background: rgb(12 24 18 / 60%);
 }
 
 /* Penampil foto di Ruang Kenangan. */

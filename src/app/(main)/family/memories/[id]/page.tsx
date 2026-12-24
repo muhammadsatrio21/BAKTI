@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { SavedToast } from "@/components/ui/Toast";
 import { deleteMemory } from "@/features/memories/actions";
 import { AudioPlayer } from "@/features/memories/AudioPlayer";
 import { getMemoryTitle, MEMORY_CATEGORIES } from "@/features/memories/config";
@@ -19,10 +20,9 @@ import { isUuid } from "@/lib/ids";
 
 export const metadata: Metadata = { title: "Kenangan" };
 
-export default async function MemoryPage({ params, searchParams }: PageProps<"/family/memories/[id]">) {
+export default async function MemoryPage({ params }: PageProps<"/family/memories/[id]">) {
   await requireAccount();
   const { id } = await params;
-  const { tersimpan } = await searchParams;
   const memory = isUuid(id) ? await getMemory(id) : null;
   if (!memory) notFound();
 
@@ -35,7 +35,7 @@ export default async function MemoryPage({ params, searchParams }: PageProps<"/f
       <PageHeader title={title} back={{ href: "/family/memories", label: "Ruang Kenangan" }} />
       <div className="page-split lg:items-start">
         <div className="space-y-5">
-          {tersimpan && <FormAlert tone="success">Kenanganmu tersimpan.</FormAlert>}
+          <SavedToast message="Kenanganmu tersimpan" />
           {kind === "foto" && main && (
             <PhotoViewer url={main.url} width={main.width ?? 1} height={main.height ?? 1} title={title} />
           )}

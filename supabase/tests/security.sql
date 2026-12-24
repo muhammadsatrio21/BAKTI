@@ -155,6 +155,12 @@ select pg_temp.expect_error($$insert into public.journals (day, body) values (cu
 select pg_temp.expect_error($$insert into public.journals (user_id, day, body) values ('00000000-0000-4000-8000-00000000000c', current_date, 'Titipan')$$, 'permission denied');
 select pg_temp.expect_error($$update public.journals set user_id = '00000000-0000-4000-8000-00000000000c'$$, 'permission denied');
 select pg_temp.expect_error($$update public.user_preferences set weekly_target = 8$$, 'check constraint');
+-- Pintasan Beranda: 3 sampai 8, hanya kunci yang dikenal.
+select pg_temp.expect_error($$update public.user_preferences set shortcuts = '{quran,letters}'$$, 'shortcuts');
+select pg_temp.expect_error($$update public.user_preferences set shortcuts = '{quran,letters,curang}'$$, 'shortcuts');
+select pg_temp.expect_error($$update public.user_preferences set shortcuts = '{quran,letters,null}'$$, 'shortcuts');
+update public.user_preferences set shortcuts = '{letters,quran,journal}';
+update public.user_preferences set shortcuts = null;
 select pg_temp.expect((select missions = 1 and initiatives = 2 and challenges = 1 and habits = 1 and xp > 0
   from public.get_activity(current_date - 7) where day = (select today from public.get_journey())), 'angka statistik');
 select pg_temp.expect((select total_xp = (select sum(xp) from public.get_activity(current_date - 7)) from public.get_journey()), 'kebiasaan tanpa XP');

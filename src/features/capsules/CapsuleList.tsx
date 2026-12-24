@@ -1,5 +1,6 @@
-import { ChevronRight, Hourglass, Lock, LockOpen, MailOpen, PencilLine, type LucideIcon } from "lucide-react";
+import { ChevronRight, Lock, LockOpen, MailOpen, PencilLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDay } from "@/lib/dates";
 import { describeWait, getCapsuleState, getCapsuleTitle, type Capsule, type CapsuleState } from "./config";
 
@@ -21,12 +22,12 @@ type CapsuleListProps = { capsules: Capsule[]; today: string; selectedId?: strin
 export function CapsuleList({ capsules, today, selectedId }: CapsuleListProps) {
   if (capsules.length === 0) {
     return (
-      <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
-        <Hourglass aria-hidden size={30} strokeWidth={1.5} className="shrink-0 text-link" />
-        <p>
-          Belum ada kapsul. Mulailah dengan pesan singkat untuk dirimu setahun lagi, atau untuk ulang tahun orang tuamu.
-        </p>
-      </div>
+      <EmptyState
+        scene="capsule"
+        title="Belum ada kapsul"
+        description="Mulailah dengan pesan singkat untuk dirimu setahun lagi, atau untuk ulang tahun orang tuamu."
+        action={{ href: "/family/time-capsule/new", label: "Buat kapsul" }}
+      />
     );
   }
 

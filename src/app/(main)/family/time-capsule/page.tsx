@@ -25,10 +25,12 @@ export default async function TimeCapsulePage() {
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <div className="space-y-6">
           <CapsuleHero />
-          <LinkButton href="/family/time-capsule/new" className="w-full lg:hidden">
-            <Plus aria-hidden size={21} />
-            Buat kapsul waktu
-          </LinkButton>
+          {capsules.length > 0 && (
+            <LinkButton href="/family/time-capsule/new" className="w-full lg:hidden">
+              <Plus aria-hidden size={21} />
+              Buat kapsul waktu
+            </LinkButton>
+          )}
           <CapsuleList capsules={capsules} today={getToday(preferences.timezone)} />
           {capsules.length > 0 && (
             <a

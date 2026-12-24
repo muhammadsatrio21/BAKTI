@@ -206,7 +206,7 @@ const SCENES: Record<SceneId, ReactNode> = {
 /** Ilustrasi suasana sebuah kisah, di atas latar hijau tua yang sama di mode terang dan gelap. */
 export function StoryScene({ scene, className = "" }: { scene: SceneId; className?: string }) {
   return (
-    <span aria-hidden className={`block overflow-hidden bg-linear-to-b from-scene-from to-scene-to ${className}`}>
+    <span aria-hidden className={`block overflow-hidden ring-1 ring-hero-border bg-linear-to-b from-scene-from to-scene-to ${className}`}>
       <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice" fill="none" className="block size-full">
         {SCENES[scene]}
       </svg>

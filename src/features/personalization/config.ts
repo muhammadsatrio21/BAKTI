@@ -15,7 +15,7 @@ export type DashboardSection =
   | "challenge"
   | "initiative"
   | "week"
-  | "explore"
+  | "badge"
   | "habits"
   | "journal"
   | "story"
@@ -28,6 +28,7 @@ export type TileId =
   | "dhikr"
   | "tasbih"
   | "worship"
+  | "prayerTimes"
   | "adab"
   | "stories"
   | "academy"
@@ -36,13 +37,30 @@ export type TileId =
   | "reminders"
   | "family"
   | "contacts"
-  | "initiative";
+  | "initiative"
+  | "letters"
+  | "memories"
+  | "capsule"
+  | "journal"
+  | "habits"
+  | "companion";
+
+/**
+ * Satu baris Bento Grid. Di HP semuanya menjadi satu kolom, dari atas ke bawah.
+ * pair  = dua kartu sama tinggi, full = selebar halaman,
+ * split = isi utama di kiri dan kartu pendamping di kanan, cards = kartu kecil berjajar.
+ */
+export type DashboardRow =
+  | { pair: [DashboardSection, DashboardSection] }
+  | { full: DashboardSection }
+  | { split: { main: DashboardSection; side: DashboardSection[] } }
+  | { cards: DashboardSection[] };
 
 export type AgeConfig = {
   /** Kalimat di bawah salam. */
   greeting: string;
-  /** Isi kolom utama dan kolom pendamping. Di HP keduanya bersambung dari atas ke bawah. */
-  dashboard: { main: DashboardSection[]; side: DashboardSection[] };
+  /** Susunan Beranda, dari baris teratas. */
+  dashboard: DashboardRow[];
   tiles: Record<ContentPreference, TileId[]>;
   /** Baris misi dan pintasan yang lebih besar, dengan lebih sedikit isi per layar. */
   isLarge: boolean;
@@ -61,7 +79,12 @@ export type AgeConfig = {
 export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   under_13: {
     greeting: "Yuk, berbuat baik hari ini!",
-    dashboard: { main: ["missions", "tiles", "companion"], side: ["journey", "habits", "initiative", "week"] },
+    dashboard: [
+      { pair: ["missions", "journey"] },
+      { full: "tiles" },
+      { cards: ["companion", "habits", "initiative"] },
+      { pair: ["badge", "week"] },
+    ],
     tiles: {
       islamic: ["adab", "stories", "prayers", "quran", "worship", "family"],
       universal: ["adab", "challenge", "family"],
@@ -75,13 +98,16 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   teen: {
     greeting: "Satu kebaikan kecil hari ini sudah berarti.",
-    dashboard: {
-      main: ["prayer", "missions", "tiles", "companion"],
-      side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"],
-    },
+    dashboard: [
+      { pair: ["prayer", "journey"] },
+      { full: "tiles" },
+      { split: { main: "missions", side: ["companion", "initiative", "challenge"] } },
+      { cards: ["habits", "journal", "story"] },
+      { pair: ["badge", "week"] },
+    ],
     tiles: {
-      islamic: ["quran", "prayers", "dhikr", "tasbih"],
-      universal: ["academy", "care", "reminders", "initiative"],
+      islamic: ["quran", "prayerTimes", "prayers", "dhikr", "tasbih", "family", "letters", "memories"],
+      universal: ["academy", "care", "reminders", "family", "letters", "memories"],
     },
     isLarge: false,
     showXp: true,
@@ -92,13 +118,16 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   adult: {
     greeting: "Tumbuh dalam kebaikan.",
-    dashboard: {
-      main: ["prayer", "missions", "tiles", "family", "companion"],
-      side: ["journey", "habits", "journal", "story", "initiative", "week", "explore"],
-    },
+    dashboard: [
+      { pair: ["prayer", "journey"] },
+      { full: "tiles" },
+      { split: { main: "missions", side: ["companion", "initiative", "family"] } },
+      { cards: ["habits", "journal", "story"] },
+      { pair: ["badge", "week"] },
+    ],
     tiles: {
-      islamic: ["quran", "prayers", "dhikr", "tasbih"],
-      universal: ["academy", "care", "reminders", "initiative"],
+      islamic: ["quran", "prayerTimes", "prayers", "dhikr", "tasbih", "family", "letters", "memories"],
+      universal: ["academy", "care", "reminders", "family", "letters", "memories"],
     },
     isLarge: false,
     showXp: true,
@@ -109,10 +138,14 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   senior: {
     greeting: "Semoga harimu tenang.",
-    dashboard: { main: ["prayer", "tiles", "missions", "companion"], side: ["story", "initiative", "journey"] },
+    dashboard: [
+      { pair: ["prayer", "tiles"] },
+      { split: { main: "missions", side: ["companion", "initiative", "story"] } },
+      { pair: ["journey", "week"] },
+    ],
     tiles: {
       islamic: ["quran", "parentPrayers", "tasbih", "contacts"],
-      universal: ["contacts", "reminders", "academy", "initiative"],
+      universal: ["contacts", "reminders", "academy", "memories"],
     },
     isLarge: true,
     showXp: false,
@@ -130,24 +163,76 @@ type DashboardOptions = {
   familyContext: FamilyContext;
 };
 
+/** Semua bagian dalam satu susunan, dari atas ke bawah. */
+export const getSections = (rows: DashboardRow[]): DashboardSection[] =>
+  rows.flatMap((row) => {
+    if ("pair" in row) return row.pair;
+    if ("full" in row) return [row.full];
+    return "split" in row ? [row.split.main, ...row.split.side] : row.cards;
+  });
+
 /** Susunan Beranda setelah disesuaikan dengan pilihan konten dan tujuan pengguna. */
-export function getDashboard({ ageGroup, content, goals, familyContext }: DashboardOptions): AgeConfig["dashboard"] {
-  const { main, side } = AGE_CONFIG[ageGroup].dashboard;
-  const wantsChallenge = goals?.includes("tantangan") && !side.includes("challenge");
-  // Tanpa konten Islami, kartu jadwal salat digantikan kartu Perjalanan, jadi tidak perlu tampil dua kali.
-  const hasPrayer = main.includes("prayer");
+export function getDashboard({ ageGroup, content, goals, familyContext }: DashboardOptions): DashboardRow[] {
+  const rows = AGE_CONFIG[ageGroup].dashboard;
+  const shown = getSections(rows);
   // Pengguna yang berjauhan atau orang tuanya sudah wafat mendapat pintasan ke ruang keluarganya.
-  const wantsFamily = (familyContext === "apart" || familyContext === "passed") && !main.includes("family");
-  const isUniversal = content === "universal";
-  return {
-    main: isUniversal ? main.map((section) => (section === "prayer" ? "journey" : section)) : main,
-    side: [
-      ...(wantsFamily ? (["family"] as const) : []),
-      ...(wantsChallenge ? (["challenge"] as const) : []),
-      // Kisah teladan bersumber dari Al-Qur'an dan hadis, jadi hanya untuk konten Islami.
-      ...side.filter((section) => !(isUniversal && (section === "story" || (hasPrayer && section === "journey")))),
-    ],
-  };
+  const wantsFamily = (familyContext === "apart" || familyContext === "passed") && !shown.includes("family");
+  const wantsChallenge = goals?.includes("tantangan") && !shown.includes("challenge");
+  const extra: DashboardSection[] = [
+    ...(wantsFamily ? (["family"] as const) : []),
+    ...(wantsChallenge ? (["challenge"] as const) : []),
+  ];
+  const place = content === "universal" ? toUniversal(rows) : rows;
+  // Kartu tambahan masuk ke kelompok kartu kecil yang pertama.
+  const target = place.findIndex((row) => "split" in row || "cards" in row);
+  return place.map((row, index) => {
+    if (index !== target || extra.length === 0) return row;
+    if ("split" in row) return { split: { ...row.split, side: [...extra, ...row.split.side] } };
+    return "cards" in row ? { cards: [...extra, ...row.cards] } : row;
+  });
+}
+
+/**
+ * Tanpa konten Islami, jadwal salat digantikan kartu Perjalanan, dan kisah teladan tidak tampil
+ * karena bersumber dari Al-Qur'an dan hadis.
+ */
+function toUniversal(rows: DashboardRow[]): DashboardRow[] {
+  const hasPrayer = getSections(rows).includes("prayer");
+  return rows.flatMap((row, index): DashboardRow[] => {
+    if ("cards" in row) return [{ cards: row.cards.filter((id) => id !== "story") }];
+    if ("split" in row) return [{ split: { ...row.split, side: row.split.side.filter((id) => id !== "story") } }];
+    if (!hasPrayer || "full" in row) return [row];
+    if (index === 0) return [{ pair: row.pair.includes("tiles") ? ["journey", "tiles"] : ["journey", "week"] }];
+    // Perjalanan dan kalender sudah tampil di baris pertama.
+    const rest = row.pair.filter((id) => id !== "journey" && (id !== "week" || isTilesFirst(rows)));
+    return rest.map((id) => ({ full: id }));
+  });
+}
+
+const isTilesFirst = ([first]: DashboardRow[]) => "pair" in first && first.pair.includes("tiles");
+
+/** Pintasan yang hanya ada di konten Islami. */
+const ISLAMIC_TILES: readonly TileId[] = [
+  "quran",
+  "prayerTimes",
+  "prayers",
+  "parentPrayers",
+  "dhikr",
+  "tasbih",
+  "worship",
+  "stories",
+];
+
+export const MIN_TILES = 3;
+export const MAX_TILES = 8;
+
+export const isTileFor = (id: TileId, content: ContentPreference, ageGroup: AgeGroup) =>
+  (content === "islamic" || !ISLAMIC_TILES.includes(id)) && (id !== "companion" || ageGroup !== "under_13");
+
+/** Pintasan pilihan pengguna, atau bawaan kelompok usianya. Yang tidak cocok lagi dengan akunnya dilewati. */
+export function getTileIds(ageGroup: AgeGroup, content: ContentPreference, chosen: readonly TileId[] | null): TileId[] {
+  const valid = (chosen ?? []).filter((id) => isTileFor(id, content, ageGroup));
+  return valid.length >= MIN_TILES ? valid : AGE_CONFIG[ageGroup].tiles[content];
 }
 
 /** Pelajaran pertama yang disarankan untuk kondisi keluarga tertentu. */

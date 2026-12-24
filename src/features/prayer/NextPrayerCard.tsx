@@ -23,7 +23,7 @@ export function NextPrayerCard({ prayers, city, now, href }: NextPrayerCardProps
   return (
     <section
       aria-label="Salat berikutnya"
-      className="relative isolate min-h-52 overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card xl:p-7"
+      className="relative isolate flex h-full min-h-52 flex-col items-start justify-center overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card xl:p-7"
     >
       <MosqueScene className="absolute right-0 bottom-0 -z-10 h-full max-h-72 w-[52%] max-w-96" />
       <p className="font-heading text-lg font-semibold">Salat berikutnya</p>

@@ -116,7 +116,7 @@ export default async function CapsulePage({ params }: PageProps<"/family/time-ca
 function SealedCard({ capsule, today }: { capsule: Capsule; today: string }) {
   const opensOn = capsule.opens_on ?? today;
   return (
-    <section className="overflow-hidden rounded-hero bg-linear-to-b from-scene-from to-scene-to px-5 pt-6 text-center text-on-hero shadow-card">
+    <section className="overflow-hidden rounded-hero ring-1 ring-hero-border bg-linear-to-b from-scene-from to-scene-to px-5 pt-6 text-center text-on-hero shadow-card">
       <p className="text-on-hero-muted">Untuk {CAPSULE_RECIPIENTS[capsule.recipient].label}</p>
       <h2 className="mt-1 font-heading text-2xl leading-tight font-semibold text-balance break-words">
         {getCapsuleTitle(capsule)}

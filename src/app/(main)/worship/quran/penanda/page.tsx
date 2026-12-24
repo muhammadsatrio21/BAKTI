@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTitle } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { requireQuran } from "@/features/quran/access";
@@ -33,9 +34,13 @@ export default async function BookmarksPage() {
         <section aria-labelledby="penanda">
           <SectionTitle id="penanda">Penanda</SectionTitle>
           {bookmarks.length === 0 ? (
-            <p className="mt-2 text-muted">
-              Belum ada penanda. Buka satu surah, lalu tekan ikon penanda di samping ayat yang ingin kamu simpan.
-            </p>
+            <EmptyState
+              scene="bookmark"
+              title="Belum ada penanda"
+              description="Buka satu surah, lalu tekan ikon penanda di samping ayat yang ingin kamu simpan."
+              action={{ href: "/worship/quran", label: "Pilih surah" }}
+              className="mt-4"
+            />
           ) : (
             <ul className="mt-2 divide-y divide-line">
               {bookmarks.map(({ surah, ayah }) => (
