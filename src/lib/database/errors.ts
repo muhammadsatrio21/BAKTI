@@ -15,6 +15,15 @@ const DATABASE_MESSAGES: Record<string, string> = {
   challenge_done_today: "Misi tantangan hari ini sudah selesai. Lanjutkan besok, ya.",
   row_limit: "Jumlahnya sudah mencapai batas. Hapus yang tidak dipakai, lalu coba lagi.",
   daily_limit: "Catatanmu hari ini sudah sangat banyak. Lanjutkan besok, ya.",
+  appreciation_limit: "Kamu sudah mengirim banyak apresiasi hari ini. Lanjutkan besok, ya.",
+  family_needs_guardian: "Minta walimu menambahkanmu ke Ruang Keluarga lewat akunnya.",
+  already_in_family: "Akun ini sudah berada di sebuah Ruang Keluarga. Keluar dari sana lebih dulu.",
+  family_full: "Ruang Keluarga sudah berisi 20 anggota.",
+  family_code_invalid: "Kode salah, sudah dipakai, atau kedaluwarsa. Minta kode baru kepada pengundangmu.",
+  not_family_owner: "Hanya pengelola yang bisa mengundang anggota.",
+  no_family: "Buat atau masuk ke Ruang Keluarga lebih dulu.",
+  member_not_found: "Anggota ini sudah tidak ada, atau hanya bisa dikeluarkan oleh pengelola dan walinya.",
+  family_item_missing: "Data ini sudah tidak tersedia. Muat ulang halaman.",
 };
 
 export function getDatabaseErrorMessage(error: { message: string }): string {

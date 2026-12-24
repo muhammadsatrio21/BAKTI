@@ -45,6 +45,8 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `quran_reading_progress`, `quran_bookmarks`, `quran_settings` | Posisi bacaan, penanda, dan tampilan Al-Qur'an | Pemilik, wali pun tidak |
 | `tasbih_counters` | Hitungan tasbih terakhir | Pemilik, wali pun tidak |
 | `story_progress` | Penanda dan riwayat baca Kisah teladan | Pemilik, wali pun tidak |
+| `families`, `family_activities`, `family_goals`, `family_appreciations` | Isi Ruang Keluarga | Semua anggota ruang |
+| `family_members`, `family_invites` | Anggota dan kode undangan | Tidak ada, hanya lewat fungsi |
 | `habits`, `habit_logs` | Kebiasaan dan tanda selesainya | Pemilik, wali pun tidak |
 | `journals`, `journal_drafts` | Jurnal dan tulisan yang belum disimpan | Pemilik, wali pun tidak |
 
@@ -64,6 +66,16 @@ Aplikasinya satu untuk semua usia. `src/features/personalization/config.ts` meng
 ## Jadwal salat
 
 Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js) dari titik pusat kota pilihan pengguna, ditambah 2 menit pengaman. `tests/prayer.test.ts` membandingkannya dengan jadwal Kemenag untuk Jakarta Selatan, Desember 2026, dengan selisih paling banyak 1 menit. Kota lain belum dibandingkan dengan jadwal resmi. Kota baru ditambahkan di `src/features/prayer/cities.ts`.
+
+## Ruang Keluarga
+
+- `/family/room` memuat agenda, target bersama, dan apresiasi. Satu akun berada di paling banyak satu ruang.
+- Orang dewasa bergabung dengan kode sekali pakai yang berlaku 24 jam, setelah melihat nama ruang dan pengundangnya. Akun tidak pernah terhubung lewat nama atau email.
+- Akun di bawah 18 tahun hanya bisa dimasukkan oleh walinya. Jika walinya keluar atau izinnya dicabut, anak ikut keluar. Aturan ini dijalankan oleh `private.tidy_family()` di akhir transaksi.
+- Semua isi ruang terbaca oleh seluruh anggota, supaya tidak ada pesan tersembunyi kepada anak. Jurnal, ibadah, kebiasaan, dan misi tidak ikut terlihat.
+- Target tidak mencatat siapa yang menambah hitungan, supaya tidak menjadi perbandingan. Tidak ada XP.
+- Pilihan di `src/features/family-room/config.ts` harus sama dengan aturan `check` di database. `tests/family-room.test.ts` memeriksanya.
+- Agenda keluarga belum mengirim notifikasi ke HP.
 
 ## Bhakti Care dan pengingat
 
@@ -143,5 +155,5 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 3. Aplikasi inti | Selesai |
 | 4. Al-Qur'an, doa, zikir, kisah teladan, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
 | 5. Kiblat, Hijriah, target tilawah, Ramadan | Belum |
-| 6. Badge, Pohon Bhakti, Academy, ruang keluarga | XP, badge, dan Academy sudah ada, sisanya menyusul |
+| 6. Badge, Pohon Bhakti, Academy, Ruang Keluarga | XP, badge, Academy, dan Ruang Keluarga sudah ada, sisanya menyusul |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
