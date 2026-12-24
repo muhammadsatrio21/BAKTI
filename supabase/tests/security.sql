@@ -323,6 +323,23 @@ select pg_temp.expect((select count(*) = 1 from public.get_today_missions() wher
 select pg_temp.expect((select bool_and('teen' = any (t.age_groups)) from public.get_today_missions() m
   join public.mission_templates t on t.id = m.template_id where m.status = 'assigned'), 'misi baru sesuai usia');
 
+-- Surat hanya milik penulisnya. Wali, orang lain, dan pengunjung tidak bisa membacanya.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+insert into public.parent_letters (id, recipient, title, content, body) values
+  ('00000000-0000-4000-8000-0000000000e1', 'ibu', 'Rahasia', '[{"type":"paragraph","spans":[{"text":"Rindu"}]}]', 'Rindu');
+select pg_temp.expect((select search_text = 'Rahasia Rindu' and status = 'draft' from public.parent_letters), 'surat tersimpan sebagai draf');
+select pg_temp.expect_error($$insert into public.parent_letters (recipient, user_id) values ('ibu', '00000000-0000-4000-8000-00000000000c')$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.parent_letters (recipient) values ('orang lain')$$, 'check constraint');
+select pg_temp.expect_error($$update public.parent_letters set user_id = '00000000-0000-4000-8000-00000000000c'$$, 'permission denied');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.parent_letters), 'wali tidak bisa membaca surat anak');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+update public.parent_letters set title = 'Diganti';
+delete from public.parent_letters;
+select pg_temp.expect_error($$insert into public.parent_letters (id, recipient) values ('00000000-0000-4000-8000-0000000000e1', 'ibu')$$, 'duplicate key');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select title = 'Rahasia' from public.parent_letters), 'surat tidak bisa diubah atau dihapus orang lain');
+
 -- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
 select set_config('role', 'postgres', true);
 do $$
@@ -363,6 +380,7 @@ select pg_temp.expect_error($$select public.get_activity(current_date)$$, 'permi
 select pg_temp.expect_error($$select * from public.quran_reading_progress$$, 'permission denied');
 select pg_temp.expect_error($$select * from public.tasbih_counters$$, 'permission denied');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.parent_letters$$, 'permission denied');
 select pg_temp.expect_error($$select public.get_push_key()$$, 'permission denied');
 select pg_temp.expect_error($$select public.push_claim('uji')$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
@@ -399,6 +417,7 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.quran_bookmarks where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.quran_settings where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.tasbih_counters where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.parent_letters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;
