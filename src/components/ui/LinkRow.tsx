@@ -14,7 +14,7 @@ export function LinkRow({ href, Icon, label, description }: LinkRowProps) {
       <span aria-hidden className="h-9 w-px shrink-0 bg-line" />
       <span className="min-w-0 flex-1">
         <span className="block leading-snug font-semibold break-words">{label}</span>
-        {description && <span className="block text-[15px] text-muted">{description}</span>}
+        {description && <span className="block text-[0.9375rem] text-muted">{description}</span>}
       </span>
       <ChevronRight aria-hidden size={21} className="nudge shrink-0 text-link" />
     </Link>

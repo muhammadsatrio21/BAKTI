@@ -8,12 +8,17 @@ import { getJourney, getMyInitiatives } from "@/features/missions/data";
 import { InitiativeForm } from "@/features/missions/InitiativeForm";
 import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
+import { isGrownUp } from "@/features/profile/options";
 
 export const metadata: Metadata = { title: "Bhakti Tanpa Disuruh" };
 
 export default async function InitiativePage({ searchParams }: PageProps<"/missions/initiative">) {
   const { user, profile } = await requireAccount();
-  const [{ tersimpan }, journey, initiatives] = await Promise.all([searchParams, getJourney(), getMyInitiatives(user.id)]);
+  const [{ tersimpan }, journey, initiatives] = await Promise.all([
+    searchParams,
+    getJourney(),
+    getMyInitiatives(user.id),
+  ]);
 
   return (
     <>
@@ -34,10 +39,12 @@ export default async function InitiativePage({ searchParams }: PageProps<"/missi
             <InitiativeForm
               key={initiatives[0]?.id ?? "baru"}
               today={journey.today}
-              canShare={profile.age_group !== "adult"}
+              canShare={!isGrownUp(profile.age_group)}
             />
           </Card>
-          <p className="text-sm text-muted">XP diberikan untuk catatan pertama setiap hari. Tidak perlu foto sebagai bukti.</p>
+          <p className="text-sm text-muted">
+            XP diberikan untuk catatan pertama setiap hari. Tidak perlu foto sebagai bukti.
+          </p>
         </div>
 
         <section aria-labelledby="catatanmu">

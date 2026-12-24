@@ -5,11 +5,13 @@ import { Card, SectionTitle } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { LinkRow } from "@/components/ui/LinkRow";
 import { withdrawConsent } from "@/features/family/actions";
+import { ChildAgeForm } from "@/features/family/ChildAgeForm";
 import { getMyChildren, getMyGuardianName, getSharedInitiatives } from "@/features/family/data";
 import { GuardianApproval } from "@/features/family/GuardianApproval";
 import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
+import { getAgeLabel, isGrownUp } from "@/features/profile/options";
 
 export const metadata: Metadata = { title: "Keluarga" };
 
@@ -18,7 +20,7 @@ export default async function FamilyPage() {
   return (
     <>
       <PageHeader title="Keluarga" subtitle="Bertumbuh bersama, saling menguatkan." />
-      {profile.age_group === "adult" ? <GuardianView /> : <ChildView />}
+      {isGrownUp(profile.age_group) ? <GuardianView /> : <ChildView />}
     </>
   );
 }
@@ -67,7 +69,9 @@ async function GuardianView() {
             Anak yang kamu dampingi
           </SectionTitle>
           {children.length === 0 ? (
-            <p className="text-muted">Belum ada. Minta anak mendaftar di perangkatnya, lalu masukkan kode yang muncul.</p>
+            <p className="text-muted">
+              Belum ada. Minta anak mendaftar di perangkatnya, lalu masukkan kode yang muncul.
+            </p>
           ) : (
             <ul className="space-y-3">
               {children.map((child) => (
@@ -75,12 +79,19 @@ async function GuardianView() {
                   <div className="flex items-center gap-4">
                     <AvatarBadge avatar={child.avatar} />
                     <div className="min-w-0">
-                      <p className="font-heading text-[17px] font-semibold break-words">{child.child_name}</p>
-                      <p className="text-[15px] text-muted">
+                      <p className="font-heading text-[1.0625rem] font-semibold break-words">{child.child_name}</p>
+                      <p className="text-[0.9375rem] text-muted">{getAgeLabel(child.age_group)}</p>
+                      <p className="text-[0.9375rem] text-muted">
                         {child.completed_today} misi selesai hari ini, {child.active_days} hari aktif minggu ini
                       </p>
                     </div>
                   </div>
+                  <ChildAgeForm
+                    key={child.age_group}
+                    childId={child.child_id}
+                    name={child.child_name}
+                    current={child.age_group}
+                  />
                   <ConfirmAction
                     label="Cabut persetujuan"
                     question={`Akun ${child.child_name} langsung terkunci dan tidak lagi terhubung denganmu. Datanya tetap tersimpan sampai akunnya dihapus.`}

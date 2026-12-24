@@ -16,7 +16,7 @@ export function PasswordStrength({ id, value }: { id: string; value: string }) {
           />
         ))}
       </div>
-      <p className="mt-1.5 text-[13px] text-muted">
+      <p className="mt-1.5 text-[0.8125rem] text-muted">
         {strength ? (
           <>
             Kekuatan: <strong className="text-ink">{strength.label}</strong>.{" "}

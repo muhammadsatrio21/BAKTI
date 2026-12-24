@@ -29,7 +29,7 @@ export function WeekPicker({ selected, today, reminders, hrefFor }: DayPickerPro
             scroll={false}
             aria-label={describe(day, today, reminders)}
             aria-current={day === selected ? "date" : undefined}
-            className={`flex min-h-16 flex-col items-center justify-center rounded-input border text-[15px] shadow-card transition-colors ${
+            className={`flex min-h-16 flex-col items-center justify-center rounded-input border text-[0.9375rem] shadow-card transition-colors ${
               day === selected
                 ? "border-action bg-action font-semibold text-on-action"
                 : `bg-surface hover:border-input-line ${day === today ? "border-gold" : "border-line"}`
@@ -71,7 +71,7 @@ export function MonthPicker({ month, selected, today, reminders, hrefFor, hrefFo
           <ChevronRight aria-hidden size={22} />
         </Link>
       </div>
-      <div aria-hidden className="mt-1 grid grid-cols-7 text-center text-[13px] text-muted">
+      <div aria-hidden className="mt-1 grid grid-cols-7 text-center text-[0.8125rem] text-muted">
         {getWeek(today).map((day) => (
           <span key={day}>{formatWeekday(day)}</span>
         ))}

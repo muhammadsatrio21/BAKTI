@@ -184,7 +184,7 @@ export function QuranReader({
       )}
 
       {basmalah && (
-        <p lang="ar" dir="rtl" className="mt-8 text-center font-arabic text-[30px] leading-[2.1]">
+        <p lang="ar" dir="rtl" className="mt-8 text-center font-arabic text-[1.875rem] leading-[2.1]">
           {basmalah}
         </p>
       )}
@@ -247,7 +247,7 @@ const AyahItem = memo(function AyahItem({
         <>
           <p className="mt-4 leading-relaxed">{translation}</p>
           {footnotes && (
-            <details className="mt-1 text-[15px] text-muted">
+            <details className="mt-1 text-[0.9375rem] text-muted">
               <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold text-link underline-offset-4 hover:underline">
                 Catatan kaki
               </summary>

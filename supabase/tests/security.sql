@@ -247,6 +247,55 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select count = 12 from public.tasbih_counters) and (select count(*) = 1 from public.quran_reading_progress)
   and (select count(*) = 1 from public.quran_bookmarks), 'riwayat ibadah tidak bisa diubah orang lain');
 
+-- Kelompok usia: anak tidak bisa melewati wali, dan riwayat tidak hilang saat usia berganti.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect_error($$select public.set_my_age_group('adult')$$, 'guardian_required');
+select pg_temp.expect_error($$select public.set_my_age_group('senior')$$, 'guardian_required');
+select pg_temp.expect_error($$select public.set_my_age_group('teen')$$, 'guardian_required');
+select pg_temp.expect_error($$select public.set_child_age_group(auth.uid(), 'adult')$$, 'not_guardian');
+select pg_temp.expect_error($$select private.apply_age_group(auth.uid(), 'adult')$$, 'permission denied');
+select pg_temp.expect_error($$update public.profiles set mode = 'guardian'$$, 'profiles_mode_age_check');
+select pg_temp.expect_error($$update public.profiles set mode = 'worker'$$, 'profiles_mode_age_check');
+update public.profiles set mode = 'santri';
+select pg_temp.expect_error($$update public.user_preferences set goals = '{curang}'$$, 'goals');
+update public.user_preferences set goals = '{akhlak}', text_size = 'large', motion = 'minimal';
+select set_config('uji.xp', (select total_xp::text from public.get_journey()), true);
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect_error($$select public.set_child_age_group('00000000-0000-4000-8000-00000000000b', 'adult')$$, 'not_guardian');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect_error($$select public.set_my_age_group('teen')$$, 'has_children');
+select public.set_my_age_group('senior');
+select pg_temp.expect((select count(*) = 2 from public.get_today_missions()), 'lansia mendapat dua misi');
+select pg_temp.expect((select age_group = 'under_13' from public.list_my_children()), 'usia anak tampil untuk wali');
+select pg_temp.expect_error($$select public.set_child_age_group('00000000-0000-4000-8000-00000000000b', 'senior')$$, 'age_invalid');
+select pg_temp.expect_error($$select public.set_child_age_group('00000000-0000-4000-8000-00000000000b', null)$$, 'age_invalid');
+select public.set_child_age_group('00000000-0000-4000-8000-00000000000b', 'teen');
+
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select age_group = 'teen' and mode = 'santri' from public.profiles), 'wali mengganti usia anak');
+select pg_temp.expect((select total_xp::text = current_setting('uji.xp') from public.get_journey()), 'XP tetap setelah usia berganti');
+select pg_temp.expect((select count(*) = 3 from public.get_today_missions()), 'misi terisi lagi setelah usia berganti');
+select pg_temp.expect((select count(*) = 1 from public.get_today_missions() where status = 'completed'), 'misi selesai tidak hilang');
+select pg_temp.expect((select bool_and('teen' = any (t.age_groups)) from public.get_today_missions() m
+  join public.mission_templates t on t.id = m.template_id where m.status = 'assigned'), 'misi baru sesuai usia');
+
+-- Setiap gabungan usia, keluarga, dan konten punya cukup misi untuk sehari beserta penggantinya.
+select set_config('role', 'postgres', true);
+do $$
+declare v record; v_count integer;
+begin
+  for v in select a, f, c from unnest('{under_13,teen,adult,senior}'::text[]) a,
+    unnest('{together,apart,passed,unspecified}'::text[]) f, unnest('{islamic,universal}'::text[]) c loop
+    update public.profiles set age_group = v.a, mode = 'individual' where user_id = '00000000-0000-4000-8000-00000000000b';
+    update public.user_preferences set family_context = v.f, content = v.c where user_id = '00000000-0000-4000-8000-00000000000b';
+    select count(*) into v_count from private.suitable_templates('00000000-0000-4000-8000-00000000000b');
+    if v_count < 5 then raise exception 'GAGAL: hanya % misi untuk %', v_count, v; end if;
+  end loop;
+  update public.profiles set age_group = 'teen' where user_id = '00000000-0000-4000-8000-00000000000b';
+end $$;
+
 -- Pencabutan langsung mengunci akun anak, dan tercatat.
 select pg_temp.login('00000000-0000-4000-8000-00000000000a');
 select public.withdraw_guardian_consent('00000000-0000-4000-8000-00000000000b');
@@ -271,6 +320,21 @@ select pg_temp.expect_error($$select public.start_challenge()$$, 'permission den
 select pg_temp.expect_error($$select public.get_push_key()$$, 'permission denied');
 select pg_temp.expect_error($$select public.push_claim('uji')$$, 'permission denied');
 select pg_temp.expect_error($$select public.delete_my_account()$$, 'permission denied');
+
+-- Anak yang sudah 18 tahun dilepas oleh walinya, lalu akunnya berdiri sendiri.
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select set_config('uji.kode', (select code from public.create_guardian_code()), true);
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select public.approve_guardian_code(current_setting('uji.kode'), 'uji');
+select public.set_child_age_group('00000000-0000-4000-8000-00000000000b', 'adult');
+select pg_temp.expect((select count(*) = 0 from public.list_my_children()), 'wali tidak lagi terhubung');
+select pg_temp.expect((select count(*) = 0 from public.initiative_logs), 'catatan yang dibagikan ikut tertutup');
+select pg_temp.expect((select count(*) = 1 from public.consent_records where action = 'released'), 'pelepasan tercatat');
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 3 from public.get_today_missions()), 'akun dewasa tetap aktif');
+select public.set_my_age_group('under_13');
+select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not_active');
+select pg_temp.expect_error($$select public.set_my_age_group('adult')$$, 'guardian_required');
 
 -- Penghapusan akun membersihkan seluruh data.
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');

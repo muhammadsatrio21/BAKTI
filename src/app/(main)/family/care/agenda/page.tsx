@@ -83,7 +83,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/family/ca
             Tambah pengingat
           </LinkButton>
           {footnote && (
-            <p className="flex items-center gap-4 text-center text-[15px] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            <p className="flex items-center gap-4 text-center text-[0.9375rem] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
               {footnote}
             </p>
           )}

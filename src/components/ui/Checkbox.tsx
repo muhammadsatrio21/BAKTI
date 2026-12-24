@@ -38,7 +38,7 @@ export function Checkbox({ name, error, children, ...props }: CheckboxProps) {
             className="pointer-events-none absolute text-on-action opacity-0 peer-checked:opacity-100"
           />
         </span>
-        <label htmlFor={name} className="ml-1 cursor-pointer text-[15px] leading-6">
+        <label htmlFor={name} className="ml-1 cursor-pointer text-[0.9375rem] leading-6">
           {children}
         </label>
       </div>

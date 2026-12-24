@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AGE_GROUPS, type AgeGroup } from "@/features/profile/options";
+import { getAgeLabel, type AgeGroup } from "@/features/profile/options";
 import { requireAccount, requireDatabase } from "@/features/profile/account";
 import type { FormState } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
@@ -38,7 +38,7 @@ export async function previewCode(_previous: PreviewState, formData: FormData): 
 
   return {
     status: "success",
-    child: { code, name: data.child_name, ageLabel: AGE_GROUPS[data.age_group].label },
+    child: { code, name: data.child_name, ageLabel: getAgeLabel(data.age_group) },
   };
 }
 
@@ -57,6 +57,16 @@ export async function approveCode(_previous: FormState, formData: FormData): Pro
 
   revalidatePath("/family");
   return { status: "success", message: "Akun anak sudah aktif. Anak bisa melanjutkan di perangkatnya." };
+}
+
+/** Wali memperbarui usia anak, misalnya saat anak sudah 13 atau 18 tahun. */
+export async function setChildAgeGroup(childId: string, ageGroup: string): Promise<{ error?: string }> {
+  await requireAccount();
+  const supabase = await requireDatabase();
+  const { error } = await supabase.rpc("set_child_age_group", { p_child: childId, p_age_group: ageGroup });
+  if (error) return { error: getDatabaseErrorMessage(error) };
+  revalidatePath("/family");
+  return {};
 }
 
 export async function withdrawConsent(childId: string): Promise<{ error?: string }> {

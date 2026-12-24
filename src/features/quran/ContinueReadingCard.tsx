@@ -15,7 +15,7 @@ export function ContinueReadingCard({ last }: { last?: ReadingProgress }) {
       <ReadingRefresh />
       <QuranScene className="absolute right-0 bottom-0 -z-10 h-[88%] w-[52%] max-w-64" />
       <p className="font-heading text-lg font-semibold">{last ? "Lanjutkan membaca" : "Mulai membaca"}</p>
-      <p className="mt-1 max-w-[70%] font-heading text-[30px] leading-tight font-bold tracking-[-0.02em] break-words">
+      <p className="mt-1 max-w-[70%] font-heading text-[1.875rem] leading-tight font-bold tracking-[-0.02em] break-words">
         {surah.name}
       </p>
       <p className="mt-1 text-on-hero-muted">

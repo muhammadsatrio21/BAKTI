@@ -16,7 +16,7 @@ export function DhikrCard({ hadith, title, repeat, repeatLabel }: DhikrItem) {
   return (
     <Card aria-labelledby={titleId}>
       <SectionTitle id={titleId}>{title}</SectionTitle>
-      <p lang="ar" dir="rtl" className="mt-4 font-arabic text-[25px] leading-[2.15] whitespace-pre-line">
+      <p lang="ar" dir="rtl" className="mt-4 font-arabic text-[1.5625rem] leading-[2.15] whitespace-pre-line">
         {arabic}
       </p>
       <p className="mt-4 leading-relaxed whitespace-pre-line">{translation}</p>
@@ -35,7 +35,7 @@ export function DhikrCard({ hadith, title, repeat, repeatLabel }: DhikrItem) {
         href={`https://hadeethenc.com/id/browse/hadith/${hadith}`}
         target="_blank"
         rel="noreferrer"
-        className="mt-3 inline-flex min-h-11 items-center gap-2 text-[15px] text-muted underline-offset-4 hover:underline"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-muted underline-offset-4 hover:underline"
       >
         {withoutBrackets(source)} Derajat: {withoutBrackets(grade)}
         <ExternalLink aria-hidden size={16} className="shrink-0" />

@@ -14,7 +14,7 @@ export function FormAlert({ tone, children }: { tone: AlertTone; children: React
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex animate-fade-in items-start gap-2.5 rounded-input px-4 py-3 text-[15px] leading-6 ${className}`}
+      className={`flex animate-fade-in items-start gap-2.5 rounded-input px-4 py-3 text-[0.9375rem] leading-6 ${className}`}
     >
       <Icon aria-hidden size={19} className="mt-0.5 shrink-0" />
       <div>{children}</div>

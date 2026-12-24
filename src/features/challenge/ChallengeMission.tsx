@@ -39,7 +39,7 @@ export function ChallengeMission({ mission }: { mission: ChallengeDay["mission"]
         <div className="space-y-3 leading-relaxed">
           <p>{mission.description}</p>
           <p className="text-muted">{mission.benefit}</p>
-          <p className="flex items-center gap-1.5 text-[15px] text-muted">
+          <p className="flex items-center gap-1.5 text-[0.9375rem] text-muted">
             <Clock aria-hidden size={17} />
             Sekitar {mission.minutes} menit
           </p>

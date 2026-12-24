@@ -135,7 +135,7 @@ function DhikrCard() {
       className="card-link flex items-center gap-4 rounded-hero border border-line bg-surface p-5 shadow-card xl:p-6"
     >
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-[22px] leading-tight font-semibold tracking-[-0.01em]">Zikir</span>
+        <span className="block font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em]">Zikir</span>
         <span className="mt-2 block text-muted">
           Bacaan pagi, petang, dan setelah salat dari hadis yang jelas sumbernya.
         </span>

@@ -8,7 +8,7 @@ import { JourneyCard } from "@/features/missions/JourneyCard";
 import { WeekStrip } from "@/features/missions/WeekStrip";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
-import { MODES } from "@/features/profile/options";
+import { AGE_GROUPS, MODES } from "@/features/profile/options";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -25,8 +25,13 @@ export default async function ProfilePage() {
           <Card className="flex items-center gap-5">
             <AvatarBadge avatar={profile.avatar} size="lg" />
             <div className="min-w-0">
-              <h2 className="font-heading text-[22px] leading-tight font-semibold break-words">{profile.display_name}</h2>
-              <p className="mt-0.5 text-muted">{MODES[profile.mode].label}</p>
+              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold break-words">
+                {profile.display_name}
+              </h2>
+              <p className="mt-0.5 text-muted">
+                {AGE_GROUPS[profile.age_group].label}
+                {profile.mode !== "individual" && `, ${MODES[profile.mode].label.toLowerCase()}`}
+              </p>
             </div>
           </Card>
           <JourneyCard totalXp={journey.total_xp} />
@@ -58,7 +63,7 @@ export default async function ProfilePage() {
                 {history.map(({ id, title, day }) => (
                   <li key={id} className="flex flex-wrap justify-between gap-x-4 py-3">
                     <span className="font-semibold">{title}</span>
-                    <span className="text-[15px] text-muted">{formatDay(day)}</span>
+                    <span className="text-[0.9375rem] text-muted">{formatDay(day)}</span>
                   </li>
                 ))}
               </ul>

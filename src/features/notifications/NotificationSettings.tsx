@@ -71,7 +71,7 @@ export function NotificationSettings({ publicKey, saved }: DeviceNotifications) 
     return (
       <>
         <p className="font-semibold">Pasang BHAKTI di layar utama dulu</p>
-        <p className="mt-1 text-[15px] text-muted">iPhone dan iPad hanya mengirim notifikasi dari aplikasi yang sudah dipasang.</p>
+        <p className="mt-1 text-[0.9375rem] text-muted">iPhone dan iPad hanya mengirim notifikasi dari aplikasi yang sudah dipasang.</p>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5">
           <li>Buka BHAKTI di Safari, lalu ketuk tombol Bagikan.</li>
           <li>Pilih “Tambah ke Layar Utama”.</li>
@@ -94,7 +94,7 @@ export function NotificationSettings({ publicKey, saved }: DeviceNotifications) 
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-semibold">Notifikasi di perangkat ini</p>
-          <p className="text-[15px] text-muted">Pengingat obat, doa, dan menghubungi orang tua muncul walau BHAKTI ditutup.</p>
+          <p className="text-[0.9375rem] text-muted">Pengingat obat, doa, dan menghubungi orang tua muncul walau BHAKTI ditutup.</p>
         </div>
         <Switch
           label="Notifikasi di perangkat ini"
@@ -107,7 +107,7 @@ export function NotificationSettings({ publicKey, saved }: DeviceNotifications) 
         <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
           <div>
             <p className="font-semibold">Tampilkan judul pengingat</p>
-            <p className="text-[15px] text-muted">
+            <p className="text-[0.9375rem] text-muted">
               Jika mati, nama obat dan judul lain tidak ikut tampil di layar kunci. Nyalakan hanya jika HP ini tidak dipakai
               bersama.
             </p>

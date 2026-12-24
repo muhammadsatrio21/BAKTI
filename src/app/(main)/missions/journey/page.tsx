@@ -60,7 +60,7 @@ export default async function JourneyPage() {
                 Level {level.number}: {level.name}
               </p>
               <ProgressBar percent={level.percent} label={`Kemajuan level ${level.name}`} className="my-2.5" />
-              <p className="text-[15px] text-muted">
+              <p className="text-[0.9375rem] text-muted">
                 {level.next
                   ? `${level.next.minXp - journey.total_xp} XP lagi menuju ${level.next.name}`
                   : "Kamu sudah di level tertinggi"}
@@ -100,9 +100,9 @@ export default async function JourneyPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{name}</span>
-                    <span className="block text-[15px] text-muted">{description}</span>
+                    <span className="block text-[0.9375rem] text-muted">{description}</span>
                   </span>
-                  <span className="shrink-0 text-[15px] text-muted tabular-nums">
+                  <span className="shrink-0 text-[0.9375rem] text-muted tabular-nums">
                     {isEarned ? "Diraih" : `${current}/${target}`}
                   </span>
                 </li>
@@ -120,7 +120,7 @@ export default async function JourneyPage() {
 
 function WeekDots({ today, activeDates }: { today: string; activeDates: string[] }) {
   return (
-    <ul className="grid grid-cols-7 rounded-card border border-line bg-surface px-2 py-5 text-center text-[15px] shadow-card">
+    <ul className="grid grid-cols-7 rounded-card border border-line bg-surface px-2 py-5 text-center text-[0.9375rem] shadow-card">
       {getWeek(today).map((day) => {
         const isActive = activeDates.includes(day);
         const isAhead = day > today;

@@ -1,5 +1,5 @@
 /** Naikkan versinya setiap kali isi persetujuan di bawah berubah. */
-export const CONSENT_VERSION = "2026-12-24";
+export const CONSENT_VERSION = "2026-12-24.2";
 
 /** Hal yang disetujui wali. Harus sesuai dengan data yang benar-benar disimpan. */
 export const CONSENT_POINTS = [
@@ -7,6 +7,7 @@ export const CONSENT_POINTS = [
   "Jika anak menyalakan notifikasi, alamat notifikasi HP-nya disimpan dan pengingat dikirim lewat layanan milik browsernya. Judul pengingat tidak ikut dikirim kecuali dipilih.",
   "Yang bisa kamu lihat: jumlah misi selesai, jumlah hari aktif, dan catatan yang sengaja dibagikan anak.",
   "Catatan yang tidak dibagikan tetap menjadi milik pribadi anak.",
+  "Kelompok usia anak hanya bisa diganti olehmu di halaman Keluarga. Jika diganti menjadi 18 tahun ke atas, akunnya berdiri sendiri dan tidak lagi terhubung denganmu.",
   "Persetujuan bisa dicabut kapan saja di halaman Keluarga. Akun anak langsung terkunci setelah dicabut.",
 ];
 

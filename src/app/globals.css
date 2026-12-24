@@ -51,6 +51,8 @@
 
   --animate-page-in: fade-in 260ms ease-out backwards;
   --animate-pop: pop 260ms var(--ease-calm) backwards;
+  --animate-rise-in: rise-in 700ms var(--ease-calm) backwards;
+  --animate-float-up: float-up 900ms ease-out both;
   --animate-fill: fill-in 800ms var(--ease-calm) backwards;
   --animate-sprout: sprout 900ms var(--ease-calm) backwards;
   --animate-logo-in: logo-in 600ms var(--ease-calm) both;
@@ -93,9 +95,50 @@
   }
 }
 
+/* Kartu naik sedikit lalu berhenti, dipakai lewat kelas `stagger`. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Tambahan XP yang naik lalu hilang setelah misi dicentang. */
+@keyframes float-up {
+  15%,
+  60% {
+    opacity: 1;
+  }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+/* Isi langsung di dalamnya muncul berurutan. */
+@utility stagger {
+  & > * {
+    animation: rise-in 320ms var(--ease-calm) backwards;
+  }
+  & > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  & > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+}
+
 /* Dua kolom mulai dari 1024px: isi utama di kiri, ringkasan di kanan. */
 @utility page-split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
 
   @media (min-width: 1024px) {
@@ -175,6 +218,35 @@ html[data-reading="focus"] .reading-layout {
   margin-inline: auto;
 }
 
+/* Ukuran teks pilihan pengguna. Semua ukuran memakai rem, jadi tombol dan jarak ikut membesar. */
+html:has([data-text-size="large"]) {
+  font-size: 112.5%;
+}
+html:has([data-text-size="xlarge"]) {
+  font-size: 125%;
+}
+
+/* Animasi minimal: tanpa animasi pembuka, umpan balik tombol tetap halus. */
+html:has([data-motion="minimal"]) :not(.spinner, .animate-pulse) {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+}
+
+/* Animasi dikurangi: sama seperti pengaturan "kurangi gerakan" di perangkat. */
+html:has([data-motion="reduced"]) {
+  & *,
+  & ::before,
+  & ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  & .spinner {
+    animation: none !important;
+  }
+}
+
 /* Hormati pengguna yang mengurangi animasi di perangkatnya. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -182,6 +254,7 @@ html[data-reading="focus"] .reading-layout {
   ::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 

@@ -51,7 +51,7 @@ export default async function CarePage() {
               <Lock aria-hidden size={17} />
               Ruang pribadi
             </HeroPill>
-            <h2 className="mt-4 font-heading text-[26px] leading-tight font-semibold text-balance @max-[250px]:text-xl @md:text-[30px]">
+            <h2 className="mt-4 font-heading text-[1.625rem] leading-tight font-semibold text-balance @max-[250px]:text-xl @md:text-[1.875rem]">
               Orang tua tercinta
             </h2>
           </HeroScene>

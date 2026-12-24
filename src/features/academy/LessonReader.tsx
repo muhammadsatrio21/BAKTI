@@ -55,15 +55,15 @@ export function LessonReader({ lessonId, steps, initialStep }: LessonReaderProps
     <div className="space-y-5">
       <div className="flex items-center gap-4">
         <ProgressBar percent={Math.round((step / steps.length) * 100)} label="Kemajuan pelajaran" className="flex-1" />
-        <span className="text-[15px] text-muted tabular-nums">
+        <span className="text-[0.9375rem] text-muted tabular-nums">
           {step} dari {steps.length}
         </span>
       </div>
       <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
-        <h2 ref={heading} tabIndex={-1} className="font-heading text-[22px] leading-tight font-semibold outline-none">
+        <h2 ref={heading} tabIndex={-1} className="font-heading text-[1.375rem] leading-tight font-semibold outline-none">
           {steps[step - 1].title}
         </h2>
-        <div className="mt-3 space-y-4 text-[17px] leading-relaxed">{steps[step - 1].content}</div>
+        <div className="mt-3 space-y-4 text-[1.0625rem] leading-relaxed">{steps[step - 1].content}</div>
       </section>
       {error && <FormAlert tone="error">{error}</FormAlert>}
       <div className={step > 1 ? "grid grid-cols-[auto_1fr] gap-2.5" : ""}>
