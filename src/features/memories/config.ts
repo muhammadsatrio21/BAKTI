@@ -58,6 +58,9 @@ export const AUDIO_TYPES: Record<string, string> = {
   "audio/mpeg": "audio/mpeg",
   "audio/mp3": "audio/mpeg",
   "audio/ogg": "audio/ogg",
+  // Pesan suara WhatsApp (.opus) isinya OGG, tetapi namanya berbeda di sebagian HP.
+  "audio/opus": "audio/ogg",
+  "application/ogg": "audio/ogg",
 };
 export const IMAGE_TYPES = ["image/webp", "image/jpeg"];
 

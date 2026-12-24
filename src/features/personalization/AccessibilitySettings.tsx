@@ -5,6 +5,7 @@ import { FormAlert } from "@/components/ui/FormAlert";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { saveAccessibility } from "@/features/profile/actions";
 import { MOTIONS, TEXT_SIZES, type Motion, type TextSize } from "@/features/profile/options";
+import { tryAction } from "@/lib/tryAction";
 
 type Values = { textSize: TextSize; motion: Motion };
 
@@ -18,7 +19,7 @@ export function AccessibilitySettings({ initial }: { initial: Values }) {
     const next = { ...values, ...change };
     startTransition(async () => {
       setValues(next);
-      setError((await saveAccessibility(next.textSize, next.motion)).error);
+      setError((await tryAction(() => saveAccessibility(next.textSize, next.motion))).error);
     });
   }
 

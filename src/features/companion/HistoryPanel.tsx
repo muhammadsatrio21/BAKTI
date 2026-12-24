@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { tryAction } from "@/lib/tryAction";
 import { deleteAllConversations, deleteConversation, setSaveHistory } from "./actions";
 import type { Conversation } from "./data";
 
@@ -25,7 +26,7 @@ export function HistoryPanel({ isSaving, conversations, currentId }: HistoryPane
   const toggle = () =>
     startTransition(async () => {
       setCurrent(!current);
-      setError((await setSaveHistory(!current)).error);
+      setError((await tryAction(() => setSaveHistory(!current))).error);
     });
 
   return (

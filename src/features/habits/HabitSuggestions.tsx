@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { addSuggestedHabit } from "./actions";
 import type { HabitKind, SuggestionId } from "./config";
 import { HABIT_ICONS } from "./icons";
@@ -25,7 +26,7 @@ export function HabitSuggestions({ items }: { items: { id: SuggestionId; kind: H
                 type="button"
                 aria-label={`Tambahkan ${title}`}
                 disabled={isPending}
-                onClick={() => startTransition(async () => setError((await addSuggestedHabit(id)).error))}
+                onClick={() => startTransition(async () => setError((await tryAction(() => addSuggestedHabit(id))).error))}
                 className="-mr-2 grid size-11 shrink-0 place-items-center rounded-input text-link transition-colors hover:bg-surface-2 disabled:opacity-60"
               >
                 <Plus aria-hidden size={23} />

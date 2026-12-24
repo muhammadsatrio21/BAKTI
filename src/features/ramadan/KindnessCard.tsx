@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setRamadanLog } from "./actions";
 import { ACTIVITIES, type ActivityKind } from "./config";
 
@@ -19,7 +20,7 @@ export function KindnessCard({ year, day, kinds, done }: KindnessCardProps) {
     const isDone = checked.includes(kind);
     startTransition(async () => {
       setChecked(isDone ? checked.filter((item) => item !== kind) : [...checked, kind]);
-      setError((await setRamadanLog(year, day, kind, isDone ? 0 : 1)).error);
+      setError((await tryAction(() => setRamadanLog(year, day, kind, isDone ? 0 : 1))).error);
     });
   }
 

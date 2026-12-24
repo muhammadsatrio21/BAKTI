@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { ExportActions } from "@/components/ui/ExportActions";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { finishLetter } from "./actions";
 
 type LetterActionsProps = { id: string; title: string; text: string; isDraft: boolean };
@@ -17,7 +18,7 @@ export function LetterActions({ id, title, text, isDraft }: LetterActionsProps) 
       {isDraft && (
         <Button
           isLoading={isPending}
-          onClick={() => startTransition(async () => setError((await finishLetter(id)).error))}
+          onClick={() => startTransition(async () => setError((await tryAction(() => finishLetter(id))).error))}
         >
           Simpan sebagai surat selesai
         </Button>

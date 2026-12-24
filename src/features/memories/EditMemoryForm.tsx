@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { updateMemory } from "./actions";
 import { validateDetails, type DetailErrors, type Memory, type MemoryDetails } from "./config";
 import { MemoryFields } from "./MemoryFields";
@@ -26,7 +27,7 @@ export function EditMemoryForm({ memory, today }: { memory: Memory; today: strin
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     startTransition(async () => {
-      const result = await updateMemory(memory.id, details);
+      const result = await tryAction(() => updateMemory(memory.id, details));
       setErrors(result.fieldErrors ?? {});
       setError(result.error);
       if (!result.error && !result.fieldErrors) router.push(`/family/memories/${memory.id}`);

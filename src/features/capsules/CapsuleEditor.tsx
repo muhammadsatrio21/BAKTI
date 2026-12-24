@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/Switch";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextInput } from "@/components/ui/TextInput";
 import { formatDay } from "@/lib/dates";
+import { tryAction } from "@/lib/tryAction";
 import { useAutosave } from "@/lib/useAutosave";
 import { lockCapsule, saveCapsule } from "./actions";
 import {
@@ -61,7 +62,7 @@ export function CapsuleEditor({ id: initialId, initial, today }: CapsuleEditorPr
   function lock() {
     startLocking(async () => {
       if (!(await autosave.saveNow(true))) return setIsConfirming(false);
-      const { error } = await lockCapsule(id);
+      const { error } = await tryAction(() => lockCapsule(id));
       if (error) return setProblem(error);
       router.push(`/family/time-capsule/${id}`);
     });

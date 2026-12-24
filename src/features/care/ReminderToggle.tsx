@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { tryAction } from "@/lib/tryAction";
 
 type ReminderToggleProps = {
   label: string;
@@ -19,7 +20,7 @@ export function ReminderToggle({ label, isOn, action }: ReminderToggleProps) {
     const next = !checked;
     startTransition(async () => {
       setChecked(next);
-      setError((await action(next)).error);
+      setError((await tryAction(() => action(next))).error);
     });
   }
 

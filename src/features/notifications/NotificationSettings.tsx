@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { FormAlert, type AlertTone } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { tryAction } from "@/lib/tryAction";
 import { removeDevice, saveDevice, setShowDetails } from "./actions";
 import { readDeviceState, showSample, subscribe, unsubscribe, type DeviceState } from "./browser";
 import type { DeviceNotifications } from "./data";
@@ -60,7 +61,7 @@ export function NotificationSettings({ publicKey, saved }: DeviceNotifications) 
   function toggleDetails() {
     setMessage(undefined);
     startTransition(async () => {
-      const { error } = await setShowDetails(!saved?.show_details);
+      const { error } = await tryAction(() => setShowDetails(!saved?.show_details));
       if (error) setMessage({ tone: "error", text: error });
     });
   }

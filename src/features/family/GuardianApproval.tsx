@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { TextInput } from "@/components/ui/TextInput";
+import { tryFormAction } from "@/lib/tryAction";
 import { approveCode, previewCode, type PreviewState } from "./actions";
 import { CONSENT_POINTS, validateCode } from "./consent";
 
@@ -40,8 +41,10 @@ export function GuardianApproval() {
   );
 }
 
+const approve = tryFormAction(approveCode);
+
 function ApprovalForm({ child }: { child: NonNullable<PreviewState["child"]> }) {
-  const [state, action, isPending] = useActionState(approveCode, { status: "idle" });
+  const [state, action, isPending] = useActionState(approve, { status: "idle" });
 
   if (state.status === "success") return <FormAlert tone="success">{state.message}</FormAlert>;
 

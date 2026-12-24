@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setHabitDone } from "./actions";
 import { describeDays, type Habit } from "./config";
 import { HABIT_ICONS } from "./icons";
@@ -56,7 +57,7 @@ function HabitItem({ habit, day, isDone, canEdit, onError }: HabitItemProps) {
     const next = !checked;
     startTransition(async () => {
       setChecked(next);
-      onError((await setHabitDone(habit.id, day, next)).error);
+      onError((await tryAction(() => setHabitDone(habit.id, day, next))).error);
     });
   }
 

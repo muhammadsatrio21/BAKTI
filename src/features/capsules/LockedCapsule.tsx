@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { tryAction } from "@/lib/tryAction";
 import { openCapsule, setCapsuleReminder } from "./actions";
 
 type LockedCapsuleProps = { id: string; isReady: boolean; remind: boolean };
@@ -13,7 +14,7 @@ export function LockedCapsule({ id, isReady, remind }: LockedCapsuleProps) {
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
   const run = (action: () => Promise<{ error?: string }>) =>
-    startTransition(async () => setError((await action()).error));
+    startTransition(async () => setError((await tryAction(action)).error));
 
   return (
     <div className="space-y-4">

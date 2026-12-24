@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setSaveHistory } from "./actions";
 
 const POINTS = [
@@ -31,7 +32,7 @@ export function Welcome() {
       <Button
         className="mt-3"
         isLoading={isPending}
-        onClick={() => startTransition(async () => setError((await setSaveHistory(false)).error))}
+        onClick={() => startTransition(async () => setError((await tryAction(() => setSaveHistory(false))).error))}
       >
         Saya mengerti, mulai
       </Button>

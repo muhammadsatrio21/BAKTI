@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { getAgeLabel, type AgeGroup } from "@/features/profile/options";
+import { tryAction } from "@/lib/tryAction";
 import { setChildAgeGroup } from "./actions";
 
 const OPTIONS = [
@@ -21,7 +22,7 @@ export function ChildAgeForm({ childId, name, current }: { childId: string; name
   const [isPending, startTransition] = useTransition();
 
   function save() {
-    startTransition(async () => setError((await setChildAgeGroup(childId, age)).error));
+    startTransition(async () => setError((await tryAction(() => setChildAgeGroup(childId, age))).error));
   }
 
   if (!isOpen) {

@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { ToolButton } from "@/components/ui/ToolButton";
+import { tryAction } from "@/lib/tryAction";
 import { useFocusMode } from "@/lib/useFocusMode";
 import { setStoryMark } from "./actions";
 
@@ -17,8 +18,6 @@ type StoryReaderProps = {
   children: ReactNode;
 };
 
-const OFFLINE = "Belum bisa menyimpan. Periksa koneksi internetmu, lalu coba lagi.";
-
 /** Bilah alat di atas kisah dan tombol selesai di bawahnya. Isi kisahnya digambar di server. */
 export function StoryReader({ storyId, title, minutes, children, ...saved }: StoryReaderProps) {
   const [isFocused, setIsFocused] = useFocusMode();
@@ -30,7 +29,7 @@ export function StoryReader({ storyId, title, minutes, children, ...saved }: Sto
   function save(mark: "read_at" | "bookmarked_at", isOn: boolean, apply: (isOn: boolean) => void) {
     apply(isOn);
     startTransition(async () => {
-      const result = await setStoryMark(storyId, mark, isOn).catch(() => ({ error: OFFLINE }));
+      const result = await tryAction(() => setStoryMark(storyId, mark, isOn));
       setError(result.error);
       if (result.error) apply(!isOn);
     });
