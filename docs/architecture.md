@@ -59,7 +59,7 @@ Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSE
 ## Al-Qur'an, zikir, dan tasbih
 
 - Teksnya tersimpan di aplikasi: `src/features/quran/data/` (satu berkas per surah) dan `src/features/dhikr/hadiths.json`. Sumber dan ketentuannya ada di [SOURCES.md](../src/features/quran/SOURCES.md).
-- `src/features/quran/review.ts` adalah pintu pemeriksaan. Selama `false`, halaman dan tautannya tidak muncul. Untuk melihat hasilnya di komputer sendiri, jalankan `SHOW_UNREVIEWED_TEXT=1 npm run dev`. Jangan memasang pengaturan ini di Vercel.
+- `src/features/quran/review.ts` adalah pintu pemeriksaan. Nilainya `true` sejak pemilik aplikasi menyatakan sudah memeriksa teksnya (24 Desember 2026). Jika `false`, halaman dan tautannya tidak muncul. Untuk melihat hasilnya di komputer sendiri, jalankan `SHOW_UNREVIEWED_TEXT=1 npm run dev`. Jangan memasang pengaturan ini di Vercel.
 - Posisi bacaan mengikuti ayat yang melewati bagian atas layar, lalu disimpan sesaat setelah pengguna berhenti menggulir (`useReadingPosition.ts`). Membuka surah saja tidak menimpa posisi lama.
 - Pencarian berjalan di server terhadap teks yang sama, tanpa layanan luar.
 - Tasbih menyimpan satu hitungan per akun, tanpa riwayat harian dan tanpa XP, karena jumlah hitungan bukan ukuran ibadah.
