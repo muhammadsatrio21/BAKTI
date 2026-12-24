@@ -93,6 +93,19 @@
   }
 }
 
+/* Mode fokus saat membaca Al-Qur'an: hanya bacaan dan alatnya yang tersisa. */
+html[data-reading="focus"] .reading-hide {
+  display: none;
+}
+html[data-reading="focus"] .reading-shell {
+  padding-left: 0;
+}
+html[data-reading="focus"] .reading-layout {
+  display: block;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
 /* Hormati pengguna yang mengurangi animasi di perangkatnya. */
 @media (prefers-reduced-motion: reduce) {
   *,

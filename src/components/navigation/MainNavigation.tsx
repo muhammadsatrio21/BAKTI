@@ -24,7 +24,7 @@ export function MainNavigation() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:inset-y-0 sm:right-auto sm:w-24 sm:overflow-y-auto sm:border-t-0 sm:border-r sm:pb-0 lg:w-64"
+      className="reading-hide fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:inset-y-0 sm:right-auto sm:w-24 sm:overflow-y-auto sm:border-t-0 sm:border-r sm:pb-0 lg:w-64"
     >
       <Link href="/dashboard" tabIndex={-1} aria-hidden className="hidden px-6 pt-8 pb-6 sm:block">
         <LogoIcon className="mx-auto w-11 lg:hidden" sizes="56px" />
