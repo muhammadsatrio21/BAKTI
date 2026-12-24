@@ -28,6 +28,7 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `mission_assignments`, `xp_ledger` | Misi harian dan buku besar XP | Pemilik |
 | `initiative_logs` | Bhakti Tanpa Disuruh | Pemilik, dan wali jika dibagikan |
 | `care_reminders`, `care_logs` | Pengingat dan tanda selesainya | Pemilik |
+| `push_subscriptions` | Perangkat yang menyalakan notifikasi | Pemilik, hanya perangkat yang sedang dipakai |
 | `care_contacts`, `care_notes` | Nomor keluarga dan catatan perhatian | Pemilik |
 | `challenge_runs`, `challenge_days` | 30 Hari Berbakti | Pemilik |
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
@@ -43,8 +44,21 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 ## Bhakti Care dan pengingat
 
 - `src/features/care/agenda.ts` menentukan pengingat mana yang jatuh pada suatu tanggal. Database hanya menyimpan aturannya, bukan satu baris per hari.
-- Aplikasi belum mengirim notifikasi ke HP. Lonceng menampilkan agenda hari ini, dan `/api/reminders/[id]/calendar` membuat berkas `.ics` supaya alarmnya berbunyi dari kalender HP.
+- Lonceng menampilkan agenda hari ini, dan `/api/reminders/[id]/calendar` membuat berkas `.ics` sebagai alarm cadangan di kalender HP.
 - Jenis pengingat mengikuti kondisi keluarga dan pilihan konten (`getAvailableKinds` di `src/features/care/config.ts`).
+
+## Notifikasi ke HP
+
+1. Pengguna menyalakan notifikasi di **Pengaturan > Notifikasi**. Alamat perangkatnya disimpan di `push_subscriptions` dan terikat pada sesi login, jadi keluar dari akun otomatis menghentikan notifikasi di perangkat itu.
+2. Setiap menit, `pg_cron` di Supabase menjalankan `private.push_tick()`. Jika ada pengingat yang jatuh tempo, fungsi ini memanggil Edge Function `send-reminders`.
+3. Edge Function mengirim notifikasi terenkripsi lewat layanan push milik browser. Kiriman yang gagal dicoba lagi selama 15 menit.
+4. `public/sw.js` menampilkan notifikasi di HP dan membuka agenda saat diketuk.
+
+- Penjadwalnya di Supabase karena paket Hobby Vercel paling cepat setiap 15 menit.
+- Judul pengingat bawaannya tidak dikirim, sebab layar kunci bisa dibaca orang lain. Catatan pengingat tidak pernah dikirim.
+- Aturan tanggal ada di dua tempat dan harus sama: `occursOn()` di `agenda.ts` dan `private.due_pushes()` di database. Hal yang sama berlaku untuk `getAvailableKinds()`.
+- iPhone dan iPad harus memasang BHAKTI di layar utama (iOS 16.4 atau lebih baru).
+- Izin notifikasi berlaku per alamat situs. Jika alamat utama berganti, pengguna perlu menyalakannya lagi di alamat baru.
 
 ## 30 Hari Berbakti dan badge
 
