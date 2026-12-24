@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { PrayerSettingsForm } from "@/features/prayer/PrayerSettingsForm";
 import { requireAccount } from "@/features/profile/account";
+import { ChangePasswordForm } from "@/features/profile/ChangePasswordForm";
 import { DeleteAccountForm } from "@/features/profile/DeleteAccountForm";
 import { PersonalizationForm } from "@/features/profile/PersonalizationForm";
 import { logout } from "@/lib/auth/actions";
@@ -56,7 +57,10 @@ export default async function SettingsPage() {
         <Section id="akun" title="Akun">
           <p className="text-sm text-muted">Masuk sebagai</p>
           <p className="font-semibold break-words">{user.email}</p>
-          <form action={logout} className="mt-4 mb-3">
+          <div className="mt-4">
+            <ChangePasswordForm />
+          </div>
+          <form action={logout} className="mt-3 mb-3">
             <Button type="submit" variant="secondary">
               Keluar
             </Button>

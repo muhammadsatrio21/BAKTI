@@ -13,7 +13,7 @@ import { collectErrors, readText } from "@/lib/forms";
 import { getSiteUrl } from "./config";
 import { getCommonErrorMessage } from "./messages";
 import { endRecovery, isRecovering } from "./recovery";
-import { HOME_PATH, getSession } from "./session";
+import { HOME_PATH, getSession, requireUser } from "./session";
 import { createSupabaseClient } from "./supabase";
 
 /**
@@ -147,6 +147,55 @@ export async function updatePassword(_previous: FormState, formData: FormData): 
   await endRecovery();
   await supabase.auth.signOut({ scope: "global" });
   redirect("/login?status=sandi-diperbarui");
+}
+
+/** Ganti kata sandi dari Pengaturan. Kata sandi lama wajib, agar peminjam perangkat tidak bisa mengambil alih akun. */
+export async function changePassword(_previous: FormState, formData: FormData): Promise<FormState> {
+  const current = readText(formData, "current_password");
+  const password = readText(formData, "new_password");
+
+  const invalid = collectErrors({
+    current_password: validateCurrentPassword(current),
+    new_password: validateNewPassword(password),
+    confirm_password: password === readText(formData, "confirm_password") ? undefined : "Kata sandi belum sama.",
+  });
+  if (invalid) return invalid;
+
+  const user = await requireUser();
+  const supabase = await createSupabaseClient();
+  if (!supabase) return DEMO_STATE;
+
+  const { error: currentError } = await supabase.auth.signInWithPassword({ email: user.email ?? "", password: current });
+  if (currentError) {
+    return currentError.code === "invalid_credentials"
+      ? { status: "error", fieldErrors: { current_password: "Kata sandi saat ini belum cocok." } }
+      : { status: "error", message: getCommonErrorMessage(currentError) };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { status: "error", message: getCommonErrorMessage(error) };
+
+  // Perangkat ini tetap masuk, perangkat lain harus memakai kata sandi baru.
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+  return {
+    status: "success",
+    message: signOutError
+      ? "Kata sandi baru tersimpan, tetapi perangkat lain mungkin masih masuk."
+      : "Kata sandi baru tersimpan. Perangkat lain perlu masuk lagi.",
+  };
+}
+
+/** Untuk pengguna yang masih masuk tetapi lupa kata sandinya. Hanya mengirim ke email akunnya sendiri. */
+export async function sendMyResetLink(): Promise<FormState> {
+  const user = await requireUser();
+  const supabase = await createSupabaseClient();
+  if (!supabase) return DEMO_STATE;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(user.email ?? "", {
+    redirectTo: `${getSiteUrl()}/auth/confirm?alur=reset`,
+  });
+  if (error) return { status: "error", message: getCommonErrorMessage(error) };
+  return { status: "success", message: `Tautan dikirim ke ${user.email}. Periksa juga folder spam.` };
 }
 
 export async function logout() {
