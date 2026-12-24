@@ -289,6 +289,20 @@ select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect((select count = 12 from public.tasbih_counters) and (select count(*) = 1 from public.quran_reading_progress)
   and (select count(*) = 1 from public.quran_bookmarks), 'riwayat ibadah tidak bisa diubah orang lain');
 
+-- Kisah teladan: penanda dan riwayat baca hanya milik pemilik akun, wali pun tidak.
+insert into public.story_progress (story_id, bookmarked_at) values ('sulaiman-dan-semut', now());
+insert into public.story_progress (story_id, read_at) values ('sulaiman-dan-semut', now())
+  on conflict (user_id, story_id) do update set read_at = excluded.read_at;
+select pg_temp.expect((select count(*) = 1 from public.story_progress where read_at is not null and bookmarked_at is not null), 'penanda dan riwayat kisah tidak saling menimpa');
+select pg_temp.expect_error($$insert into public.story_progress (story_id) values ('Bukan Kisah!')$$, 'check constraint');
+select pg_temp.expect_error($$insert into public.story_progress (user_id, story_id) values ('00000000-0000-4000-8000-00000000000c', 'abc')$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.story_progress (story_id) select 'kisah-' || n from generate_series(1, 310) n$$, 'row_limit');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.story_progress), 'wali tidak membaca riwayat kisah anak');
+delete from public.story_progress;
+select pg_temp.login('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect((select count(*) = 1 from public.story_progress), 'riwayat kisah tidak bisa dihapus orang lain');
+
 -- Kelompok usia: anak tidak bisa melewati wali, dan riwayat tidak hilang saat usia berganti.
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select pg_temp.expect_error($$select public.set_my_age_group('adult')$$, 'guardian_required');
@@ -403,6 +417,7 @@ select pg_temp.expect_error($$select public.get_today_missions()$$, 'account_not
 select pg_temp.expect((select count(*) = 0 from public.care_notes), 'Bhakti Care terkunci tanpa wali');
 select pg_temp.expect((select count(*) = 0 from public.journals) and (select count(*) = 0 from public.habits), 'jurnal terkunci tanpa wali');
 select pg_temp.expect((select count(*) = 0 from public.quran_bookmarks), 'penanda terkunci tanpa wali');
+select pg_temp.expect((select count(*) = 0 from public.story_progress), 'riwayat kisah terkunci tanpa wali');
 select pg_temp.expect_error($$insert into public.tasbih_counters (count) values (1)$$, 'row-level security');
 select pg_temp.expect_error($$select public.start_challenge()$$, 'account_not_active');
 
@@ -458,6 +473,7 @@ select pg_temp.expect((select count(*) = 0 from public.initiative_logs where use
   and (select count(*) = 0 from public.tasbih_counters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.parent_letters where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from public.time_capsules where user_id = '00000000-0000-4000-8000-00000000000b')
+  and (select count(*) = 0 from public.story_progress where user_id = '00000000-0000-4000-8000-00000000000b')
   and (select count(*) = 0 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'data terhapus');
 
 rollback;

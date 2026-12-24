@@ -44,6 +44,7 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
 | `quran_reading_progress`, `quran_bookmarks`, `quran_settings` | Posisi bacaan, penanda, dan tampilan Al-Qur'an | Pemilik, wali pun tidak |
 | `tasbih_counters` | Hitungan tasbih terakhir | Pemilik, wali pun tidak |
+| `story_progress` | Penanda dan riwayat baca Kisah teladan | Pemilik, wali pun tidak |
 | `habits`, `habit_logs` | Kebiasaan dan tanda selesainya | Pemilik, wali pun tidak |
 | `journals`, `journal_drafts` | Jurnal dan tulisan yang belum disimpan | Pemilik, wali pun tidak |
 
@@ -108,6 +109,14 @@ Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSE
 - Tasbih menyimpan satu hitungan per akun, tanpa riwayat harian dan tanpa XP, karena jumlah hitungan bukan ukuran ibadah.
 - Audio murottal belum ada karena belum ditemukan rekaman dengan izin yang jelas.
 
+## Kisah teladan
+
+- Kisah (`/stories`) ditulis di `src/features/stories/stories.ts`. Setiap bagian menunjuk ayat atau hadisnya, dan teks aslinya bisa dibuka tepat di bawahnya. Ceritakan hanya yang ada di sumber itu.
+- `ages` membatasi kisah untuk usia tertentu. Batas ini diperiksa di server, dan kisah untuk usia lain diperlakukan seperti tidak ada.
+- Teksnya sudah diperiksa pemilik aplikasi. Teks baru atau yang diubah harus diperiksa lagi (`stories` di `src/features/quran/review.ts`). Selama bernilai `false`, halaman dan tautannya tidak muncul.
+- Ilustrasinya (`StoryScene.tsx`) hanya tempat dan benda. Jangan menggambar tokohnya.
+- Kisah ulama belum ada karena belum ditemukan sumber yang jelas dan boleh dipakai.
+
 ## Bhakti Academy
 
 Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan di database, jadi jangan diganti setelah dipakai.
@@ -132,7 +141,7 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 1. Fondasi | Selesai |
 | 2. Autentikasi dan onboarding | Selesai, kecuali email sendiri (SMTP) dan dokumen hukum |
 | 3. Aplikasi inti | Selesai |
-| 4. Al-Qur'an, doa, zikir, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
+| 4. Al-Qur'an, doa, zikir, kisah teladan, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
 | 5. Kiblat, Hijriah, target tilawah, Ramadan | Belum |
 | 6. Badge, Pohon Bhakti, Academy, ruang keluarga | XP, badge, dan Academy sudah ada, sisanya menyusul |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |

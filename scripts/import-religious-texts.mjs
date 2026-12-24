@@ -23,6 +23,9 @@ const HADITHS = [
   65905, 4716,
 ];
 
+/** Hadis di halaman Kisah teladan. Dipakai di src/features/stories/stories.ts. */
+const STORY_HADITHS = [3436, 3493, 10417, 5911, 3502, 4940, 3753];
+
 /** Pembaca CSV sederhana: tanda kutip ganda membungkus kolom, dan "" berarti satu tanda kutip. */
 function parseCsv(text) {
   const rows = [];
@@ -72,13 +75,16 @@ if (total !== 6236) throw new Error(`Jumlah ayat ${total}, seharusnya 6236`);
 const rows = parseCsv(read("hadith.csv"));
 const header = rows.find(([first]) => first === "id");
 const records = new Map(rows.map((row) => [row[0], Object.fromEntries(header.map((name, index) => [name, row[index]]))]));
-const hadiths = Object.fromEntries(
-  HADITHS.map((id) => {
+const pickHadiths = (ids) => Object.fromEntries(
+  ids.map((id) => {
     const record = records.get(String(id));
     if (!record) throw new Error(`Hadis ${id} tidak ada di berkas sumber`);
     const { hadith_text_ar: arabic, hadith_text: translation, takhrij: source, grade } = record;
     return [id, { arabic, translation, source, grade }];
   }),
 );
-writeFileSync("src/features/dhikr/hadiths.json", `${JSON.stringify(hadiths, null, 1)}\n`);
-console.log(`Selesai: 114 surah, ${total} ayat, ${HADITHS.length} hadis.`);
+const writeHadiths = (feature, ids) =>
+  writeFileSync(`src/features/${feature}/hadiths.json`, `${JSON.stringify(pickHadiths(ids), null, 1)}\n`);
+writeHadiths("dhikr", HADITHS);
+writeHadiths("stories", STORY_HADITHS);
+console.log(`Selesai: 114 surah, ${total} ayat, ${HADITHS.length + STORY_HADITHS.length} hadis.`);

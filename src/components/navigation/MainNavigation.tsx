@@ -10,7 +10,7 @@ import { DomeIcon } from "@/components/brand/DomeIcon";
 const ITEMS = [
   { href: "/dashboard", label: "Beranda", Icon: House, also: ["/doa", "/academy"] },
   { href: "/missions", label: "Misi", Icon: Flag },
-  { href: "/worship", label: "Ibadah", Icon: DomeIcon },
+  { href: "/worship", label: "Ibadah", Icon: DomeIcon, also: ["/stories"] },
   { href: "/family", label: "Keluarga", Icon: UsersRound },
   { href: "/profile", label: "Profil", Icon: UserRound, also: ["/settings", "/journal"] },
 ];
