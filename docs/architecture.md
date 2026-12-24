@@ -31,6 +31,8 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `care_contacts`, `care_notes` | Nomor keluarga dan catatan perhatian | Pemilik |
 | `challenge_runs`, `challenge_days` | 30 Hari Berbakti | Pemilik |
 | `lesson_progress` | Kemajuan Bhakti Academy | Pemilik |
+| `quran_reading_progress`, `quran_bookmarks`, `quran_settings` | Posisi bacaan, penanda, dan tampilan Al-Qur'an | Pemilik, wali pun tidak |
+| `tasbih_counters` | Hitungan tasbih terakhir | Pemilik, wali pun tidak |
 
 XP hanya bisa ditulis oleh fungsi database. Kunci unik `(user_id, source)` membuat XP untuk kegiatan yang sama tidak mungkin tercatat dua kali.
 
@@ -54,6 +56,15 @@ Tantangan maju setelah satu hari diselesaikan, paling banyak satu per tanggal. H
 
 Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSES_REVIEWED` bernilai `false`, pengguna hanya melihat nama surah dan nomor ayat. Ubah menjadi `true` setelah teksnya diperiksa orang yang berwenang. Ketentuan QuranEnc: teks tidak boleh diubah, sumber dan nomor versi harus tampil, dan versi terbaru harus dipakai.
 
+## Al-Qur'an, zikir, dan tasbih
+
+- Teksnya tersimpan di aplikasi: `src/features/quran/data/` (satu berkas per surah) dan `src/features/dhikr/hadiths.json`. Sumber dan ketentuannya ada di [SOURCES.md](../src/features/quran/SOURCES.md).
+- `src/features/quran/review.ts` adalah pintu pemeriksaan. Selama `false`, halaman dan tautannya tidak muncul. Untuk melihat hasilnya di komputer sendiri, jalankan `SHOW_UNREVIEWED_TEXT=1 npm run dev`. Jangan memasang pengaturan ini di Vercel.
+- Posisi bacaan mengikuti ayat yang melewati bagian atas layar, lalu disimpan sesaat setelah pengguna berhenti menggulir (`useReadingPosition.ts`). Membuka surah saja tidak menimpa posisi lama.
+- Pencarian berjalan di server terhadap teks yang sama, tanpa layanan luar.
+- Tasbih menyimpan satu hitungan per akun, tanpa riwayat harian dan tanpa XP, karena jumlah hitungan bukan ukuran ibadah.
+- Audio murottal belum ada karena belum ditemukan rekaman dengan izin yang jelas.
+
 ## Bhakti Academy
 
 Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan di database, jadi jangan diganti setelah dipakai.
@@ -65,7 +76,7 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 1. Fondasi | Selesai |
 | 2. Autentikasi dan onboarding | Selesai, kecuali email sendiri (SMTP) dan dokumen hukum |
 | 3. Aplikasi inti | Selesai |
-| 4. Al-Qur'an, doa, zikir, pengingat salat | Jadwal salat harian dan doa untuk orang tua sudah ada, sisanya menyusul |
-| 5. Kiblat, Hijriah, tilawah, Ramadan | Belum |
+| 4. Al-Qur'an, doa, zikir, pengingat salat | Selesai, kecuali audio murottal dan pemberitahuan waktu salat |
+| 5. Kiblat, Hijriah, target tilawah, Ramadan | Belum |
 | 6. Badge, Pohon Bhakti, Academy, ruang keluarga | XP, badge, dan Academy sudah ada, sisanya menyusul |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |

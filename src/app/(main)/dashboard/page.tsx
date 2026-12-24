@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, ChevronRight, GraduationCap, HandsFolded, HeartHandshake } from "lucide-react";
+import { Bell, BookOpen, CalendarCheck, ChevronRight, CircleDotDashed, Clock, GraduationCap, HandsFolded, HeartHandshake, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,6 +13,7 @@ import { NextPrayerCard } from "@/features/prayer/NextPrayerCard";
 import { PrayerSetupCard } from "@/features/prayer/PrayerSetupCard";
 import { getNextPrayerProps, readPrayerSettings } from "@/features/prayer/view";
 import { requireAccount } from "@/features/profile/account";
+import { isReviewed } from "@/features/quran/review";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -25,10 +26,18 @@ export default async function DashboardPage() {
   const done = missions.filter(({ status }) => status === "completed").length;
   const summary = `${done} dari ${missions.length} misi selesai`;
 
+  const worship = isIslamic && [
+    ...(isReviewed("quran") ? [{ href: "/worship/quran", Icon: BookOpen, label: "Al-Qur’an" }] : []),
+    { href: "/worship", Icon: Clock, label: "Salat" },
+    { href: "/doa", Icon: HandsFolded, label: "Doa" },
+    ...(isReviewed("dhikr") ? [{ href: "/worship/zikir", Icon: Sparkles, label: "Zikir" }] : []),
+  ];
   const shortcuts = [
     { href: "/family/care", Icon: HeartHandshake, label: "Bhakti Care" },
     { href: "/missions/30-hari", Icon: CalendarCheck, label: "30 Hari Berbakti" },
-    { href: "/doa", Icon: isIslamic ? HandsFolded : Bell, label: isIslamic ? "Doa & Pengingat" : "Pengingat" },
+    isIslamic
+      ? { href: "/worship/tasbih", Icon: CircleDotDashed, label: "Tasbih digital" }
+      : { href: "/doa", Icon: Bell, label: "Pengingat" },
     { href: "/academy", Icon: GraduationCap, label: "Bhakti Academy" },
   ];
 
@@ -67,6 +76,21 @@ export default async function DashboardPage() {
               <ChevronRight aria-hidden size={19} />
             </Link>
           </section>
+
+          {worship && (
+            <section aria-labelledby="ibadah-harian">
+              <SectionTitle id="ibadah-harian" className="mb-4">
+                Ibadah harian
+              </SectionTitle>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(132px,1fr))]">
+                {worship.map((shortcut) => (
+                  <li key={shortcut.href}>
+                    <IconTile {...shortcut} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="jelajahi">
             <SectionTitle id="jelajahi" className="mb-4">
