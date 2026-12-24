@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, CircleDotDashed, GraduationCap, HandsFolded, Sparkles } from "lucide-react";
+import { BookMarked, BookOpen, ChevronRight, CircleDotDashed, GraduationCap, HandsFolded, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SproutScene } from "@/components/brand/Illustrations";
@@ -34,6 +34,7 @@ export default async function WorshipPage() {
     ...(hasDhikr ? [{ href: "/worship/zikir", Icon: Sparkles, label: "Zikir" }] : []),
     { href: "/worship/tasbih", Icon: CircleDotDashed, label: "Tasbih" },
     { href: "/academy", Icon: GraduationCap, label: "Belajar" },
+    ...(isReviewed("stories") ? [{ href: "/stories", Icon: BookMarked, label: "Kisah" }] : []),
   ];
 
   return (

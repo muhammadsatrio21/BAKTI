@@ -1,9 +1,11 @@
 "use client";
 
 import { Bookmark, Maximize2, Minimize2, Minus, Plus, Settings2 } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { ToolButton } from "@/components/ui/ToolButton";
+import { useFocusMode } from "@/lib/useFocusMode";
 import { saveQuranSettings, setBookmark } from "./actions";
 import { getJuzStartingAt, type Surah } from "./catalog";
 import { FONT_SIZES, type QuranSettings } from "./settings";
@@ -37,24 +39,9 @@ export function QuranReader({
   const [settings, setSettings] = useState(initialSettings);
   const [bookmarks, setBookmarks] = useState(() => new Set(bookmarked));
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+  const [isFocused, setIsFocused] = useFocusMode();
   const [error, setError] = useState<string>();
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  // Mode fokus menyembunyikan navigasi lewat aturan `data-reading` di globals.css.
-  useEffect(() => {
-    if (!isFocused) return;
-    const page = document.documentElement;
-    page.dataset.reading = "focus";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsFocused(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      delete page.dataset.reading;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isFocused]);
 
   /** Mengubah tampilan tanpa kehilangan ayat yang sedang dibaca. */
   function keepPosition(change: () => void) {
@@ -259,32 +246,6 @@ const AyahItem = memo(function AyahItem({
     </li>
   );
 });
-
-type ToolButtonProps = {
-  label: string;
-  isPressed?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-};
-
-function ToolButton({ label, isPressed, disabled, onClick, children }: ToolButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={isPressed}
-      disabled={disabled}
-      onClick={onClick}
-      className={`grid size-11 shrink-0 place-items-center rounded-input text-link hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 ${
-        isPressed ? "bg-primary-soft" : ""
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
 
 function JumpToAyah({ count, onJump }: { count: number; onJump: (ayah: number) => void }) {
   return (

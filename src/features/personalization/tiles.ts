@@ -1,6 +1,7 @@
 import {
   Bell,
   BookHeart,
+  BookMarked,
   BookOpen,
   CalendarCheck,
   CircleDotDashed,
@@ -25,6 +26,7 @@ const TILES: Record<TileId, IconTileProps> = {
   tasbih: { href: "/worship/tasbih", Icon: CircleDotDashed, label: "Tasbih" },
   worship: { href: "/worship", Icon: DomeIcon, label: "Ibadah" },
   adab: { href: "/academy?kategori=adab#pelajaran", Icon: BookHeart, label: "Belajar adab" },
+  stories: { href: "/stories", Icon: BookMarked, label: "Kisah teladan" },
   academy: { href: "/academy", Icon: GraduationCap, label: "Belajar" },
   care: { href: "/family/care", Icon: HeartHandshake, label: "Bhakti Care" },
   challenge: { href: "/missions/30-hari", Icon: CalendarCheck, label: "30 Hari" },
@@ -35,7 +37,6 @@ const TILES: Record<TileId, IconTileProps> = {
 };
 
 /** Teks agama yang belum diperiksa tidak punya halaman, jadi pintasannya juga tidak muncul. */
-const isAvailable = (id: TileId) =>
-  id === "quran" ? isReviewed("quran") : id === "dhikr" ? isReviewed("dhikr") : true;
+const isAvailable = (id: TileId) => (id === "quran" || id === "dhikr" || id === "stories" ? isReviewed(id) : true);
 
 export const getTiles = (ids: TileId[]) => ids.filter(isAvailable).map((id) => TILES[id]);

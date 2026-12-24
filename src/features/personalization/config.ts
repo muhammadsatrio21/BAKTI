@@ -7,7 +7,7 @@ import type { AgeGroup, ContentPreference, FamilyContext, Goal, Motion, TextSize
  */
 
 export type DashboardSection =
-  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore" | "habits" | "journal";
+  "prayer" | "missions" | "tiles" | "family" | "journey" | "challenge" | "initiative" | "week" | "explore" | "habits" | "journal" | "story";
 
 export type TileId =
   | "quran"
@@ -17,6 +17,7 @@ export type TileId =
   | "tasbih"
   | "worship"
   | "adab"
+  | "stories"
   | "academy"
   | "care"
   | "challenge"
@@ -50,7 +51,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     greeting: "Yuk, berbuat baik hari ini!",
     dashboard: { main: ["missions", "tiles"], side: ["journey", "habits", "initiative", "week"] },
     tiles: {
-      islamic: ["adab", "prayers", "quran", "worship", "family"],
+      islamic: ["adab", "stories", "prayers", "quran", "worship", "family"],
       universal: ["adab", "challenge", "family"],
     },
     isLarge: true,
@@ -62,7 +63,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   teen: {
     greeting: "Satu kebaikan kecil hari ini sudah berarti.",
-    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "habits", "journal", "initiative", "week"] },
+    dashboard: { main: ["prayer", "missions", "tiles"], side: ["challenge", "journey", "habits", "journal", "story", "initiative", "week"] },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
       universal: ["academy", "care", "reminders", "initiative"],
@@ -78,7 +79,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     greeting: "Tumbuh dalam kebaikan.",
     dashboard: {
       main: ["prayer", "missions", "tiles", "family"],
-      side: ["journey", "habits", "journal", "initiative", "week", "explore"],
+      side: ["journey", "habits", "journal", "story", "initiative", "week", "explore"],
     },
     tiles: {
       islamic: ["quran", "prayers", "dhikr", "tasbih"],
@@ -93,7 +94,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
   },
   senior: {
     greeting: "Semoga harimu tenang.",
-    dashboard: { main: ["prayer", "tiles", "missions"], side: ["initiative", "journey"] },
+    dashboard: { main: ["prayer", "tiles", "missions"], side: ["story", "initiative", "journey"] },
     tiles: {
       islamic: ["quran", "parentPrayers", "tasbih", "contacts"],
       universal: ["contacts", "reminders", "academy", "initiative"],
@@ -120,7 +121,8 @@ export function getDashboard({ ageGroup, content, goals }: DashboardOptions): Ag
     main: isUniversal ? main.map((section) => (section === "prayer" ? "journey" : section)) : main,
     side: [
       ...(wantsChallenge ? (["challenge"] as const) : []),
-      ...side.filter((section) => !(isUniversal && hasPrayer && section === "journey")),
+      // Kisah teladan bersumber dari Al-Qur'an dan hadis, jadi hanya untuk konten Islami.
+      ...side.filter((section) => !(isUniversal && (section === "story" || (hasPrayer && section === "journey")))),
     ],
   };
 }

@@ -1,6 +1,6 @@
 # Sumber teks agama
 
-Teks di folder `data/` dan `../dhikr/hadiths.json` disalin oleh `scripts/import-religious-texts.mjs`. Jangan mengubahnya dengan tangan. `tests/quran.test.ts` gagal jika satu huruf saja berubah.
+Teks di folder `data/`, `../dhikr/hadiths.json`, dan `../stories/hadiths.json` disalin oleh `scripts/import-religious-texts.mjs`. Jangan mengubahnya dengan tangan. `tests/quran.test.ts` dan `tests/stories.test.ts` gagal jika satu huruf saja berubah.
 
 ## Teks Arab
 
@@ -19,7 +19,7 @@ Check for updates: https://quranenc.com/check/indonesian_affairs/v1.0.1-csv.1
 PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
 ```
 
-## Hadis di halaman Zikir
+## Hadis di halaman Zikir dan Kisah teladan
 
 ```text
 Translated Prophetic Hadiths

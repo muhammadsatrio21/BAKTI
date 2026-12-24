@@ -7,6 +7,7 @@ const COLUMNS: Record<number, string> = {
   4: "grid-cols-4",
   // Di HP: tiga kartu di atas, dua di bawah.
   5: "grid-cols-6 *:col-span-2 [&>:nth-child(n+4)]:col-span-3 md:grid-cols-5 md:*:col-span-1 md:[&>:nth-child(n+4)]:col-span-1",
+  6: "grid-cols-3 md:grid-cols-6",
 };
 
 type TileGridProps = {
@@ -21,6 +22,7 @@ const LARGE_COLUMNS: Record<number, string> = {
   3: "grid-cols-3",
   4: "grid-cols-2",
   5: "grid-cols-6 *:col-span-2 [&>:nth-child(n+4)]:col-span-3",
+  6: "grid-cols-3",
 };
 
 /** Deretan pintasan bergambar ikon, dipakai di Beranda dan Ibadah. */
