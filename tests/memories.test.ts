@@ -89,3 +89,8 @@ test("unduhan memuat tanggal, kategori, dan isi", () => {
   assert.match(text, /12 September 2024, Catatan, Nasihat/);
   assert.match(text, /Saling menjaga/);
 });
+
+test("berkas suara: pesan suara WhatsApp dikenali sebagai OGG", () => {
+  for (const type of ["audio/ogg", "audio/opus", "application/ogg"]) assert.equal(AUDIO_TYPES[type], "audio/ogg");
+  assert.equal(AUDIO_TYPES["video/mp4"], undefined);
+});

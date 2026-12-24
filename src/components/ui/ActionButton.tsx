@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
+import { tryAction } from "@/lib/tryAction";
 import { Button } from "./Button";
 import { FormAlert } from "./FormAlert";
 
@@ -23,7 +24,7 @@ export function ActionButton({ action, variant = "secondary", label, children }:
         variant={variant}
         aria-label={label}
         isLoading={isPending}
-        onClick={() => startTransition(async () => setError((await action()).error))}
+        onClick={() => startTransition(async () => setError((await tryAction(action)).error))}
       >
         {children}
       </Button>

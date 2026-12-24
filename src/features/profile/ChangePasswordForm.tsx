@@ -8,7 +8,10 @@ import { FormAlert } from "@/components/ui/FormAlert";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { PasswordStrength } from "@/components/ui/PasswordStrength";
 import { changePassword, sendMyResetLink } from "@/lib/auth/actions";
+import { tryFormAction } from "@/lib/tryAction";
 import { validateCurrentPassword, validateNewPassword } from "@/lib/validations/auth";
+
+const sendReset = tryFormAction(sendMyResetLink);
 
 export function ChangePasswordForm() {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +37,7 @@ function OpenForm({ onClose }: { onClose: () => void }) {
       confirm_password: (value, all) => (value === all.new_password ? undefined : "Kata sandi belum sama."),
     },
   });
-  const [resetState, sendReset, isSending] = useActionState(sendMyResetLink, { status: "idle" });
+  const [resetState, sendAction, isSending] = useActionState(sendReset, { status: "idle" });
 
   if (state.status === "success") return <FormAlert tone="success">{state.message}</FormAlert>;
 
@@ -63,7 +66,7 @@ function OpenForm({ onClose }: { onClose: () => void }) {
         </div>
       </form>
 
-      <form action={sendReset} className="mt-3">
+      <form action={sendAction} className="mt-3">
         <button
           type="submit"
           disabled={isSending}

@@ -39,5 +39,19 @@ export function useAutosave(value: string, save: (value: string) => Promise<{ er
     return () => clearTimeout(timer);
   }, [saveNow, isEnabled]);
 
+  // Ketikan terakhir tetap dikirim saat halaman ditinggalkan atau aplikasi disembunyikan.
+  const flush = useRef<() => void>(undefined);
+  useEffect(() => {
+    flush.current = () => isEnabled && void saveNow();
+  }, [saveNow, isEnabled]);
+  useEffect(() => {
+    const onHide = () => document.visibilityState === "hidden" && flush.current?.();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flush.current?.();
+    };
+  }, []);
+
   return { status, error, saveNow };
 }

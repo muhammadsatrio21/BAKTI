@@ -3,6 +3,7 @@
 import { AlarmClock } from "lucide-react";
 import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { cancelSnooze, snoozeReminder } from "./actions";
 import { SNOOZES } from "./config";
 
@@ -19,7 +20,7 @@ export function SnoozeControl({ id, day, title, isSnoozed }: SnoozeControlProps)
 
   function run(action: () => Promise<{ error?: string }>) {
     startTransition(async () => {
-      const result = await action();
+      const result = await tryAction(action);
       setError(result.error);
       if (!result.error) setIsOpen(false);
     });

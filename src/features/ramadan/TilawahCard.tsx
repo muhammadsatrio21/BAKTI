@@ -5,6 +5,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { tryAction } from "@/lib/tryAction";
 import { setRamadanLog } from "./actions";
 import { PAGES_PER_JUZ, PAGES_PER_LOG_MAX } from "./config";
 
@@ -22,7 +23,7 @@ export function TilawahCard({ year, day, pages: savedPages, target, total }: Til
     const next = Math.min(PAGES_PER_LOG_MAX, Math.max(0, pages + amount));
     startTransition(async () => {
       setPages(next);
-      setError((await setRamadanLog(year, day, "tilawah", next)).error);
+      setError((await tryAction(() => setRamadanLog(year, day, "tilawah", next))).error);
     });
   }
 

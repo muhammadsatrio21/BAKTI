@@ -4,6 +4,7 @@ import { Check, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setMissionDone } from "./actions";
 import { CATEGORY_ICONS } from "./categoryIcons";
 import type { Mission } from "./data";
@@ -59,7 +60,7 @@ function MissionItem({ mission, variant, isLarge, showXp, onError }: MissionItem
     setHasJustFinished(next);
     startTransition(async () => {
       setIsDone(next);
-      const result = await setMissionDone(mission.id, next);
+      const result = await tryAction(() => setMissionDone(mission.id, next));
       onError(result.error);
     });
   }

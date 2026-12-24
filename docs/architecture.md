@@ -187,6 +187,14 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 - Halaman bacaan dan formulir memakai `max-w-reading`, dengan `isNarrow` di `PageHeader` agar judulnya sejajar.
 - `TileGrid` menyusun deretan pintasan. Menu utama dan halaman yang ikut menyalakannya diatur di `ITEMS` pada `MainNavigation.tsx`.
 
+## Saat sinyal terputus
+
+- Setiap tombol dan formulir memanggil aksi server lewat `tryAction` atau `useAuthForm` (`src/lib/tryAction.ts`).
+  Jika sinyal putus, muncul pesan di dekat tombol. Tanpa itu seluruh halaman diganti layar kesalahan.
+- Jurnal, surat, dan kapsul waktu menyimpan sendiri, termasuk saat halaman ditinggalkan atau aplikasi disembunyikan.
+- Notifikasi HP terikat pada sesi masuk. Untuk memeriksa ulang kata sandi pakai `checkPassword`
+  (`src/lib/auth/supabase.ts`), jangan `signInWithPassword`, supaya sesinya tidak berganti.
+
 ## Tahap pengembangan
 
 | Tahap | Status |

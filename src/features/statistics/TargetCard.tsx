@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SelectInput } from "@/components/ui/SelectInput";
+import { tryAction } from "@/lib/tryAction";
 import { setWeeklyTarget } from "./actions";
 
 const OPTIONS = [
@@ -21,7 +22,7 @@ export function TargetCard({ target, activeDays }: { target: number | null; acti
   function change(next: number) {
     startTransition(async () => {
       setValue(next);
-      setError((await setWeeklyTarget(next)).error);
+      setError((await tryAction(() => setWeeklyTarget(next))).error);
     });
   }
 

@@ -10,6 +10,7 @@ import { updateRamadanTimes } from "@/features/ramadan/reminders";
 import type { FormState } from "@/lib/auth/actions";
 import { getCommonErrorMessage } from "@/lib/auth/messages";
 import { requireUser } from "@/lib/auth/session";
+import { checkPassword } from "@/lib/auth/supabase";
 import { getDatabaseErrorMessage } from "@/lib/database/errors";
 import { collectErrors, readText } from "@/lib/forms";
 import { getAccount, requireAccount, requireDatabase } from "./account";
@@ -212,7 +213,7 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
   const user = await requireUser();
   const supabase = await requireDatabase();
 
-  const { error: passwordError } = await supabase.auth.signInWithPassword({ email: user.email ?? "", password });
+  const passwordError = await checkPassword(user.email ?? "", password);
   if (passwordError) {
     return passwordError.code === "invalid_credentials"
       ? { status: "error", fieldErrors: { delete_password: "Kata sandi belum cocok." } }

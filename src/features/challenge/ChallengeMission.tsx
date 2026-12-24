@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { CATEGORY_ICONS } from "@/features/missions/categoryIcons";
+import { tryAction } from "@/lib/tryAction";
 import { completeChallengeDay, startChallenge, swapChallengeMission } from "./actions";
 import type { ChallengeDay } from "./data";
 
@@ -16,7 +17,7 @@ function useServerAction() {
   const [isPending, startTransition] = useTransition();
   const run = (action: () => Promise<Result>) =>
     startTransition(async () => {
-      setError((await action()).error);
+      setError((await tryAction(action)).error);
     });
   return { error, isPending, run };
 }

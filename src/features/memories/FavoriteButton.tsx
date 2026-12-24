@@ -2,6 +2,7 @@
 
 import { Heart } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
+import { tryAction } from "@/lib/tryAction";
 import { setFavorite } from "./actions";
 
 type FavoriteButtonProps = { id: string; title: string; isFavorite: boolean };
@@ -14,7 +15,7 @@ export function FavoriteButton({ id, title, isFavorite }: FavoriteButtonProps) {
   const toggle = () =>
     startTransition(async () => {
       setCurrent(!current);
-      await setFavorite(id, !current);
+      await tryAction(() => setFavorite(id, !current));
     });
 
   return (

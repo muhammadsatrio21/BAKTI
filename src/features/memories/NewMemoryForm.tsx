@@ -168,7 +168,7 @@ export function NewMemoryForm({ today, initialKind, canStoreMedia, isChild }: Ne
             <label className={PICK}>
               <input
                 type="file"
-                accept={kind === "foto" ? "image/*" : "audio/*,.m4a,.mp3,.ogg"}
+                accept={kind === "foto" ? "image/*" : "audio/*,.m4a,.mp3,.ogg,.opus"}
                 onChange={pick}
                 disabled={isSaving || isPreparing}
                 aria-describedby="media-info"

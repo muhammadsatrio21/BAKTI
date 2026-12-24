@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { tryAction } from "@/lib/tryAction";
 import { Button } from "./Button";
 import { FormAlert } from "./FormAlert";
 
@@ -20,7 +21,7 @@ export function ConfirmAction({ label, question, confirmLabel, action }: Confirm
 
   function confirm() {
     startTransition(async () => {
-      const result = await action();
+      const result = await tryAction(action);
       setError(result.error);
       if (!result.error) setIsOpen(false);
     });

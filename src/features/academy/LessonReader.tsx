@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { tryAction } from "@/lib/tryAction";
 import { saveLessonStep } from "./actions";
 
 type LessonReaderProps = {
@@ -32,7 +33,7 @@ export function LessonReader({ lessonId, steps, initialStep }: LessonReaderProps
   function advance() {
     const next = isLast ? step : step + 1;
     startTransition(async () => {
-      const result = await saveLessonStep(lessonId, next, isLast);
+      const result = await tryAction(() => saveLessonStep(lessonId, next, isLast));
       setError(result.error);
       if (result.error) return;
       if (isLast) setIsFinished(true);

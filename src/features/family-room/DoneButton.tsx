@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setActivityDone } from "./actions";
 
 export function DoneButton({ id, title, isDone }: { id: string; title: string; isDone: boolean }) {
@@ -13,7 +14,7 @@ export function DoneButton({ id, title, isDone }: { id: string; title: string; i
   function toggle() {
     startTransition(async () => {
       setDone(!done);
-      setError((await setActivityDone(id, !done)).error);
+      setError((await tryAction(() => setActivityDone(id, !done))).error);
     });
   }
 

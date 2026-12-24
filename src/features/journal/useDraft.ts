@@ -34,5 +34,22 @@ export function useDraft(body: string, isEnabled: boolean) {
     return () => clearTimeout(timer);
   }, [save]);
 
+  // Ketikan terakhir tetap dikirim saat halaman ditinggalkan atau aplikasi disembunyikan.
+  const flush = useRef<() => void>(undefined);
+  const wasSent = useRef(false);
+  useEffect(() => {
+    flush.current = save;
+    if (!isEnabled) wasSent.current = true;
+  }, [save, isEnabled]);
+  useEffect(() => {
+    const onHide = () => document.visibilityState === "hidden" && flush.current?.();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      // Jurnal yang baru dikirim sudah tersimpan, jadi drafnya tidak boleh muncul lagi.
+      if (!wasSent.current) flush.current?.();
+    };
+  }, []);
+
   return { status, saveNow: save };
 }

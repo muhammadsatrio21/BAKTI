@@ -9,6 +9,7 @@ import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TextInput } from "@/components/ui/TextInput";
+import { tryAction } from "@/lib/tryAction";
 import { addGoal, changeGoalProgress, deleteGoal } from "./actions";
 import { validateTarget, validateTitle } from "./config";
 import type { Goal } from "./data";
@@ -41,7 +42,7 @@ export function GoalCard({ goal, canDelete }: { goal: Goal; canDelete: boolean }
   function change(amount: 1 | -1) {
     startTransition(async () => {
       setProgress(progress + amount);
-      setError((await changeGoalProgress(goal.id, amount)).error);
+      setError((await tryAction(() => changeGoalProgress(goal.id, amount))).error);
     });
   }
 

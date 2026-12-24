@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setMissionDone, swapMission, type ActionResult } from "./actions";
 
 export function MissionDetailActions({ id, isDone, xp }: { id: string; isDone: boolean; xp: number }) {
@@ -14,7 +15,7 @@ export function MissionDetailActions({ id, isDone, xp }: { id: string; isDone: b
   function run(name: "done" | "swap", action: () => Promise<ActionResult>) {
     setRunning(name);
     startTransition(async () => {
-      const result = await action();
+      const result = await tryAction(action);
       setError(result?.error);
     });
   }

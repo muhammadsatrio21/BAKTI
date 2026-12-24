@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { tryAction } from "@/lib/tryAction";
 import { setChildPermission } from "./actions";
 
 const TEXT = {
@@ -31,7 +32,7 @@ export function ChildPermission({ childId, name, permission, isAllowed }: ChildP
   const toggle = () =>
     startTransition(async () => {
       setCurrent(!current);
-      setError((await setChildPermission(childId, permission, !current)).error);
+      setError((await tryAction(() => setChildPermission(childId, permission, !current))).error);
     });
 
   return (

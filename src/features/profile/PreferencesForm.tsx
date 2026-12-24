@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { CheckboxCards } from "@/components/ui/CheckboxCards";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { SelectInput } from "@/components/ui/SelectInput";
+import { tryFormAction } from "@/lib/tryAction";
 import { savePreferences } from "./actions";
 import {
   GOALS,
@@ -26,6 +27,8 @@ type PreferencesFormProps = {
   initial: { mode: Mode; goals: readonly Goal[] };
 };
 
+const skip = tryFormAction(savePreferences);
+
 /** Peran dan tujuan. Keduanya opsional. */
 export function PreferencesForm({ source, ageGroup, content, initial }: PreferencesFormProps) {
   const { state, isPending, formProps, field } = useAuthForm({
@@ -33,7 +36,7 @@ export function PreferencesForm({ source, ageGroup, content, initial }: Preferen
     initialValues: { mode: initial.mode as string },
     validators: { mode: requireOption(MODES, "Pilih peran.") },
   });
-  const [, skipAction, isSkipping] = useActionState(savePreferences, { status: "idle" });
+  const [skipState, skipAction, isSkipping] = useActionState(skip, { status: "idle" });
   const isOnboarding = source === "onboarding";
 
   const modes = (Object.keys(MODES) as Mode[])
@@ -66,6 +69,7 @@ export function PreferencesForm({ source, ageGroup, content, initial }: Preferen
         <form action={skipAction} className="mt-3">
           <input type="hidden" name="source" value={source} />
           <input type="hidden" name="skip" value="1" />
+          <FormStatus state={skipState} />
           <Button type="submit" variant="secondary" isLoading={isSkipping} disabled={isPending} loadingText="Melewati">
             Lewati
           </Button>

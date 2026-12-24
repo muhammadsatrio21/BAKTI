@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
+import { tryAction } from "@/lib/tryAction";
 import { setReminderLogged } from "./actions";
 
 type LogButtonProps = { id: string; day: string; title: string; label: string; isLogged: boolean };
@@ -16,7 +17,7 @@ export function LogButton({ id, day, title, label, isLogged }: LogButtonProps) {
     const next = !done;
     startTransition(async () => {
       setDone(next);
-      setError((await setReminderLogged(id, day, next)).error);
+      setError((await tryAction(() => setReminderLogged(id, day, next))).error);
     });
   }
 
