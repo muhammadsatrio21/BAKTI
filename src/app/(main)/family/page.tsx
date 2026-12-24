@@ -18,32 +18,38 @@ export default async function FamilyPage() {
   return (
     <>
       <PageHeader title="Keluarga" subtitle="Bertumbuh bersama, saling menguatkan." />
-      <div className="mb-8 max-w-2xl">
-        <LinkRow
-          href="/family/care"
-          Icon={HeartHandshake}
-          label="Bhakti Care"
-          description="Pengingat, kunjungan, dan catatan untuk orang tua"
-        />
-      </div>
       {profile.age_group === "adult" ? <GuardianView /> : <ChildView />}
     </>
+  );
+}
+
+function CareLink() {
+  return (
+    <LinkRow
+      href="/family/care"
+      Icon={HeartHandshake}
+      label="Bhakti Care"
+      description="Pengingat, kunjungan, dan catatan untuk orang tua"
+    />
   );
 }
 
 async function ChildView() {
   const guardianName = await getMyGuardianName();
   return (
-    <Card className="max-w-2xl">
-      <h2 className="font-heading text-lg font-semibold break-words">Kamu didampingi {guardianName}</h2>
-      <p className="mt-2">Yang bisa dilihat walimu:</p>
-      <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-link">
-        <li>Jumlah misi yang selesai hari ini.</li>
-        <li>Jumlah hari aktifmu selama tujuh hari terakhir.</li>
-        <li>Catatan kebaikan yang kamu pilih untuk dibagikan.</li>
-      </ul>
-      <p className="mt-3 text-muted">Judul misi dan catatan lainnya tetap pribadi.</p>
-    </Card>
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6 xl:gap-8">
+      <CareLink />
+      <Card>
+        <h2 className="font-heading text-lg font-semibold break-words">Kamu didampingi {guardianName}</h2>
+        <p className="mt-2">Yang bisa dilihat walimu:</p>
+        <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-link">
+          <li>Jumlah misi yang selesai hari ini.</li>
+          <li>Jumlah hari aktifmu selama tujuh hari terakhir.</li>
+          <li>Catatan kebaikan yang kamu pilih untuk dibagikan.</li>
+        </ul>
+        <p className="mt-3 text-muted">Judul misi dan catatan lainnya tetap pribadi.</p>
+      </Card>
+    </div>
   );
 }
 
@@ -53,8 +59,9 @@ async function GuardianView() {
   const names = new Map(children.map(({ child_id, child_name }) => [child_id, child_name]));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="space-y-8">
+    <div className="page-split lg:items-start">
+      <div className="space-y-7">
+        <CareLink />
         <section aria-labelledby="anak">
           <SectionTitle id="anak" className="mb-4">
             Anak yang kamu dampingi

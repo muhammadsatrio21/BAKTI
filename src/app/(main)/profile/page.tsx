@@ -32,11 +32,11 @@ export default async function ProfilePage() {
           <JourneyCard totalXp={journey.total_xp} />
           <Link
             href="/settings"
-            className="flex min-h-16 items-center gap-4 rounded-card border border-line bg-surface px-4 font-semibold shadow-card transition-colors hover:border-input-line"
+            className="card-link flex min-h-16 items-center gap-4 rounded-card border border-line bg-surface px-4 font-semibold shadow-card"
           >
             <Settings aria-hidden size={24} strokeWidth={1.6} className="text-link" />
             <span className="flex-1">Pengaturan</span>
-            <ChevronRight aria-hidden size={21} className="text-link" />
+            <ChevronRight aria-hidden size={21} className="nudge text-link" />
           </Link>
         </div>
 

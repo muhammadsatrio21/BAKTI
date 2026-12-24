@@ -20,12 +20,18 @@ type QuranReaderProps = {
 };
 
 /** Menunggu tampilan baru selesai digambar, karena tinggi ayatnya bisa berubah. */
-const scrollAfterRender = (ayah: number) =>
-  requestAnimationFrame(() => requestAnimationFrame(() => scrollToAyah(ayah)));
+const scrollAfterRender = (ayah: number) => requestAnimationFrame(() => requestAnimationFrame(() => scrollToAyah(ayah)));
 
 const OFFLINE = "Belum bisa menyimpan. Periksa koneksi internetmu, lalu coba lagi.";
 
-export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: initialSettings, lastAyah: savedAyah }: QuranReaderProps) {
+export function QuranReader({
+  surah,
+  basmalah,
+  ayahs,
+  bookmarked,
+  settings: initialSettings,
+  lastAyah: savedAyah,
+}: QuranReaderProps) {
   const position = useReadingPosition(surah.number, ayahs.length, savedAyah);
   const { lastAyah } = position;
   const [settings, setSettings] = useState(initialSettings);
@@ -90,7 +96,7 @@ export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: init
     <div>
       <div
         id={TOOLBAR_ID}
-        className="sticky top-0 z-10 -mx-5 border-b border-line bg-bg px-5 pt-[env(safe-area-inset-top)] sm:-mx-8 sm:px-8 xl:mx-0 xl:px-0"
+        className="sticky top-0 z-10 -mx-(--gutter) border-b border-line bg-bg px-(--gutter) pt-[env(safe-area-inset-top)] xl:mx-0 xl:px-0"
       >
         <div className="flex min-h-14 items-center gap-1">
           <p className="min-w-0 flex-1 leading-tight">
@@ -102,11 +108,7 @@ export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: init
           <ToolButton label="Tampilan bacaan" isPressed={isPanelOpen} onClick={() => setIsPanelOpen(!isPanelOpen)}>
             <Settings2 aria-hidden size={22} strokeWidth={1.7} />
           </ToolButton>
-          <ToolButton
-            label="Mode fokus"
-            isPressed={isFocused}
-            onClick={() => keepPosition(() => setIsFocused(!isFocused))}
-          >
+          <ToolButton label="Mode fokus" isPressed={isFocused} onClick={() => keepPosition(() => setIsFocused(!isFocused))}>
             {isFocused ? (
               <Minimize2 aria-hidden size={21} strokeWidth={1.7} />
             ) : (

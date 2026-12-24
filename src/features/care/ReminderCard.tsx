@@ -57,7 +57,7 @@ export function ReminderCard({ reminder, day, isLogged, canLog }: ReminderCardPr
 export function TimePill({ time, className = "" }: { time: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-gold/45 px-3 py-0.5 text-[15px] tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-gold/35 px-3 py-0.5 text-[15px] tabular-nums ${className}`}
     >
       <Clock aria-hidden size={16} />
       {formatTime(time)}

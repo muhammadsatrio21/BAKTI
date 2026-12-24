@@ -18,8 +18,8 @@ export default async function DhikrCategoryPage({ params }: PageProps<"/worship/
   const { title, description, items } = DHIKR_CATEGORIES[category];
   return (
     <>
-      <PageHeader title={title} subtitle={`${description}.`} back={{ href: "/worship/zikir", label: "Zikir" }} />
-      <div className="max-w-2xl space-y-5">
+      <PageHeader isNarrow title={title} subtitle={`${description}.`} back={{ href: "/worship/zikir", label: "Zikir" }} />
+      <div className="mx-auto max-w-reading space-y-5">
         {items.map((item) => (
           <DhikrCard key={item.hadith} {...item} />
         ))}

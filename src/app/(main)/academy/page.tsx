@@ -31,13 +31,13 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
 
   const progress = await getLessonProgress();
   const progressById = new Map(progress.map((item) => [item.lesson_id, item]));
-  const currentId = progress.find(({ lesson_id, completed_at }) => !completed_at && Object.hasOwn(LESSONS, lesson_id))?.lesson_id;
+  const currentId = progress.find(
+    ({ lesson_id, completed_at }) => !completed_at && Object.hasOwn(LESSONS, lesson_id),
+  )?.lesson_id;
 
   const suggested = FIRST_LESSON[preferences.family_context];
   const startId =
-    currentId ??
-    [suggested, ...Object.keys(LESSONS)].find((id) => !progressById.get(id)?.completed_at) ??
-    suggested;
+    currentId ?? [suggested, ...Object.keys(LESSONS)].find((id) => !progressById.get(id)?.completed_at) ?? suggested;
   const lessons = Object.entries(LESSONS).filter(([, lesson]) => !category || lesson.category === category);
 
   return (
@@ -46,10 +46,12 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="space-y-8">
           <HeroScene image={SCENES.companion}>
-            <h2 className="font-heading text-[22px] leading-tight font-semibold max-[359px]:text-lg sm:text-3xl">Belajar mendampingi orang tua</h2>
+            <h2 className="font-heading text-xl leading-tight font-semibold @max-[250px]:text-base @md:text-[30px]">
+              Belajar mendampingi orang tua
+            </h2>
             <Link
               href={`/academy/${startId}`}
-              className="mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-button bg-gold px-4 whitespace-nowrap font-heading font-semibold text-on-gold"
+              className="mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-button bg-gold px-4 whitespace-nowrap font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
             >
               {currentId ? "Lanjutkan" : "Mulai belajar"}
               <ChevronRight aria-hidden size={19} />
@@ -76,7 +78,7 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
               </SectionTitle>
               <Link
                 href={`/academy/${currentId}`}
-                className="flex items-center gap-4 rounded-card border border-line bg-primary-soft p-4 shadow-card transition-colors hover:border-input-line"
+                className="card-link flex items-center gap-4 rounded-card border border-line bg-primary-soft p-4 shadow-card"
               >
                 <BooksSprout className="w-24 shrink-0" />
                 <span className="min-w-0 flex-1">
@@ -92,7 +94,7 @@ export default async function AcademyPage({ searchParams }: PageProps<"/academy"
                     </span>
                   </span>
                 </span>
-                <ChevronRight aria-hidden size={21} className="shrink-0 text-link" />
+                <ChevronRight aria-hidden size={21} className="nudge shrink-0 text-link" />
               </Link>
             </section>
           )}

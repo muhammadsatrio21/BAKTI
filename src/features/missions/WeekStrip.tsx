@@ -12,9 +12,9 @@ export function WeekStrip({ today, activeDates }: { today: string; activeDates: 
       {days.map((day) => {
         const isActive = activeDates.includes(day);
         return (
-          <li key={day} className="flex flex-col items-center gap-1.5">
+          <li key={day} className="flex min-w-0 flex-col items-center gap-1.5">
             <span
-              className={`grid size-9 place-items-center rounded-full border ${
+              className={`grid aspect-square w-full max-w-10 place-items-center rounded-full border ${
                 isActive ? "border-action bg-action text-on-action" : "border-line bg-surface-2"
               }`}
             >

@@ -83,6 +83,19 @@ Semua ayat ada di `src/features/doa/verses.ts`, beserta sumbernya. Selama `VERSE
 
 Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan di database, jadi jangan diganti setelah dipakai.
 
+## Tata letak dan ukuran layar
+
+| Lebar layar | Navigasi | Isi halaman |
+|---|---|---|
+| Di bawah 768px (HP) | Bilah bawah | Satu kolom |
+| 768 sampai 1023px (tablet) | Sidebar ringkas, ikon dan nama | Satu kolom yang lebih lega |
+| 1024px ke atas (desktop) | Sidebar lengkap | Dua kolom, lebar isi paling banyak 1280px |
+
+- Jarak tepi halaman diatur satu kali lewat `--gutter` di `src/styles/tokens.css`.
+- Kelas `page-split` (dua kolom) dan `card-link` (kartu yang bisa ditekan) ada di `src/app/globals.css`, bersama semua animasi. Animasi otomatis dimatikan untuk pengguna yang mengurangi gerakan di perangkatnya.
+- Halaman bacaan dan formulir memakai `max-w-reading`, dengan `isNarrow` di `PageHeader` agar judulnya sejajar.
+- `TileGrid` menyusun deretan pintasan. Menu utama dan halaman yang ikut menyalakannya diatur di `ITEMS` pada `MainNavigation.tsx`.
+
 ## Tahap pengembangan
 
 | Tahap | Status |

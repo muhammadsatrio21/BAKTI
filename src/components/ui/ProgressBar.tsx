@@ -12,7 +12,7 @@ export function ProgressBar({ percent, label, tone = "default", className = "" }
       className={`h-3 overflow-hidden rounded-full ${tone === "hero" ? "bg-white/25" : "bg-sage/45"} ${className}`}
     >
       <div
-        className={`h-full rounded-full transition-[width] duration-500 ${tone === "hero" ? "bg-gold" : "bg-action"}`}
+        className={`h-full animate-fill rounded-full transition-[width] duration-500 ease-(--ease-calm) ${tone === "hero" ? "bg-gold" : "bg-action"}`}
         style={{ width: `${value}%` }}
       />
     </div>

@@ -29,24 +29,25 @@ export function NextPrayerCard({ prayers, city, now: initialNow, href }: NextPra
   const router = useRouter();
   const [now, setNow] = useState(initialNow);
   const next = prayers.find(({ timestamp }) => timestamp > now);
-  const hasNext = next !== undefined;
+  const nextTimestamp = next?.timestamp;
+  const initialTimestamp = prayers.find(({ timestamp }) => timestamp > initialNow)?.timestamp;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Daftar habis jika halaman dibiarkan terbuka lebih dari sehari.
+  // Waktu salat berganti: halaman diperbarui, supaya baris yang ditandai di jadwal ikut berpindah.
   useEffect(() => {
-    if (!hasNext) router.refresh();
-  }, [hasNext, router]);
+    if (nextTimestamp !== initialTimestamp) router.refresh();
+  }, [nextTimestamp, initialTimestamp, router]);
 
   return (
     <section
       aria-label="Salat berikutnya"
-      className="relative isolate min-h-52 overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card sm:p-6"
+      className="relative isolate min-h-52 overflow-hidden rounded-hero bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-card xl:p-7"
     >
-      <MosqueScene className="absolute right-0 bottom-0 -z-10 h-full w-[62%] max-w-80" />
+      <MosqueScene className="absolute right-0 bottom-0 -z-10 h-full max-h-72 w-[52%] max-w-96" />
       <p className="font-heading text-lg font-semibold">Salat berikutnya</p>
       <p className="mt-1 font-heading text-[40px] leading-none font-bold tracking-[-0.02em]">{next?.name ?? "Memuat"}</p>
       <p className="mt-2 text-on-hero-muted">
@@ -64,10 +65,10 @@ export function NextPrayerCard({ prayers, city, now: initialNow, href }: NextPra
       {href && (
         <Link
           href={href}
-          className="mt-2 flex min-h-11 w-fit items-center gap-1 rounded-md pr-2 font-semibold underline-offset-4 outline-offset-0 hover:underline focus-visible:outline-gold"
+          className="group mt-2 flex min-h-11 w-fit items-center gap-1 rounded-md pr-2 font-semibold underline-offset-4 outline-offset-0 hover:underline focus-visible:outline-gold"
         >
           Jadwal lengkap
-          <ChevronRight aria-hidden size={18} />
+          <ChevronRight aria-hidden size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
       )}
     </section>

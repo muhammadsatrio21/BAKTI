@@ -58,10 +58,12 @@ export default async function DoaPage() {
         {isIslamic && (
           <div className="space-y-4">
             <HeroScene image={SCENES.prayer}>
-              <h2 className="font-heading text-2xl leading-tight font-semibold sm:text-3xl">Doa untuk orang tua</h2>
+              <h2 className="font-heading text-[22px] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[30px]">
+                Doa untuk orang tua
+              </h2>
               <Link
                 href="/doa/orang-tua"
-                className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-button bg-gold px-5 whitespace-nowrap font-heading font-semibold text-on-gold"
+                className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-button bg-gold px-5 whitespace-nowrap font-heading font-semibold text-on-gold transition-transform active:scale-[0.97]"
               >
                 Baca doa
                 <ChevronRight aria-hidden size={19} />
@@ -115,7 +117,8 @@ export default async function DoaPage() {
             Tambah pengingat
           </Link>
           <p className="mt-4 text-sm text-muted">
-            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Supaya muncul juga di HP walau BHAKTI ditutup, nyalakan{" "}
+            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Supaya muncul juga di HP walau BHAKTI ditutup,
+            nyalakan{" "}
             <Link href="/settings#notifikasi" className="font-semibold text-link underline underline-offset-2">
               notifikasi
             </Link>

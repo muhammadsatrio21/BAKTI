@@ -40,11 +40,7 @@ export default async function BookmarksPage() {
             <ul className="mt-2 divide-y divide-line">
               {bookmarks.map(({ surah, ayah }) => (
                 <li key={`${surah}:${ayah}`}>
-                  <AyahLink
-                    surah={surah}
-                    ayah={ayah}
-                    translation={texts.get(surah)?.ayahs[ayah - 1].translation ?? ""}
-                  />
+                  <AyahLink surah={surah} ayah={ayah} translation={texts.get(surah)?.ayahs[ayah - 1].translation ?? ""} />
                 </li>
               ))}
             </ul>
@@ -89,7 +85,7 @@ export default async function BookmarksPage() {
           )}
         </section>
       </div>
-      <div className="mt-9 max-w-2xl">
+      <div className="mt-9 max-w-reading">
         <QuranCredits />
       </div>
     </>
