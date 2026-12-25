@@ -11,27 +11,33 @@
   color-scheme: light dark;
 
   /* Latar */
-  --bg: light-dark(#f8f5ee, #17231d);
-  --surface: light-dark(#ffffff, #223129);
-  --surface-2: light-dark(#f1f1e8, #28392f);
+  --bg: light-dark(#f8f5ee, #14251d);
+  --surface: light-dark(#ffffff, #21392e);
+  --surface-2: light-dark(#f1f1e8, #294438);
 
   /* Teks */
-  --text: light-dark(#25372e, #eff2eb);
-  --text-muted: light-dark(#52675a, #bccbc0);
-  --link: light-dark(#3f6b52, #a8bfa9);
+  --text: light-dark(#17231d, #f8f5ee);
+  --text-muted: light-dark(#4f6457, #bfcfc3);
+  --link: light-dark(#3f6b52, #b4d0b8);
 
   /* Tombol utama */
-  --action: light-dark(#3f6b52, #a8bfa9);
-  --action-hover: light-dark(#345a45, #bacdba);
-  --on-action: light-dark(#ffffff, #17231d);
+  --action: light-dark(#3f6b52, #a8c8ad);
+  --action-hover: light-dark(#365e4b, #bcd6bf);
+  --on-action: light-dark(#ffffff, #14251d);
+
+  /* Menu yang sedang dibuka: hijau muda di mode terang, sage penuh di mode gelap. */
+  --nav: light-dark(#ffffff, #182e24);
+  --nav-active: light-dark(#dde8dd, #a8c8ad);
+  --on-nav-active: light-dark(#356a4d, #14251d);
 
   /* Garis */
-  --border: light-dark(#d6dfd4, #3c5344);
-  --input-border: light-dark(#718b78, #849f8b);
+  --border: light-dark(#dde4d9, #3b5a4a);
+  --input-border: light-dark(#718b78, #86a490);
 
   /* Kartu utama: tetap hijau tua di kedua mode, jadi teksnya selalu terang. */
-  --hero-from: light-dark(#3f6b52, #35594a);
-  --hero-to: light-dark(#305541, #24402f);
+  --hero-from: light-dark(#3f6b52, #2b5141);
+  --hero-to: light-dark(#2c523f, #1d3a2d);
+  --hero-border: light-dark(transparent, #4b6f5c);
   /* Kartu berilustrasi: warnanya sama dengan latar gambar di public/assets/illustrations. */
   --scene-from: #467152;
   --scene-to: #2f5e43;
@@ -39,17 +45,26 @@
   --on-hero-muted: #dfeadf;
 
   /* Latar lembut dan label XP */
-  --primary-soft: light-dark(#dfeadf, #2d4236);
-  --on-gold: #25372e;
+  --primary-soft: light-dark(#dde8dd, #2d4c3d);
+  --primary-soft-hover: light-dark(#d3e3d4, #375c4a);
+  --gold-hover: #e5c991;
+  --on-gold: #17231d;
 
   /* Merek dan ornamen */
-  --wordmark: light-dark(#356a4d, #eff2eb);
+  --wordmark: light-dark(#356a4d, #f8f5ee);
   --sage-wash: light-dark(#a8bfa9, #5d7a66);
   --gold: #dab97a;
   --leaf-from: light-dark(#a8bfa9, #6f8f7a);
   --leaf-to: light-dark(#6f8f7a, #3c5344);
-  --panel-from: light-dark(#dfe7dc, #223129);
-  --panel-to: light-dark(#bccdbb, #1b2a22);
+  --figure-arch: light-dark(#e8ecdf, #3a5746);
+  --panel-from: light-dark(#dfe7dc, #21392e);
+  --panel-to: light-dark(#bccdbb, #182c22);
+
+  /* Kalender kegiatan: satu warna, makin banyak makin kontras dengan latarnya. */
+  --heat-1: light-dark(#bdd3c1, #3f5f4c);
+  --heat-2: light-dark(#8bb096, #62876f);
+  --heat-3: light-dark(#5d8a6d, #8bab94);
+  --heat-4: light-dark(#345a45, #c3d8c5);
 
   /* Status: selalu dipasangkan dengan ikon dan teks, tidak hanya warna. */
   --danger: light-dark(#a23b32, #f2aaa2);
@@ -63,9 +78,14 @@
   --radius-input: 12px;
   --radius-button: 14px;
   --radius-card: 16px;
-  --radius-hero: 24px;
-  --shadow-card: 0 2px 10px light-dark(rgb(37 55 46 / 0.06), rgb(0 0 0 / 0.2));
-  --shadow-soft: 0 8px 24px light-dark(rgb(37 55 46 / 0.12), rgb(0 0 0 / 0.3));
+  --radius-hero: 20px;
+  --shadow-card:
+    0 1px 2px light-dark(rgb(23 35 29 / 0.05), rgb(0 0 0 / 0.16)), 0 4px 14px light-dark(rgb(23 35 29 / 0.05), rgb(0 0 0 / 0.16));
+  --shadow-soft:
+    0 2px 4px light-dark(rgb(23 35 29 / 0.05), rgb(0 0 0 / 0.2)), 0 12px 28px light-dark(rgb(23 35 29 / 0.11), rgb(0 0 0 / 0.3));
+
+  /* Jarak tepi halaman. Bertambah di layar yang lebih lebar, lihat bagian bawah berkas. */
+  --gutter: 16px;
 
   /* Gerak */
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
@@ -78,4 +98,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+@media (min-width: 360px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 40px;
+  }
 }

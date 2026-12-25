@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <BrandLogo />
-      <h1 className="mt-10 font-heading text-[30px] font-semibold tracking-[-0.02em]">Halaman tidak ditemukan</h1>
+      <h1 className="mt-10 font-heading text-[1.875rem] font-semibold tracking-[-0.02em]">Halaman tidak ditemukan</h1>
       <p className="mt-3 text-muted">Alamatnya mungkin salah atau halamannya sudah dipindah.</p>
       <Link
         href="/"

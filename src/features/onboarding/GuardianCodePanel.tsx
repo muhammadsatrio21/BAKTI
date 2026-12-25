@@ -7,6 +7,7 @@ import { AuthHeader } from "@/components/auth/AuthHeader";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { createGuardianCode } from "@/features/family/actions";
+import { tryAction } from "@/lib/tryAction";
 
 type GuardianCodePanelProps = {
   /** Kode yang masih berlaku, sudah diformat, atau `null`. */
@@ -30,7 +31,7 @@ export function GuardianCodePanel({ code, expiresLabel }: GuardianCodePanelProps
   }, [router]);
 
   function create() {
-    startCreating(async () => setError((await createGuardianCode()).error));
+    startCreating(async () => setError((await tryAction(createGuardianCode)).error));
   }
 
   function check() {

@@ -26,12 +26,8 @@ export default async function DhikrPage() {
 
   return (
     <>
-      <PageHeader
-        title="Zikir"
-        subtitle="Dari hadis yang jelas sumbernya."
-        back={{ href: "/worship", label: "Ibadah" }}
-      />
-      <ul className="grid max-w-4xl gap-3 sm:grid-cols-2">
+      <PageHeader title="Zikir" subtitle="Dari hadis yang jelas sumbernya." back={{ href: "/worship", label: "Ibadah" }} />
+      <ul className="grid gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
         {keys.map((key) => {
           const { title, description, items } = DHIKR_CATEGORIES[key];
           return (
@@ -46,7 +42,7 @@ export default async function DhikrPage() {
           );
         })}
       </ul>
-      <div className="mt-7 max-w-2xl">
+      <div className="mt-7 max-w-reading">
         <DhikrCredits />
       </div>
     </>

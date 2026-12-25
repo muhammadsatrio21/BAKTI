@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/ui/LinkButton";
 import { ChevronRight, CirclePlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { addDefaultReminder, setReminderActive } from "@/features/care/actions";
 import { KINDS, REPEATS, getAvailableKinds, type Repeat } from "@/features/care/config";
 import { getReminders } from "@/features/care/data";
 import { ReminderToggle } from "@/features/care/ReminderToggle";
-import { TOPICS } from "@/features/doa/topics";
+import { TOPICS, type TopicKey } from "@/features/doa/topics";
 import { requireAccount } from "@/features/profile/account";
 
 export const metadata: Metadata = { title: "Doa & Pengingat" };
@@ -30,6 +31,12 @@ type Row = {
 export default async function DoaPage() {
   const { preferences } = await requireAccount();
   const isIslamic = preferences.content === "islamic";
+  // Doa untuk orang tua yang wafat didahulukan jika itu keadaan pengguna.
+  const topics: TopicKey[] =
+    preferences.family_context === "passed"
+      ? ["wafat", "orang-tua", "kesembuhan"]
+      : ["orang-tua", "kesembuhan", "wafat"];
+  const [featured, ...others] = topics;
   const kinds = (["prayer", "contact"] as const).filter((kind) => getAvailableKinds(preferences).includes(kind));
   const reminders = await getReminders();
 
@@ -58,16 +65,20 @@ export default async function DoaPage() {
         {isIslamic && (
           <div className="space-y-4">
             <HeroScene image={SCENES.prayer}>
-              <h2 className="font-heading text-2xl leading-tight font-semibold sm:text-3xl">Doa untuk orang tua</h2>
-              <Link
-                href="/doa/orang-tua"
-                className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-button bg-gold px-5 whitespace-nowrap font-heading font-semibold text-on-gold"
+              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold text-balance @max-[250px]:text-lg @md:text-[1.875rem]">
+                {TOPICS[featured].title}
+              </h2>
+              <LinkButton
+                href={`/doa/${featured}`}
+                variant="gold"
+                size="compact"
+                className="mt-5 whitespace-nowrap"
               >
                 Baca doa
                 <ChevronRight aria-hidden size={19} />
-              </Link>
+              </LinkButton>
             </HeroScene>
-            {(["kesembuhan", "wafat"] as const).map((topic) => (
+            {others.map((topic) => (
               <LinkRow key={topic} href={`/doa/${topic}`} Icon={TOPICS[topic].Icon} label={TOPICS[topic].title} />
             ))}
           </div>
@@ -98,7 +109,7 @@ export default async function DoaPage() {
                     ) : (
                       <p className="flex min-h-11 items-center leading-snug font-semibold">{title}</p>
                     )}
-                    <p className="text-[15px] text-muted tabular-nums">
+                    <p className="text-[0.9375rem] text-muted tabular-nums">
                       {formatTime(at_time)}, {REPEATS[repeats].label.toLowerCase()}
                     </p>
                   </div>
@@ -115,7 +126,8 @@ export default async function DoaPage() {
             Tambah pengingat
           </Link>
           <p className="mt-4 text-sm text-muted">
-            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Supaya muncul juga di HP walau BHAKTI ditutup, nyalakan{" "}
+            Pengingat yang menyala tampil di lonceng dan agenda BHAKTI. Supaya muncul juga di HP walau BHAKTI ditutup,
+            nyalakan{" "}
             <Link href="/settings#notifikasi" className="font-semibold text-link underline underline-offset-2">
               notifikasi
             </Link>

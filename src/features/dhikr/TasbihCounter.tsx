@@ -80,7 +80,7 @@ export function TasbihCounter({ initial, askReset }: { initial: Tasbih; askReset
   }
 
   return (
-    <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+    <div className="page-split lg:items-start">
       <div className="flex flex-col items-center">
         {isAsking && (
           <div className="mb-5 w-full max-w-md rounded-card bg-notice-bg px-4 py-3 text-notice">
@@ -126,7 +126,7 @@ export function TasbihCounter({ initial, askReset }: { initial: Tasbih; askReset
           <span className="relative text-center">
             <span
               className={`block font-heading leading-none font-bold tracking-[-0.03em] tabular-nums ${
-                count > 9999 ? "text-[44px]" : "text-[76px]"
+                count > 9999 ? "text-[2.75rem]" : "text-[4.75rem]"
               }`}
             >
               {count.toLocaleString("id-ID")}
@@ -180,7 +180,7 @@ export function TasbihCounter({ initial, askReset }: { initial: Tasbih; askReset
               type="button"
               aria-pressed={target === option}
               onClick={() => change({ target: option })}
-              className={`min-h-12 rounded-input border font-semibold ${option === null ? "col-span-3" : ""} ${
+              className={`min-h-12 rounded-input border font-semibold transition-colors ${option === null ? "col-span-3" : ""} ${
                 target === option ? "border-action bg-primary-soft text-link" : "border-input-line hover:bg-surface-2"
               }`}
             >
@@ -221,7 +221,7 @@ export function TasbihCounter({ initial, askReset }: { initial: Tasbih; askReset
             <Switch label="Getar saat menghitung" checked={vibrate} onClick={() => change({ vibrate: !vibrate })} />
           </div>
         )}
-        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
           Hitungan ini hanya alat bantu mengingat jumlah, bukan ukuran pahala atau kualitas ibadah. Hanya kamu yang bisa
           melihatnya.
         </p>

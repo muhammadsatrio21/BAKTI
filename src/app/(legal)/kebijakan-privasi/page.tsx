@@ -37,15 +37,32 @@ const SECTIONS: LegalSection[] = [
             tidak bisa membacanya.
           </li>
           <li>
-            <strong>Profil:</strong> mode penggunaan, kelompok usia, nama tampilan, avatar, pilihan konten umum atau Islami,
-            kondisi keluarga (misalnya tinggal bersama atau berjauhan), kota, dan metode jadwal salat.
+            <strong>Profil:</strong> kelompok usia, peran, tujuan, nama tampilan, avatar, pilihan konten universal atau Islami,
+            kondisi keluarga (misalnya tinggal berjauhan atau orang tua sudah wafat), kota, metode jadwal salat, dan
+            pengaturan tampilan.
           </li>
           <li>
-            <strong>Kegiatan:</strong> misi, XP, tantangan 30 hari, kemajuan belajar, dan catatan kebaikan.
+            <strong>Kegiatan:</strong> misi, XP, tantangan 30 hari, kebiasaan, kemajuan belajar, kisah yang dibaca, catatan
+            Ramadan, dan catatan kebaikan.
           </li>
           <li>
             <strong>Al-Qur&apos;an dan tasbih, jika kamu memakainya:</strong> ayat terakhir yang dibaca di setiap surah beserta
             waktunya, ayat yang ditandai, pengaturan tampilan, serta hitungan tasbih terakhir dan targetnya.
+          </li>
+          <li>
+            <strong>Tulisan dan kenangan, jika kamu membuatnya:</strong> jurnal beserta suasana hati, surat, kapsul waktu, serta
+            catatan, foto, dan rekaman suara di Ruang Kenangan. Data lokasi pada foto dibuang sebelum diunggah.
+          </li>
+          <li>
+            <strong>Ruang Keluarga, jika kamu bergabung:</strong> keanggotaan, agenda, target bersama, dan pesan apresiasi.
+          </li>
+          <li>
+            <strong>Sahabat Bhakti AI, jika kamu memakainya:</strong> persetujuanmu dan waktu pemakaian. Isi percakapan hanya
+            disimpan jika kamu menyalakan riwayat.
+          </li>
+          <li>
+            <strong>Kelas dan Sedekah, jika kamu memesan:</strong> pilihan, jumlah, niat beserta nama yang kamu tulis, metode
+            dan status pembayaran, serta gambar bukti pembayaran.
           </li>
           <li>
             <strong>Bhakti Care, jika kamu mengisinya:</strong> pengingat obat, kontrol, kunjungan, dan doa, tanda sudah
@@ -64,7 +81,10 @@ const SECTIONS: LegalSection[] = [
             keamanan dan mencari penyebab gangguan.
           </li>
         </ul>
-        <p>Kami tidak meminta tanggal lahir, lokasi GPS, foto, atau daftar kontak di HP-mu.</p>
+        <p>
+          Kami tidak meminta tanggal lahir, lokasi GPS, atau daftar kontak di HP-mu. Kamera, foto, dan mikrofon hanya dipakai
+          saat kamu sendiri menambahkan kenangan atau bukti pembayaran.
+        </p>
       </>
     ),
   },
@@ -78,7 +98,9 @@ const SECTIONS: LegalSection[] = [
           <li>Memilih misi yang sesuai usia dan keadaan keluargamu.</li>
           <li>Menampilkan jadwal salat, pengingat, dan kemajuanmu.</li>
           <li>Mengirim notifikasi pengingat jika kamu menyalakannya.</li>
-          <li>Menghubungkan akun anak dengan walinya.</li>
+          <li>Menghubungkan akun anak dengan walinya, dan anggota di Ruang Keluarga.</li>
+          <li>Menjawab pertanyaanmu di Sahabat Bhakti AI.</li>
+          <li>Memproses pesanan kelas dan sedekah.</li>
           <li>Mengirim email yang kamu minta, misalnya untuk mengatur ulang kata sandi.</li>
         </ul>
         <p>
@@ -98,7 +120,7 @@ const SECTIONS: LegalSection[] = [
           wajib diisi, dan hanya terlihat oleh akun yang menulisnya.
         </p>
         <p>
-          Sebelum mencatat obat, nomor telepon, atau cerita tentang orang tua dan keluarga, mintalah izin mereka. Tulis
+          Sebelum mencatat obat, nomor telepon, atau cerita tentang orang tua dan keluarga, atau menyimpan foto dan suara mereka, mintalah izin mereka. Tulis
           seperlunya saja. Mereka juga boleh meminta kami menghapus data tentang dirinya.
         </p>
       </>
@@ -110,7 +132,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Anak di bawah 18 tahun hanya diminta mengisi nama, email, kata sandi, mode, dan kelompok usia sebelum disetujui.
+          Anak di bawah 18 tahun hanya diminta mengisi nama, email, kata sandi, peran, dan kelompok usia sebelum disetujui.
           Selebihnya baru bisa diisi setelah orang tua atau wali menyetujui dari akunnya sendiri.
         </p>
         <p>Wali yang terhubung bisa melihat:</p>
@@ -119,7 +141,16 @@ const SECTIONS: LegalSection[] = [
           <li>jumlah hari aktif selama tujuh hari terakhir,</li>
           <li>catatan kebaikan yang sengaja dibagikan anak.</li>
         </ul>
-        <p>Judul misi, catatan lain, bacaan Al-Qur&apos;an, tasbih, dan isi Bhakti Care milik anak tidak terlihat oleh wali.</p>
+        <p>
+          Judul misi, jurnal, surat, kapsul waktu, kenangan, bacaan Al-Qur&apos;an, isi Bhakti Care, percakapan dengan AI, dan
+          catatan yang tidak dibagikan tidak terlihat oleh wali.
+        </p>
+        <ul>
+          <li>Anak di bawah 13 tahun hanya bisa menyimpan foto dan suara jika wali mengizinkan, dan tidak memakai AI.</li>
+          <li>Usia 13 sampai 17 tahun hanya bisa memakai AI jika wali mengizinkan.</li>
+          <li>Anak hanya bisa masuk Ruang Keluarga jika wali menambahkannya. Semua anggota membaca isi ruang itu.</li>
+          <li>Pengguna di bawah 18 tahun tidak bisa memesan kelas atau sedekah.</li>
+        </ul>
         <p>
           Wali bisa mencabut persetujuan kapan saja di halaman Keluarga. Akun anak langsung terkunci, tetapi datanya belum
           terhapus. Untuk menghapusnya, pakai tombol Hapus akun di akun anak atau minta kepada kami lewat email.
@@ -145,6 +176,11 @@ const SECTIONS: LegalSection[] = [
             diterimanya hanya alamat emailmu dan isi email itu.
           </li>
           <li>
+            <strong>Anthropic</strong> menjalankan Claude, AI di balik Sahabat Bhakti AI. Yang dikirim adalah pertanyaanmu,
+            beberapa pesan sebelumnya, kelompok usia, kondisi keluarga, pilihan konten, dan kode acak pengganti identitasmu.
+            Nama dan emailmu tidak kami sertakan, jadi jangan menuliskan data pribadi di pertanyaan.
+          </li>
+          <li>
             <strong>Layanan notifikasi browsermu</strong> (Google, Apple, Mozilla, atau Microsoft) mengantar notifikasi jika
             kamu menyalakannya. Isinya terenkripsi sehingga tidak bisa mereka baca, tetapi mereka mengetahui perangkat tujuan
             dan waktu kirimnya. Judul pengingat hanya ikut dikirim jika kamu memilihnya.
@@ -152,8 +188,13 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>Artinya, datamu disimpan dan diproses di luar Indonesia.</p>
         <p>
+          Di Ruang Keluarga, semua anggota melihat nama tampilan, avatar, dan isi ruang itu. Untuk kelas dan sedekah, data
+          pesanan dan bukti pembayaran bisa dilihat pengelola dan penyelenggara program untuk mencocokkan pembayaran.
+        </p>
+        <p>
           Pengelola BHAKTI secara teknis bisa membuka database. Akses itu hanya dipakai untuk memperbaiki gangguan, menjaga
-          keamanan, dan memenuhi permintaanmu. Kami juga bisa menyerahkan data jika diwajibkan oleh hukum.
+          keamanan, memeriksa pembayaran, dan memenuhi permintaanmu. Termasuk jurnal dan kapsul waktu, yang tidak dienkripsi
+          khusus. Kami juga bisa menyerahkan data jika diwajibkan oleh hukum.
         </p>
         <p>
           Jika kamu mengetuk tombol WhatsApp atau tautan ke situs lain, kamu berpindah ke layanan itu dan kebijakan privasi
@@ -178,7 +219,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Data disimpan selama akunmu ada. Saat kamu menghapus akun, data akun dan semua catatannya langsung dihapus dari
-        database. Catatan server di penyedia layanan bisa bertahan sementara, lalu terhapus mengikuti jadwal mereka.
+        database, termasuk foto dan rekaman suaranya. Agenda dan target yang kamu buat di Ruang Keluarga tetap ada untuk anggota
+        lain, tanpa namamu. Catatan server di penyedia layanan bisa bertahan sementara, lalu terhapus mengikuti jadwal mereka.
       </p>
     ),
   },

@@ -33,19 +33,26 @@ export function SproutScene({ level, className = "" }: IllustrationProps & { lev
       <path d="M0 182c40-8 70-40 122-46 40-4 66-26 98-36h300v82Z" fill="var(--sage-wash)" fillOpacity="0.55" />
       <path d="M30 182c40-26 110-40 190-30h300v30Z" fill="var(--sage-wash)" />
       <g transform={`translate(132 146) scale(${0.72 + Math.min(level, 5) * 0.07})`}>
-        <path d="M0 4C2-30-2-52-4-72" stroke="var(--gold)" strokeWidth="4" strokeLinecap="round" />
-        <path d="M-4-64C-34-60-56-76-62-104-32-104-8-92-4-64Z" fill="var(--gold)" />
-        <path d="M-3-68C-6-102 14-128 50-134 50-100 32-74-3-68Z" fill="var(--gold)" />
-        <path d="M-4-64C-22-78-40-90-58-102M-3-68C12-92 30-114 47-131" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.5" />
-        {level >= 3 && <path d="M0-34C20-30 40-38 50-56 28-60 8-54 0-34Z" fill="var(--gold)" />}
-        {level >= 4 && <path d="M1-20C-18-16-36-24-44-40-24-44-6-38 1-20Z" fill="var(--gold)" />}
-        {level >= 5 && (
-          <g fill="#fff" stroke="var(--gold)" strokeWidth="2.5">
-            <circle cx="-62" cy="-106" r="8" />
-            <circle cx="50" cy="-136" r="8" />
-            <circle cx="52" cy="-57" r="7" />
-          </g>
-        )}
+        <g className="origin-bottom animate-sprout [transform-box:fill-box]">
+          <path d="M0 4C2-30-2-52-4-72" stroke="var(--gold)" strokeWidth="4" strokeLinecap="round" />
+          <path d="M-4-64C-34-60-56-76-62-104-32-104-8-92-4-64Z" fill="var(--gold)" />
+          <path d="M-3-68C-6-102 14-128 50-134 50-100 32-74-3-68Z" fill="var(--gold)" />
+          <path
+            d="M-4-64C-22-78-40-90-58-102M-3-68C12-92 30-114 47-131"
+            stroke="#fff"
+            strokeOpacity="0.6"
+            strokeWidth="1.5"
+          />
+          {level >= 3 && <path d="M0-34C20-30 40-38 50-56 28-60 8-54 0-34Z" fill="var(--gold)" />}
+          {level >= 4 && <path d="M1-20C-18-16-36-24-44-40-24-44-6-38 1-20Z" fill="var(--gold)" />}
+          {level >= 5 && (
+            <g fill="#fff" stroke="var(--gold)" strokeWidth="2.5">
+              <circle cx="-62" cy="-106" r="8" />
+              <circle cx="50" cy="-136" r="8" />
+              <circle cx="52" cy="-57" r="7" />
+            </g>
+          )}
+        </g>
       </g>
     </svg>
   );

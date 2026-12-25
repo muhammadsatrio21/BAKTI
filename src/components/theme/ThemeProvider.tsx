@@ -12,6 +12,15 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
+/** Warna berganti perlahan, kecuali pengguna mengurangi gerakan atau browsernya belum mendukung. */
+function changeSmoothly(change: () => void) {
+  const isReduced =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.querySelector('[data-motion="reduced"], [data-motion="minimal"]') !== null;
+  if (isReduced || !document.startViewTransition) change();
+  else document.startViewTransition(change);
+}
+
 type ThemeProviderProps = {
   /** Tema dari cookie, dibaca server agar halaman tidak berkedip saat dibuka. */
   initialTheme: Theme;
@@ -22,8 +31,10 @@ export function ThemeProvider({ initialTheme, children }: ThemeProviderProps) {
   const [theme, setThemeState] = useState(initialTheme);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
-    document.documentElement.dataset.theme = next;
+    changeSmoothly(() => {
+      setThemeState(next);
+      document.documentElement.dataset.theme = next;
+    });
     // Hanya preferensi tampilan, bukan data pribadi.
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=${ONE_YEAR_IN_SECONDS}; samesite=lax`;
   }, []);

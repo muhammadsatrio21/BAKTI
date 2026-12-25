@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { TextInput } from "@/components/ui/TextInput";
+import { tryFormAction } from "@/lib/tryAction";
 import { approveCode, previewCode, type PreviewState } from "./actions";
 import { CONSENT_POINTS, validateCode } from "./consent";
 
@@ -41,8 +42,10 @@ export function GuardianApproval() {
   );
 }
 
+const approve = tryFormAction(approveCode);
+
 function ApprovalForm({ child }: { child: NonNullable<PreviewState["child"]> }) {
-  const [state, action, isPending] = useActionState(approveCode, { status: "idle" });
+  const [state, action, isPending] = useActionState(approve, { status: "idle" });
 
   if (state.status === "success") return <FormAlert tone="success">{state.message}</FormAlert>;
 
@@ -56,7 +59,7 @@ function ApprovalForm({ child }: { child: NonNullable<PreviewState["child"]> }) 
       </div>
       <div>
         <p className="font-semibold">Yang kamu setujui</p>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] marker:text-link">
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[0.9375rem] marker:text-link">
           {CONSENT_POINTS.map((point) => (
             <li key={point}>{point}</li>
           ))}

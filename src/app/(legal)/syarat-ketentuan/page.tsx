@@ -60,6 +60,35 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: "ai",
+    title: "Sahabat Bhakti AI",
+    body: (
+      <p>
+        Jawabannya dibuat oleh AI dan bisa keliru. Jangan menjadikannya pengganti dokter, psikolog, ahli hukum, atau ulama.
+        Jika kamu atau orang lain dalam bahaya, segera hubungi orang dewasa yang kamu percaya atau layanan darurat.
+      </p>
+    ),
+  },
+  {
+    id: "pesanan",
+    title: "Kelas dan Sedekah",
+    body: (
+      <>
+        <p>
+          Kelas dan program sedekah diadakan oleh penyelenggara yang namanya tertulis di halaman program. Hanya pengguna
+          berusia 18 tahun ke atas yang bisa memesan.
+        </p>
+        <p>
+          Pesanan yang bertanda simulasi hanya percobaan, jadi jangan mentransfer uang untuk pesanan itu. Pada pesanan
+          sungguhan, pembayaran baru dinyatakan berhasil setelah uang yang masuk dicocokkan.
+        </p>
+        <p>
+          Untuk pembatalan atau pengembalian dana, hubungi kami lewat email. Kami meneruskannya kepada penyelenggara program.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "ibadah",
     title: "Jadwal salat dan materi agama",
     body: (
@@ -72,14 +101,14 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: "catatan",
-    title: "Catatan yang kamu tulis",
+    title: "Tulisan, foto, dan rekamanmu",
     body: (
       <>
         <p>
-          Catatanmu tetap milikmu. Kami menyimpan dan menampilkannya hanya untuk menjalankan BHAKTI, seperti dijelaskan di
+          Semua yang kamu simpan tetap milikmu. Kami menyimpan dan menampilkannya hanya untuk menjalankan BHAKTI, seperti dijelaskan di
           Kebijakan Privasi.
         </p>
-        <p>Mintalah izin sebelum menulis informasi pribadi tentang orang lain, termasuk orang tuamu.</p>
+        <p>Mintalah izin sebelum menyimpan tulisan, foto, atau suara orang lain, termasuk orang tuamu.</p>
       </>
     ),
   },
@@ -100,7 +129,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          BHAKTI saat ini gratis dan masih dikembangkan. Fitur bisa berubah, dan layanan kadang terganggu. Simpan salinan
+          BHAKTI bisa dipakai gratis, selain kelas dan sedekah yang kamu pilih sendiri, dan masih dikembangkan. Fitur bisa berubah, dan layanan kadang terganggu. Simpan salinan
           catatan yang sangat penting bagimu di tempat lain.
         </p>
         <p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTitle } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { requireQuran } from "@/features/quran/access";
@@ -33,18 +34,18 @@ export default async function BookmarksPage() {
         <section aria-labelledby="penanda">
           <SectionTitle id="penanda">Penanda</SectionTitle>
           {bookmarks.length === 0 ? (
-            <p className="mt-2 text-muted">
-              Belum ada penanda. Buka satu surah, lalu tekan ikon penanda di samping ayat yang ingin kamu simpan.
-            </p>
+            <EmptyState
+              scene="bookmark"
+              title="Belum ada penanda"
+              description="Buka satu surah, lalu tekan ikon penanda di samping ayat yang ingin kamu simpan."
+              action={{ href: "/worship/quran", label: "Pilih surah" }}
+              className="mt-4"
+            />
           ) : (
             <ul className="mt-2 divide-y divide-line">
               {bookmarks.map(({ surah, ayah }) => (
                 <li key={`${surah}:${ayah}`}>
-                  <AyahLink
-                    surah={surah}
-                    ayah={ayah}
-                    translation={texts.get(surah)?.ayahs[ayah - 1].translation ?? ""}
-                  />
+                  <AyahLink surah={surah} ayah={ayah} translation={texts.get(surah)?.ayahs[ayah - 1].translation ?? ""} />
                 </li>
               ))}
             </ul>
@@ -67,7 +68,7 @@ export default async function BookmarksPage() {
                           <span className="font-heading font-semibold text-link underline-offset-4 group-hover:underline">
                             {name}
                           </span>
-                          <span className="text-[15px] text-muted">
+                          <span className="text-[0.9375rem] text-muted">
                             Ayat {ayah} dari {ayahCount}
                           </span>
                         </span>
@@ -89,7 +90,7 @@ export default async function BookmarksPage() {
           )}
         </section>
       </div>
-      <div className="mt-9 max-w-2xl">
+      <div className="mt-9 max-w-reading">
         <QuranCredits />
       </div>
     </>

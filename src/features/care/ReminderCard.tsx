@@ -1,19 +1,22 @@
 import { CalendarArrowDown, Clock, Pencil } from "lucide-react";
 import Link from "next/link";
 import { BotanicalSprig } from "@/components/brand/BotanicalSprig";
-import { formatTime, type Reminder } from "./agenda";
+import { formatTime, type AgendaItem } from "./agenda";
 import { KINDS } from "./config";
 import { LogButton } from "./LogButton";
+import { SnoozeControl } from "./SnoozeControl";
 
 type ReminderCardProps = {
-  reminder: Reminder;
+  reminder: AgendaItem;
   day: string;
   isLogged: boolean;
   /** Hari yang belum tiba belum bisa ditandai. */
   canLog: boolean;
+  /** Hanya pengingat hari ini yang bisa ditunda. */
+  canSnooze: boolean;
 };
 
-export function ReminderCard({ reminder, day, isLogged, canLog }: ReminderCardProps) {
+export function ReminderCard({ reminder, day, isLogged, canLog, canSnooze }: ReminderCardProps) {
   const { Icon, label, doneLabel } = KINDS[reminder.kind];
   return (
     <li className="relative isolate overflow-hidden rounded-card border border-line bg-surface p-4 shadow-card">
@@ -25,18 +28,24 @@ export function ReminderCard({ reminder, day, isLogged, canLog }: ReminderCardPr
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted">{label}</p>
           <h3 className="pr-12 font-heading text-lg leading-snug font-semibold break-words">{reminder.title}</h3>
-          <TimePill time={reminder.at_time} className="mt-2" />
-          {reminder.note && <p className="mt-2 text-[15px] break-words whitespace-pre-line text-muted">{reminder.note}</p>}
+          <TimePill time={reminder.snoozed_to ?? reminder.at_time} className="mt-2" />
+          {reminder.snoozed_to && (
+            <p className="mt-1 text-sm text-muted">Ditunda dari {formatTime(reminder.at_time)}, hanya hari ini.</p>
+          )}
+          {reminder.note && (
+            <p className="mt-2 text-[0.9375rem] break-words whitespace-pre-line text-muted">{reminder.note}</p>
+          )}
         </div>
       </div>
-      {canLog && (
-        <LogButton id={reminder.id} day={day} title={reminder.title} label={doneLabel} isLogged={isLogged} />
+      {canLog && <LogButton id={reminder.id} day={day} title={reminder.title} label={doneLabel} isLogged={isLogged} />}
+      {canSnooze && !isLogged && (
+        <SnoozeControl id={reminder.id} day={day} title={reminder.title} isSnoozed={Boolean(reminder.snoozed_to)} />
       )}
-      <div className="mt-2 -mb-2 flex flex-wrap gap-x-4">
+      <div className={`${canSnooze && !isLogged ? "" : "mt-2"} -mb-2 flex flex-wrap gap-x-4`}>
         <Link
           href={`/family/care/reminders/${reminder.id}`}
           aria-label={`Ubah ${reminder.title}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-semibold text-link underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
         >
           <Pencil aria-hidden size={16} />
           Ubah
@@ -44,7 +53,7 @@ export function ReminderCard({ reminder, day, isLogged, canLog }: ReminderCardPr
         <a
           href={`/api/reminders/${reminder.id}/calendar`}
           aria-label={`Simpan ${reminder.title} ke kalender HP`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-[15px] font-semibold text-link underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-[0.9375rem] font-semibold text-link underline-offset-4 hover:underline"
         >
           <CalendarArrowDown aria-hidden size={17} />
           Simpan ke kalender HP
@@ -57,7 +66,7 @@ export function ReminderCard({ reminder, day, isLogged, canLog }: ReminderCardPr
 export function TimePill({ time, className = "" }: { time: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-gold/45 px-3 py-0.5 text-[15px] tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-gold/35 px-3 py-0.5 text-[0.9375rem] tabular-nums ${className}`}
     >
       <Clock aria-hidden size={16} />
       {formatTime(time)}

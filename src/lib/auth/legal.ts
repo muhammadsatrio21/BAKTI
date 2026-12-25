@@ -14,7 +14,7 @@ type Operator = {
 export const LEGAL_OPERATOR: Operator | null = null as Operator | null;
 
 /** Ganti setiap kali isi dokumen berubah. Ikut tercatat saat pengguna mendaftar. */
-export const LEGAL_VERSION = "2026-12-24";
+export const LEGAL_VERSION = "2026-12-25";
 
 export const LEGAL_PATHS = { terms: "/syarat-ketentuan", privacy: "/kebijakan-privasi" } as const;
 

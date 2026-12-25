@@ -18,8 +18,8 @@ export default async function DoaTopicPage({ params }: PageProps<"/doa/[topic]">
   const { title, intro, verses } = TOPICS[topic];
   return (
     <>
-      <PageHeader title={title} subtitle={intro} back={{ href: "/doa", label: "Doa & Pengingat" }} />
-      <div className="max-w-2xl space-y-4">
+      <PageHeader isNarrow title={title} subtitle={intro} back={{ href: "/doa", label: "Doa & Pengingat" }} />
+      <div className="mx-auto max-w-reading space-y-4">
         {verses.map((verse) => (
           <VerseCard key={verse} verse={verse} />
         ))}

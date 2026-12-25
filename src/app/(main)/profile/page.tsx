@@ -1,14 +1,15 @@
-import { ChevronRight, Settings } from "lucide-react";
+import { ChartColumn, ChevronRight, NotebookPen, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { LinkRow } from "@/components/ui/LinkRow";
 import { getCompletedMissions, getJourney } from "@/features/missions/data";
 import { JourneyCard } from "@/features/missions/JourneyCard";
 import { WeekStrip } from "@/features/missions/WeekStrip";
 import { requireAccount } from "@/features/profile/account";
 import { AvatarBadge } from "@/features/profile/AvatarBadge";
-import { MODES } from "@/features/profile/options";
+import { AGE_GROUPS, MODES } from "@/features/profile/options";
 import { formatDay } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Profil" };
@@ -25,18 +26,30 @@ export default async function ProfilePage() {
           <Card className="flex items-center gap-5">
             <AvatarBadge avatar={profile.avatar} size="lg" />
             <div className="min-w-0">
-              <h2 className="font-heading text-[22px] leading-tight font-semibold break-words">{profile.display_name}</h2>
-              <p className="mt-0.5 text-muted">{MODES[profile.mode].label}</p>
+              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold break-words">
+                {profile.display_name}
+              </h2>
+              <p className="mt-0.5 text-muted">
+                {AGE_GROUPS[profile.age_group].label}
+                {profile.mode !== "individual" && `, ${MODES[profile.mode].label.toLowerCase()}`}
+              </p>
             </div>
           </Card>
           <JourneyCard totalXp={journey.total_xp} />
+          <LinkRow
+            href="/profile/statistics"
+            Icon={ChartColumn}
+            label="Statistik"
+            description="Kegiatan dan target pribadimu"
+          />
+          <LinkRow href="/journal" Icon={NotebookPen} label="Jurnal" description="Tulisan pribadi, hanya untukmu" />
           <Link
             href="/settings"
-            className="flex min-h-16 items-center gap-4 rounded-card border border-line bg-surface px-4 font-semibold shadow-card transition-colors hover:border-input-line"
+            className="card-link flex min-h-16 items-center gap-4 rounded-card border border-line bg-surface px-4 font-semibold shadow-card"
           >
             <Settings aria-hidden size={24} strokeWidth={1.6} className="text-link" />
             <span className="flex-1">Pengaturan</span>
-            <ChevronRight aria-hidden size={21} className="text-link" />
+            <ChevronRight aria-hidden size={21} className="nudge text-link" />
           </Link>
         </div>
 
@@ -58,7 +71,7 @@ export default async function ProfilePage() {
                 {history.map(({ id, title, day }) => (
                   <li key={id} className="flex flex-wrap justify-between gap-x-4 py-3">
                     <span className="font-semibold">{title}</span>
-                    <span className="text-[15px] text-muted">{formatDay(day)}</span>
+                    <span className="text-[0.9375rem] text-muted">{formatDay(day)}</span>
                   </li>
                 ))}
               </ul>

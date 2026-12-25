@@ -13,18 +13,25 @@ export const metadata: Metadata = { title: "Catatan perhatian" };
 export default async function CareNotesPage() {
   const { preferences } = await requireAccount();
   const notes = await getCareNotes();
+  const isMemory = preferences.family_context === "passed";
 
   return (
     <>
       <PageHeader
-        title="Catatan Perhatian"
-        subtitle="Hal kecil tentang orang tua yang ingin kamu ingat."
+        title={isMemory ? "Catatan Kenangan" : "Catatan Perhatian"}
+        subtitle={
+          isMemory ? "Cerita dan nasihat yang ingin kamu simpan." : "Hal kecil tentang orang tua yang ingin kamu ingat."
+        }
         back={{ href: "/family/care", label: "Bhakti Care" }}
       />
       <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
         <Card>
           <CareNoteForm key={notes[0]?.id} />
-          <p className="mt-4 text-sm text-muted">Misalnya makanan kesukaan, cerita yang sering diulang, atau hal yang membuat tenang.</p>
+          <p className="mt-4 text-sm text-muted">
+            {isMemory
+              ? "Misalnya nasihat yang sering diucapkan, kebiasaan baik, atau hari yang paling kamu ingat."
+              : "Misalnya makanan kesukaan, cerita yang sering diulang, atau hal yang membuat tenang."}
+          </p>
         </Card>
         {notes.length > 0 && (
           <ul className="space-y-3">

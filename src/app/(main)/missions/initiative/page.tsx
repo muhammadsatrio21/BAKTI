@@ -2,18 +2,24 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ConfirmAction } from "@/components/ui/ConfirmAction";
-import { FormAlert } from "@/components/ui/FormAlert";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SavedToast } from "@/components/ui/Toast";
 import { deleteInitiative } from "@/features/missions/actions";
 import { getJourney, getMyInitiatives } from "@/features/missions/data";
 import { InitiativeForm } from "@/features/missions/InitiativeForm";
 import { InitiativeItem } from "@/features/missions/InitiativeItem";
 import { requireAccount } from "@/features/profile/account";
+import { isGrownUp } from "@/features/profile/options";
 
 export const metadata: Metadata = { title: "Bhakti Tanpa Disuruh" };
 
 export default async function InitiativePage({ searchParams }: PageProps<"/missions/initiative">) {
   const { user, profile } = await requireAccount();
-  const [{ tersimpan }, journey, initiatives] = await Promise.all([searchParams, getJourney(), getMyInitiatives(user.id)]);
+  const [{ tersimpan }, journey, initiatives] = await Promise.all([
+    searchParams,
+    getJourney(),
+    getMyInitiatives(user.id),
+  ]);
 
   return (
     <>
@@ -24,20 +30,20 @@ export default async function InitiativePage({ searchParams }: PageProps<"/missi
       />
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="space-y-4">
-          {tersimpan && (
-            <FormAlert tone="success">
-              {tersimpan === "xp" ? "Kebaikanmu tersimpan, dan kamu mendapat XP." : "Kebaikanmu tersimpan."}
-            </FormAlert>
-          )}
+          <SavedToast
+            message={tersimpan === "xp" ? "Kebaikanmu tersimpan, dan kamu mendapat XP" : "Kebaikanmu tersimpan"}
+          />
           <Card>
             {/* Kunci berubah setelah catatan bertambah, sehingga formulir kembali kosong. */}
             <InitiativeForm
               key={initiatives[0]?.id ?? "baru"}
               today={journey.today}
-              canShare={profile.age_group !== "adult"}
+              canShare={!isGrownUp(profile.age_group)}
             />
           </Card>
-          <p className="text-sm text-muted">XP diberikan untuk catatan pertama setiap hari. Tidak perlu foto sebagai bukti.</p>
+          <p className="text-sm text-muted">
+            XP diberikan untuk catatan pertama setiap hari. Tidak perlu foto sebagai bukti.
+          </p>
         </div>
 
         <section aria-labelledby="catatanmu">
@@ -45,7 +51,7 @@ export default async function InitiativePage({ searchParams }: PageProps<"/missi
             Catatanmu
           </SectionTitle>
           {initiatives.length === 0 ? (
-            <p className="text-muted">Belum ada catatan. Kebaikan kecil juga boleh ditulis.</p>
+            <EmptyState scene="sprout" title="Belum ada catatan" description="Kebaikan kecil juga boleh ditulis." />
           ) : (
             <ul className="space-y-3">
               {initiatives.map((item) => (

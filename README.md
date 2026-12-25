@@ -2,7 +2,7 @@
 
 Aplikasi yang membantu keluarga membangun kebiasaan berbakti kepada orang tua. *Dari kebiasaan menjadi karakter.*
 
-Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, jadwal salat, Al-Qur'an, zikir, tasbih, Keluarga, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md).
+Sudah ada: splash screen, autentikasi, onboarding dengan persetujuan wali, Beranda, Misi harian, Bhakti Tanpa Disuruh, Kebiasaan, Jurnal, Statistik, jadwal salat, Al-Qur'an, zikir, tasbih, Kisah teladan, Keluarga, Kelas, Sedekah, Profil, dan Pengaturan. Rencana dan arsitekturnya ada di [docs/architecture.md](docs/architecture.md). Cara membuka pembayaran Kelas dan Sedekah ada di [docs/pembayaran.md](docs/pembayaran.md).
 
 ## 1. Menjalankan di komputer
 
@@ -55,7 +55,8 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
      ```
 
    Setelah itu, **Pengaturan > Notifikasi** bisa dinyalakan. Jangan mengganti kuncinya, karena semua perangkat harus mendaftar ulang.
-7. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
+7. Untuk Sahabat Bhakti AI (boleh dilewati), isi `ANTHROPIC_API_KEY` di `.env.local`. Tanpa kunci ini, halamannya tetap berisi pertanyaan pilihan dan menyebut AI belum dihubungkan.
+8. Hentikan lalu jalankan ulang `npm run dev`. Tulisan "Mode demo" akan hilang.
 
 ## 3. Perintah
 
@@ -63,7 +64,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 |---|---|
 | `npm run dev` | Menjalankan saat mengembangkan |
 | `npm run build` lalu `npm start` | Membuat dan menjalankan versi produksi |
-| `npm test` | Menguji validasi, level, badge, agenda, jadwal salat, dan keutuhan teks Al-Qur'an |
+| `npm test` | Menguji validasi, Beranda per usia, level, badge, agenda, kebiasaan, jurnal, statistik, jadwal salat, pesanan, dan keutuhan teks Al-Qur'an |
 | `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security.sql` | Menguji hak akses database, lalu membatalkan semua data uji |
 | `npm run lint` dan `npm run typecheck` | Mencari kesalahan kode |
 
@@ -97,6 +98,9 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
 - Isi nama dan email pengelola di `src/lib/auth/legal.ts` agar Syarat & Ketentuan serta Kebijakan Privasi berlaku. Mintalah orang yang paham hukum memeriksanya.
 - Tinjau alur persetujuan wali. Usia dan status wali saat ini berdasarkan pengakuan pengguna, belum diverifikasi.
+- Perbarui Kebijakan Privasi agar menyebut surat, kapsul waktu, catatan Ramadan, foto dan suara, pesanan kelas dan sedekah, nama yang diniatkan, bukti pembayaran, serta pertanyaan yang dikirim ke Anthropic.
+- Kelas dan Sedekah masih simulasi. Ikuti [docs/pembayaran.md](docs/pembayaran.md) sebelum menerima uang sungguhan.
+- Pasang batas biaya bulanan di Claude Console.
 - Atur pembatasan percobaan per pengguna. Semua permintaan ke Supabase datang dari server BHAKTI, sehingga batas bawaan Supabase dihitung bersama untuk semua pengguna. Lihat [IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding).
 - Pasang layanan email (SMTP) di Supabase. Ikuti [docs/email.md](docs/email.md).
 - Isi `SITE_URL` dengan alamat `https://` agar cookie sesi hanya dikirim lewat koneksi aman.

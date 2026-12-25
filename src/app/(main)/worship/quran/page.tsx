@@ -26,8 +26,8 @@ export default async function QuranPage({ searchParams }: PageProps<"/worship/qu
   return (
     <>
       <PageHeader title="Al-Qur’an" subtitle="114 surah, 30 juz." back={{ href: "/worship", label: "Ibadah" }} />
-      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
-        <div className="space-y-5 xl:order-2">
+      <div className="page-split lg:items-start">
+        <div className="space-y-5 lg:col-start-2 lg:row-start-1">
           <ContinueReadingCard last={history[0]} />
           <LinkRow
             href="/worship/quran/penanda"
@@ -37,7 +37,7 @@ export default async function QuranPage({ searchParams }: PageProps<"/worship/qu
           />
         </div>
 
-        <div>
+        <div className="lg:col-start-1 lg:row-start-1">
           <QuranSearchForm />
           <nav aria-label="Urutan daftar" className="my-5 grid max-w-sm grid-cols-2 gap-1 rounded-button bg-surface-2 p-1">
             {TABS.map(({ href, label }, index) => {
@@ -48,8 +48,8 @@ export default async function QuranPage({ searchParams }: PageProps<"/worship/qu
                   href={href}
                   scroll={false}
                   aria-current={isActive ? "page" : undefined}
-                  className={`grid min-h-11 place-items-center rounded-button font-semibold ${
-                    isActive ? "bg-surface text-link shadow-card" : "text-muted hover:text-text"
+                  className={`grid min-h-11 place-items-center rounded-button font-semibold transition-colors ${
+                    isActive ? "bg-surface text-link shadow-card" : "text-muted hover:text-ink"
                   }`}
                 >
                   {label}
@@ -107,10 +107,10 @@ function ListItem({ number, href, title, detail, arabicName }: ListItemProps) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-heading font-semibold group-hover:text-link">{title}</span>
-          <span className="block text-[15px] text-muted">{detail}</span>
+          <span className="block text-[0.9375rem] text-muted">{detail}</span>
         </span>
         {arabicName ? (
-          <span lang="ar" dir="rtl" className="shrink-0 font-arabic text-[22px] leading-[1.9] text-link">
+          <span lang="ar" dir="rtl" className="shrink-0 font-arabic text-[1.375rem] leading-[1.9] text-link">
             {arabicName}
           </span>
         ) : (

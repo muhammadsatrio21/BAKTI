@@ -1,13 +1,15 @@
-import { Award, CalendarDays, Layers, Lock } from "lucide-react";
+import { Award, CalendarDays, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import { HeroPill } from "@/components/brand/HeroScene";
 import { MosqueScene, SproutScene } from "@/components/brand/Illustrations";
+import { Medal } from "@/components/brand/Medal";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { getBadges } from "@/features/missions/badges";
 import { getLevel } from "@/features/missions/config";
 import { getJourney, getProgress, getTodayMissions } from "@/features/missions/data";
+import { LevelUp } from "@/features/missions/LevelUp";
 import { MissionList } from "@/features/missions/MissionList";
 import { requireAccount } from "@/features/profile/account";
 import { formatWeekday, getWeek } from "@/lib/dates";
@@ -31,7 +33,7 @@ export default async function JourneyPage() {
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <div className="space-y-8">
           <div className="space-y-4">
-            <section className="relative isolate min-h-56 overflow-hidden rounded-hero bg-linear-to-b from-scene-from to-scene-to p-5 text-on-hero shadow-card sm:p-7">
+            <section className="relative isolate min-h-56 overflow-hidden rounded-hero ring-1 ring-hero-border bg-linear-to-b from-scene-from to-scene-to p-5 text-on-hero shadow-card sm:p-7">
               {preferences.content === "islamic" && (
                 <MosqueScene className="absolute right-0 bottom-0 -z-10 h-[88%] w-1/2" />
               )}
@@ -60,7 +62,7 @@ export default async function JourneyPage() {
                 Level {level.number}: {level.name}
               </p>
               <ProgressBar percent={level.percent} label={`Kemajuan level ${level.name}`} className="my-2.5" />
-              <p className="text-[15px] text-muted">
+              <p className="text-[0.9375rem] text-muted">
                 {level.next
                   ? `${level.next.minXp - journey.total_xp} XP lagi menuju ${level.next.name}`
                   : "Kamu sudah di level tertinggi"}
@@ -83,44 +85,48 @@ export default async function JourneyPage() {
             </SectionTitle>
             <MissionList missions={missions} variant="compact" />
           </section>
-
-          <section aria-labelledby="badge">
-            <SectionTitle id="badge" className="mb-4">
-              Badge
-            </SectionTitle>
-            <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card">
-              {badges.map(({ name, description, current, target, isEarned }) => (
-                <li key={name} className="flex items-center gap-4 py-3.5">
-                  <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-full ${
-                      isEarned ? "bg-gold text-on-gold" : "bg-surface-2 text-muted"
-                    }`}
-                  >
-                    {isEarned ? <Award aria-hidden size={24} strokeWidth={1.7} /> : <Lock aria-hidden size={19} />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{name}</span>
-                    <span className="block text-[15px] text-muted">{description}</span>
-                  </span>
-                  <span className="shrink-0 text-[15px] text-muted tabular-nums">
-                    {isEarned ? "Diraih" : `${current}/${target}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm text-muted">
-              XP dan badge hanya menandai kegiatanmu di BHAKTI, bukan ukuran bakti atau kasih sayangmu.
-            </p>
-          </section>
         </div>
       </div>
+      <section aria-labelledby="badge" className="mt-9">
+        <SectionTitle id="badge" className="mb-4 scroll-mt-6">
+          Koleksi badge
+        </SectionTitle>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3 md:gap-4 lg:grid-cols-4">
+          {badges.map(({ name, description, current, target, isEarned }) => (
+            <li
+              key={name}
+              className="flex flex-col items-center rounded-card border border-line bg-surface px-3 py-5 text-center shadow-card"
+            >
+              <Medal isEarned={isEarned} className="w-22 md:w-26" />
+              <span className="mt-3 font-heading leading-snug font-semibold text-balance">{name}</span>
+              <span className="mt-1 mb-3 text-sm leading-snug text-balance text-muted">{description}</span>
+              {isEarned ? (
+                <span className="mt-auto rounded-full bg-gold px-3 py-0.5 text-sm font-bold text-on-gold">Diraih</span>
+              ) : (
+                <span className="mt-auto w-full max-w-36 text-sm text-muted tabular-nums">
+                  {current} dari {target}
+                  <ProgressBar
+                    percent={Math.round((current / target) * 100)}
+                    label={`Kemajuan badge ${name}`}
+                    className="mt-1.5 h-2!"
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-muted">
+          XP dan badge hanya menandai kegiatanmu di BHAKTI, bukan ukuran bakti atau kasih sayangmu.
+        </p>
+      </section>
+      <LevelUp level={level.number} name={level.name} />
     </>
   );
 }
 
 function WeekDots({ today, activeDates }: { today: string; activeDates: string[] }) {
   return (
-    <ul className="grid grid-cols-7 rounded-card border border-line bg-surface px-2 py-5 text-center text-[15px] shadow-card">
+    <ul className="grid grid-cols-7 rounded-card border border-line bg-surface px-2 py-5 text-center text-[0.9375rem] shadow-card">
       {getWeek(today).map((day) => {
         const isActive = activeDates.includes(day);
         const isAhead = day > today;

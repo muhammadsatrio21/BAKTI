@@ -1,9 +1,11 @@
 "use client";
 
 import { Bookmark, Maximize2, Minimize2, Minus, Plus, Settings2 } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Switch } from "@/components/ui/Switch";
+import { ToolButton } from "@/components/ui/ToolButton";
+import { useFocusMode } from "@/lib/useFocusMode";
 import { saveQuranSettings, setBookmark } from "./actions";
 import { getJuzStartingAt, type Surah } from "./catalog";
 import { FONT_SIZES, type QuranSettings } from "./settings";
@@ -20,35 +22,26 @@ type QuranReaderProps = {
 };
 
 /** Menunggu tampilan baru selesai digambar, karena tinggi ayatnya bisa berubah. */
-const scrollAfterRender = (ayah: number) =>
-  requestAnimationFrame(() => requestAnimationFrame(() => scrollToAyah(ayah)));
+const scrollAfterRender = (ayah: number) => requestAnimationFrame(() => requestAnimationFrame(() => scrollToAyah(ayah)));
 
 const OFFLINE = "Belum bisa menyimpan. Periksa koneksi internetmu, lalu coba lagi.";
 
-export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: initialSettings, lastAyah: savedAyah }: QuranReaderProps) {
+export function QuranReader({
+  surah,
+  basmalah,
+  ayahs,
+  bookmarked,
+  settings: initialSettings,
+  lastAyah: savedAyah,
+}: QuranReaderProps) {
   const position = useReadingPosition(surah.number, ayahs.length, savedAyah);
   const { lastAyah } = position;
   const [settings, setSettings] = useState(initialSettings);
   const [bookmarks, setBookmarks] = useState(() => new Set(bookmarked));
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+  const [isFocused, setIsFocused] = useFocusMode();
   const [error, setError] = useState<string>();
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  // Mode fokus menyembunyikan navigasi lewat aturan `data-reading` di globals.css.
-  useEffect(() => {
-    if (!isFocused) return;
-    const page = document.documentElement;
-    page.dataset.reading = "focus";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsFocused(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      delete page.dataset.reading;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isFocused]);
 
   /** Mengubah tampilan tanpa kehilangan ayat yang sedang dibaca. */
   function keepPosition(change: () => void) {
@@ -90,7 +83,7 @@ export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: init
     <div>
       <div
         id={TOOLBAR_ID}
-        className="sticky top-0 z-10 -mx-5 border-b border-line bg-bg px-5 pt-[env(safe-area-inset-top)] sm:-mx-8 sm:px-8 xl:mx-0 xl:px-0"
+        className="sticky top-0 z-10 -mx-(--gutter) border-b border-line bg-bg px-(--gutter) pt-[env(safe-area-inset-top)] xl:mx-0 xl:px-0"
       >
         <div className="flex min-h-14 items-center gap-1">
           <p className="min-w-0 flex-1 leading-tight">
@@ -102,11 +95,7 @@ export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: init
           <ToolButton label="Tampilan bacaan" isPressed={isPanelOpen} onClick={() => setIsPanelOpen(!isPanelOpen)}>
             <Settings2 aria-hidden size={22} strokeWidth={1.7} />
           </ToolButton>
-          <ToolButton
-            label="Mode fokus"
-            isPressed={isFocused}
-            onClick={() => keepPosition(() => setIsFocused(!isFocused))}
-          >
+          <ToolButton label="Mode fokus" isPressed={isFocused} onClick={() => keepPosition(() => setIsFocused(!isFocused))}>
             {isFocused ? (
               <Minimize2 aria-hidden size={21} strokeWidth={1.7} />
             ) : (
@@ -182,7 +171,7 @@ export function QuranReader({ surah, basmalah, ayahs, bookmarked, settings: init
       )}
 
       {basmalah && (
-        <p lang="ar" dir="rtl" className="mt-8 text-center font-arabic text-[30px] leading-[2.1]">
+        <p lang="ar" dir="rtl" className="mt-8 text-center font-arabic text-[1.875rem] leading-[2.1]">
           {basmalah}
         </p>
       )}
@@ -245,7 +234,7 @@ const AyahItem = memo(function AyahItem({
         <>
           <p className="mt-4 leading-relaxed">{translation}</p>
           {footnotes && (
-            <details className="mt-1 text-[15px] text-muted">
+            <details className="mt-1 text-[0.9375rem] text-muted">
               <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold text-link underline-offset-4 hover:underline">
                 Catatan kaki
               </summary>
@@ -257,32 +246,6 @@ const AyahItem = memo(function AyahItem({
     </li>
   );
 });
-
-type ToolButtonProps = {
-  label: string;
-  isPressed?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-};
-
-function ToolButton({ label, isPressed, disabled, onClick, children }: ToolButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={isPressed}
-      disabled={disabled}
-      onClick={onClick}
-      className={`grid size-11 shrink-0 place-items-center rounded-input text-link hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40 ${
-        isPressed ? "bg-primary-soft" : ""
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
 
 function JumpToAyah({ count, onJump }: { count: number; onJump: (ayah: number) => void }) {
   return (

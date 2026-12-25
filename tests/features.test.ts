@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatCode, normalizeCode, validateCode } from "../src/features/family/consent.ts";
 import { getLevel, validateInitiativeTitle } from "../src/features/missions/config.ts";
-import { validateAgeForMode, validateDisplayName } from "../src/features/profile/options.ts";
+import {
+  getDefaultMode,
+  isModeForAge,
+  isOption,
+  AGE_GROUPS,
+  validateDisplayName,
+} from "../src/features/profile/options.ts";
 import { addDays } from "../src/lib/dates.ts";
 
 test("level: naik sesuai batas XP dan berhenti di level tertinggi", () => {
@@ -14,14 +20,16 @@ test("level: naik sesuai batas XP dan berhenti di level tertinggi", () => {
   assert.equal(getLevel(9999).percent, 100);
 });
 
-test("usia harus cocok dengan mode", () => {
-  assert.equal(validateAgeForMode("under_13", "child"), undefined);
-  assert.equal(validateAgeForMode("teen", "student"), undefined);
-  assert.ok(validateAgeForMode("adult", "child"));
-  assert.ok(validateAgeForMode("teen", "guardian"));
-  assert.ok(validateAgeForMode("", "individual"));
+test("peran harus cocok dengan usia", () => {
+  assert.ok(isModeForAge("child", "under_13"));
+  assert.ok(isModeForAge("santri", "teen"));
+  assert.ok(isModeForAge("guardian", "senior"));
+  assert.ok(!isModeForAge("child", "adult"));
+  assert.ok(!isModeForAge("guardian", "teen"));
+  assert.ok(!isModeForAge("worker", "under_13"));
+  for (const age of ["under_13", "teen", "adult", "senior"] as const) assert.ok(isModeForAge(getDefaultMode(age), age));
   // Nama bawaan JavaScript tidak boleh dianggap pilihan yang sah.
-  assert.ok(validateAgeForMode("constructor", "individual"));
+  assert.ok(!isOption(AGE_GROUPS, "constructor"));
 });
 
 test("kode wali: huruf kecil, spasi, dan tanda hubung diterima", () => {

@@ -19,7 +19,7 @@ const readTheme = async () => parseTheme((await cookies()).get(THEME_COOKIE)?.va
 
 // Warna bilah browser di HP. Nilainya harus sama dengan --bg di src/styles/tokens.css.
 const CREAM = "#f8f5ee";
-const DEEP_GREEN = "#17231d";
+const DEEP_GREEN = "#14251d";
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await readTheme();

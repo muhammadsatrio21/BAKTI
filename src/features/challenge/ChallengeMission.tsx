@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { CATEGORY_ICONS } from "@/features/missions/categoryIcons";
+import { tryAction } from "@/lib/tryAction";
 import { completeChallengeDay, startChallenge, swapChallengeMission } from "./actions";
 import type { ChallengeDay } from "./data";
 
@@ -16,7 +17,7 @@ function useServerAction() {
   const [isPending, startTransition] = useTransition();
   const run = (action: () => Promise<Result>) =>
     startTransition(async () => {
-      setError((await action()).error);
+      setError((await tryAction(action)).error);
     });
   return { error, isPending, run };
 }
@@ -39,7 +40,7 @@ export function ChallengeMission({ mission }: { mission: ChallengeDay["mission"]
         <div className="space-y-3 leading-relaxed">
           <p>{mission.description}</p>
           <p className="text-muted">{mission.benefit}</p>
-          <p className="flex items-center gap-1.5 text-[15px] text-muted">
+          <p className="flex items-center gap-1.5 text-[0.9375rem] text-muted">
             <Clock aria-hidden size={17} />
             Sekitar {mission.minutes} menit
           </p>

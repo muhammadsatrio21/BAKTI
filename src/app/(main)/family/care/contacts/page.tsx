@@ -14,12 +14,13 @@ export const metadata: Metadata = { title: "Hubungi orang tua" };
 const BUTTON = "flex min-h-12 items-center justify-center gap-2 rounded-input px-4 font-semibold transition-colors";
 
 export default async function ContactsPage() {
-  await requireAccount();
+  const { profile } = await requireAccount();
+  const title = profile.age_group === "senior" ? "Hubungi Keluarga" : "Hubungi Orang Tua";
   const contacts = await getContacts();
 
   return (
     <>
-      <PageHeader title="Hubungi Orang Tua" back={{ href: "/family/care", label: "Bhakti Care" }} />
+      <PageHeader title={title} back={{ href: "/family/care", label: "Bhakti Care" }} />
       <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
         {contacts.length > 0 && (
           <ul className="space-y-3">

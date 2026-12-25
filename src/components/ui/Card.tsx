@@ -5,5 +5,5 @@ export function Card({ className = "", ...props }: ComponentProps<"section">) {
 }
 
 export function SectionTitle({ className = "", ...props }: ComponentProps<"h2">) {
-  return <h2 {...props} className={`font-heading text-[22px] leading-tight font-semibold tracking-[-0.01em] ${className}`} />;
+  return <h2 {...props} className={`font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] ${className}`} />;
 }

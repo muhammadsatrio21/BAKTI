@@ -15,7 +15,7 @@ import { LEGAL_VERSION, isLegalPublished } from "./legal";
 import { getCommonErrorMessage } from "./messages";
 import { endRecovery, isRecovering } from "./recovery";
 import { HOME_PATH, getSession, requireUser } from "./session";
-import { createSupabaseClient } from "./supabase";
+import { checkPassword, createSupabaseClient } from "./supabase";
 
 /**
  * Server Actions: fungsi yang dipanggil formulir tetapi berjalan di server.
@@ -170,7 +170,7 @@ export async function changePassword(_previous: FormState, formData: FormData): 
   const supabase = await createSupabaseClient();
   if (!supabase) return DEMO_STATE;
 
-  const { error: currentError } = await supabase.auth.signInWithPassword({ email: user.email ?? "", password: current });
+  const currentError = await checkPassword(user.email ?? "", current);
   if (currentError) {
     return currentError.code === "invalid_credentials"
       ? { status: "error", fieldErrors: { current_password: "Kata sandi saat ini belum cocok." } }
