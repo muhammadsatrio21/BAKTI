@@ -148,6 +148,7 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 - Penjadwalnya di Supabase karena paket Hobby Vercel paling cepat setiap 15 menit.
 - Judul pengingat bawaannya tidak dikirim, sebab layar kunci bisa dibaca orang lain. Catatan pengingat tidak pernah dikirim.
 - Aturan tanggal ada di dua tempat dan harus sama: `occursOn()` di `agenda.ts` dan `private.due_pushes()` di database. Hal yang sama berlaku untuk `getAvailableKinds()`.
+- Bukti pembayaran sungguhan memakai jalur yang sama lewat `private.due_payment_pushes()`, tetapi dikirim ke akun di `private.payment_reviewers` dan dicoba selama 24 jam. Ketukannya membuka `/api/payments/review`, yang mengarahkan ke SQL Editor Supabase.
 - iPhone dan iPad harus memasang BHAKTI di layar utama (iOS 16.4 atau lebih baru).
 - Izin notifikasi berlaku per alamat situs. Jika alamat utama berganti, pengguna perlu menyalakannya lagi di alamat baru.
 
@@ -231,7 +232,7 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 6. Badge, Pohon Bhakti, Academy, Ruang Keluarga | XP, badge, Academy, dan Ruang Keluarga sudah ada, sisanya menyusul |
 | 6b. Surat, Kapsul Waktu, Ruang Kenangan, Sahabat Bhakti AI | Selesai |
 | 6c. Desain premium V3.1 (Bento Grid, Dark Mode, badge, tampilan kosong) | Selesai |
-| 6d. Kelas dan Sedekah dengan pembayaran manual | Selesai sebagai simulasi, menunggu data resmi pengelola |
+| 6d. Kelas dan Sedekah dengan pembayaran manual | Transfer bank untuk Sedekah sudah dibuka, Kelas dan QRIS masih simulasi |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
 
 ## Urutan memasang versi baru

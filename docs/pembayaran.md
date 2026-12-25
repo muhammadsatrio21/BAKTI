@@ -44,6 +44,23 @@ Hanya metode yang sudah dikonfirmasi yang muncul sebagai pilihan. Jadi, transfer
 
 Untuk menutup lagi, isi `false`.
 
+## Notifikasi untuk pemeriksa
+
+BHAKTI mengirim notifikasi ke HP pemeriksa setiap ada bukti pembayaran **sungguhan** yang baru. Simulasi tidak dikirim.
+
+1. Daftarkan akun pemeriksa di **SQL Editor**. Emailnya harus sama dengan yang dipakai masuk ke BHAKTI:
+
+   ```sql
+   insert into private.payment_reviewers (user_id)
+     select id from auth.users where email = 'EMAIL-PEMERIKSA';
+   ```
+
+2. Di HP, pemeriksa masuk ke BHAKTI, lalu menyalakan **Pengaturan > Notifikasi**. Keluar dari akun menghentikan notifikasinya.
+
+Nominal dan nomor pesanan hanya tampil jika **Tampilkan judul pengingat** dinyalakan. Nama pembeli tidak pernah dikirim. Notifikasi bisa saja tidak sampai, jadi antrean tetap perlu dilihat sekali sehari.
+
+Untuk menghentikannya: `delete from private.payment_reviewers;`
+
 ## Memeriksa pembayaran
 
 1. Lihat antreannya:

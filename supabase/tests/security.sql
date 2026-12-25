@@ -851,7 +851,55 @@ insert into storage.objects (bucket_id, name, metadata)
 select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d4');
 select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d5');
 select pg_temp.expect_error($$select public.cancel_order('00000000-0000-4000-8000-0000000000f4')$$, 'order_locked');
+
+-- Notifikasi bukti baru: hanya ke pemeriksa, hanya pesanan sungguhan, dan satu kali per bukti.
+select pg_temp.expect_error($$select * from private.payment_reviewers$$, 'permission denied');
+select pg_temp.expect_error($$select private.due_payment_pushes()$$, 'permission denied');
 select set_config('role', 'postgres', true);
+create function pg_temp.payments_due_when(p_change text) returns bigint language plpgsql as $$
+declare v_count bigint;
+begin
+  begin
+    execute p_change;
+    select count(*) into v_count from private.due_payment_pushes();
+    raise exception 'batalkan_uji';
+  exception when raise_exception then
+    if sqlerrm <> 'batalkan_uji' then raise; end if;
+  end;
+  return v_count;
+end $$;
+delete from public.push_subscriptions;
+insert into auth.sessions (id, user_id) values
+  ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-00000000000a'),
+  ('00000000-0000-4000-8000-000000000013', '00000000-0000-4000-8000-00000000000c');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c', '00000000-0000-4000-8000-000000000013');
+select pg_temp.subscribe('https://fcm.googleapis.com/hp-pembeli');
+select set_config('role', 'postgres', true);
+select pg_temp.expect(pg_temp.payments_due_when('select 1') = 0, 'belum ada pemeriksa');
+insert into private.payment_reviewers (user_id) values ('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(pg_temp.payments_due_when('select 1') = 0, 'menunggu pemeriksa menyalakan notifikasi');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-000000000011');
+select pg_temp.subscribe('https://fcm.googleapis.com/hp-pemeriksa');
+select set_config('role', 'postgres', true);
+select pg_temp.expect(pg_temp.payments_due_when('select 1') = 2, 'dua bukti baru');
+select pg_temp.expect(pg_temp.payments_due_when($$update public.orders set is_simulation = true$$) = 0, 'simulasi tidak diberitahukan');
+select pg_temp.expect(pg_temp.payments_due_when($$select private.review_order(code, true) from public.orders where status = 'under_review'$$) = 0, 'yang sudah diperiksa tidak diberitahukan');
+select pg_temp.expect(pg_temp.payments_due_when($$update public.payment_proofs set submitted_at = submitted_at - interval '25 hours'$$) = 0, 'terlalu lama');
+select pg_temp.expect(pg_temp.payments_due_when($$insert into public.payment_proofs (id, order_id, user_id, path, mime, submitted_at)
+  select gen_random_uuid(), order_id, user_id, path || '-lama', mime, submitted_at - interval '1 hour' from public.payment_proofs where submitted_at is not null$$) = 2, 'hanya bukti terbaru');
+select set_config('role', 'service_role', true);
+select set_config('uji.kiriman', (select jsonb_agg(m) from jsonb_array_elements(public.push_claim('uji') -> 'messages') m where m ->> 'kind' = 'payment')::text, true);
+select pg_temp.expect(jsonb_array_length(current_setting('uji.kiriman')::jsonb) = 2
+  and (select bool_and(m ->> 'title' ~ '^Bukti Rp[0-9.]+, BH-[0-9A-F]{8}$' and jsonb_array_length(m -> 'devices') = 1
+    and m #>> '{devices,0,endpoint}' = 'https://fcm.googleapis.com/hp-pemeriksa')
+    from jsonb_array_elements(current_setting('uji.kiriman')::jsonb) m), 'bukti hanya terkirim ke HP pemeriksa');
+select set_config('role', 'postgres', true);
+select pg_temp.expect(pg_temp.payments_due_when('select 1') = 0, 'bukti tidak terkirim ganda');
+select pg_temp.expect(pg_temp.payments_due_when($$update private.push_deliveries set claimed_at = now() - interval '3 minutes'$$) = 2, 'bukti yang gagal terkirim dicoba lagi');
+select set_config('role', 'service_role', true);
+select public.push_finish(current_setting('uji.kiriman')::jsonb, '{}');
+select set_config('role', 'postgres', true);
+select pg_temp.expect(pg_temp.payments_due_when($$update private.push_deliveries set claimed_at = now() - interval '3 minutes'$$) = 0, 'bukti yang terkirim tidak diulang');
 select private.review_order(code, true) from public.orders where status = 'under_review';
 select pg_temp.expect((select count(*) = 2 and count(*) filter (where dedicated_to = 'Ayah & Ibu') = 1 and bool_and(paid_at is not null)
   from private.paid_orders r join public.orders o using (code) where o.user_id = '00000000-0000-4000-8000-00000000000c'), 'niat terbaca pengelola');
