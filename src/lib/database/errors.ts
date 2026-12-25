@@ -44,6 +44,7 @@ const DATABASE_MESSAGES: Record<string, string> = {
   member_not_found: "Anggota ini sudah tidak ada, atau hanya bisa dikeluarkan oleh pengelola dan walinya.",
   order_needs_adult: "Pesanan hanya bisa dibuat dari akun 18 tahun ke atas. Ajak orang tua atau walimu membukanya di akun mereka.",
   option_missing: "Pilihan ini sudah tidak tersedia. Muat ulang halaman.",
+  method_unavailable: "Metode ini belum dibuka pengelola. Pilih metode lain.",
   order_quantity: "Periksa lagi jumlahnya.",
   order_dedication: "Tulis nama yang diniatkan, 2 sampai 100 huruf.",
   order_locked: "Pesanan ini sudah tidak bisa diubah. Muat ulang halaman untuk melihat statusnya.",

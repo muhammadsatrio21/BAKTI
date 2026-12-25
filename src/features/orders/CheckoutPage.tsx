@@ -5,7 +5,7 @@ import { PROGRAM_PATHS, type Program, type ProgramOption } from "@/features/prog
 import { isUuid } from "@/lib/ids";
 import { CheckoutForm } from "./CheckoutForm";
 import { DEDICATIONS, type OrderInput } from "./config";
-import { getOrder } from "./data";
+import { getOrder, getPaymentMethods } from "./data";
 
 type CheckoutPageProps = {
   program: Program;
@@ -19,7 +19,10 @@ export async function CheckoutPage({ program, options, params }: CheckoutPagePro
   // Database juga menolaknya. Di sini hanya supaya pengguna di bawah 18 tahun tidak melihat formulirnya.
   if (!isGrownUp(profile.age_group)) redirect(`${PROGRAM_PATHS[program.kind]}/${program.id}`);
 
-  const order = isUuid(params.pesanan) ? await getOrder(params.pesanan) : null;
+  const [order, methods] = await Promise.all([
+    isUuid(params.pesanan) ? getOrder(params.pesanan) : null,
+    getPaymentMethods(program.id),
+  ]);
   const editable =
     order?.status === "pending_payment" && options.some(({ id }) => id === order.option_id) ? order : null;
   const { niat } = params;
@@ -51,7 +54,7 @@ export async function CheckoutPage({ program, options, params }: CheckoutPagePro
         options={options}
         initial={initial}
         orderId={editable?.id}
-        acceptsPayments={program.accepts_payments}
+        methods={methods}
       />
     </div>
   );

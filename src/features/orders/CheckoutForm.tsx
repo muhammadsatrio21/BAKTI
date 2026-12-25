@@ -35,7 +35,8 @@ type CheckoutFormProps = {
   initial: OrderInput;
   /** Pesanan yang belum dibayar dan sedang diubah. */
   orderId?: string;
-  acceptsPayments: boolean;
+  /** Metode yang dibuka pengelola. Kosong berarti masih simulasi, dan semua metode boleh dicoba. */
+  methods: PaymentMethod[];
 };
 
 /**
@@ -54,7 +55,7 @@ export function CheckoutForm({
   options,
   initial,
   orderId,
-  acceptsPayments,
+  methods,
 }: CheckoutFormProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -68,6 +69,9 @@ export function CheckoutForm({
   const id = useRef(orderId ?? saved?.id);
 
   const option = options.find((item) => item.id === input.optionId) ?? options[0];
+  const isSimulation = methods.length === 0;
+  const available = isSimulation ? METHODS : Object.fromEntries(methods.map((key) => [key, METHODS[key]]));
+  const method = isSimulation || methods.includes(input.method) ? input.method : methods[0];
   // Halaman yang dimuat ulang di langkah kedua mulai lagi dari awal, karena isiannya sudah hilang.
   const step = isMethodStep && hasStarted ? "metode" : "pesanan";
   const change = (part: Partial<OrderInput>) => setInput((current) => ({ ...current, ...part }));
@@ -88,7 +92,7 @@ export function CheckoutForm({
   function pay() {
     // Satu nomor untuk satu pesanan, jadi tombol yang tertekan dua kali tidak membuat dua pesanan.
     const current = (id.current ??= crypto.randomUUID());
-    const values = { ...input, optionId: option.id };
+    const values = { ...input, optionId: option.id, method };
     startTransition(async () => {
       const result = await tryAction(() => saveOrder(current, values));
       if ("isLocked" in result && result.isLocked) {
@@ -105,7 +109,7 @@ export function CheckoutForm({
   if (step === "metode") {
     return (
       <div key="metode" className="animate-page-in space-y-5">
-        {!acceptsPayments && <SimulationNotice />}
+        {isSimulation && <SimulationNotice />}
         <Card aria-labelledby="ringkasan">
           <h2 id="ringkasan" className="mb-4 font-heading text-lg font-semibold">
             Ringkasan pesanan
@@ -125,9 +129,9 @@ export function CheckoutForm({
           <RadioCards
             name="method"
             label="Pilih metode pembayaran"
-            options={METHODS}
+            options={available}
             icons={METHOD_ICONS}
-            value={input.method}
+            value={method}
             onChange={({ target }) => change({ method: target.value as PaymentMethod })}
           />
         </Card>
@@ -151,7 +155,7 @@ export function CheckoutForm({
 
   return (
     <form key="pesanan" onSubmit={next} noValidate className="animate-page-in space-y-5">
-      {!acceptsPayments && <SimulationNotice />}
+      {isSimulation && <SimulationNotice />}
       {options.length > 1 ? (
         <Card>
           <RadioCards

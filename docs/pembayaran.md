@@ -9,7 +9,7 @@ Pesanan berjalan sebagai **simulasi** sampai dua hal ini terpenuhi:
 1. rekening untuk metode itu sudah dikonfirmasi (`confirmed_at` terisi), dan
 2. programnya sudah dibuka (`accepts_payments = true`).
 
-Selama simulasi, nomor rekening dan QRIS tidak dikirim ke browser, dan tidak ada yang tercatat sebagai uang masuk. Pesanan yang dibuat saat simulasi tetap simulasi selamanya. Peserta kelas yang pernah mencoba simulasi perlu menekan **Akhiri simulasi** sebelum mendaftar sungguhan.
+Selama simulasi, nomor rekening dan QRIS tidak dikirim ke browser, dan tidak ada yang tercatat sebagai uang masuk. Pesanan yang dibuat saat simulasi tetap simulasi selamanya. Pendaftaran kelas sungguhan otomatis menggantikan percobaan simulasinya.
 
 Poster asli memuat nomor rekening dan QRIS. Poster itu tetap bisa dibuka selama simulasi, jadi pastikan datanya benar secepatnya, atau ganti posternya bila keliru.
 
@@ -40,6 +40,8 @@ update public.programs set accepts_payments = true where id = 'sedekah-penghafal
 update public.programs set accepts_payments = true where id = 'quranic-parenting';
 ```
 
+Hanya metode yang sudah dikonfirmasi yang muncul sebagai pilihan. Jadi, transfer bisa dibuka lebih dulu tanpa menunggu QRIS.
+
 Untuk menutup lagi, isi `false`.
 
 ## Memeriksa pembayaran
@@ -64,6 +66,12 @@ Untuk menutup lagi, isi `false`.
 Pengembalian dana belum ada di aplikasi, jadi diurus langsung oleh penyelenggara.
 
 ## Penyaluran sedekah
+
+Lihat pesanan yang sudah lunas beserta niatnya. Daftar ini juga memuat peserta kelas:
+
+```sql
+select * from private.paid_orders;
+```
 
 Setelah satu pesanan benar-benar disalurkan:
 
