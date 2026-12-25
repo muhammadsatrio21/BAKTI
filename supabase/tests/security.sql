@@ -835,14 +835,15 @@ update public.payment_accounts set confirmed_at = now() where method = 'bank_tra
 update public.programs set accepts_payments = true;
 select pg_temp.login('00000000-0000-4000-8000-00000000000c');
 select pg_temp.expect((select count(*) = 0 from public.payment_accounts), 'pesanan simulasi tidak membuka rekening');
-select public.save_order('00000000-0000-4000-8000-0000000000f4', 'quran-hafalan', 1, 'parents', null, 'qris');
-select pg_temp.expect((select is_simulation from public.orders where id = '00000000-0000-4000-8000-0000000000f4'), 'QRIS belum dikonfirmasi tetap simulasi');
+select pg_temp.expect((select array_agg(m) = '{bank_transfer}' from public.get_payment_methods('sedekah-penghafal-quran') m), 'hanya metode yang dikonfirmasi');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f4', 'quran-hafalan', 1, 'parents', null, 'qris')$$, 'method_unavailable');
 select public.save_order('00000000-0000-4000-8000-0000000000f4', 'quran-hafalan', 1, 'parents', null, 'bank_transfer');
 select pg_temp.expect((select not is_simulation from public.orders where id = '00000000-0000-4000-8000-0000000000f4')
   and (select count(*) = 1 from public.payment_accounts), 'pesanan sungguhan membuka rekening');
-select public.cancel_order('00000000-0000-4000-8000-0000000000f2');
 select public.save_order('00000000-0000-4000-8000-0000000000f5', 'paket-buku-donasikan', 1, 'none', null, 'bank_transfer');
+select pg_temp.expect((select status = 'cancelled' from public.orders where id = '00000000-0000-4000-8000-0000000000f2'), 'simulasi digantikan pendaftaran sungguhan');
 select pg_temp.expect((select count(*) = 0 from public.get_class_access('quranic-parenting')), 'tautan kelas tertutup sebelum lunas');
+select pg_temp.expect_error($$select * from private.paid_orders$$, 'permission denied');
 select public.create_payment_proof('00000000-0000-4000-8000-0000000000d4', '00000000-0000-4000-8000-0000000000f4', 'image/webp');
 select public.create_payment_proof('00000000-0000-4000-8000-0000000000d5', '00000000-0000-4000-8000-0000000000f5', 'image/webp');
 insert into storage.objects (bucket_id, name, metadata)
@@ -852,6 +853,8 @@ select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d5');
 select pg_temp.expect_error($$select public.cancel_order('00000000-0000-4000-8000-0000000000f4')$$, 'order_locked');
 select set_config('role', 'postgres', true);
 select private.review_order(code, true) from public.orders where status = 'under_review';
+select pg_temp.expect((select count(*) = 2 and count(*) filter (where dedicated_to = 'Ayah & Ibu') = 1 and bool_and(paid_at is not null)
+  from private.paid_orders r join public.orders o using (code) where o.user_id = '00000000-0000-4000-8000-00000000000c'), 'niat terbaca pengelola');
 select private.mark_distributed(code, current_date) from public.orders where distribution = 'awaiting_distribution';
 select pg_temp.login('00000000-0000-4000-8000-00000000000c');
 select pg_temp.expect((select distribution = 'distributed' from public.orders where id = '00000000-0000-4000-8000-0000000000f4')

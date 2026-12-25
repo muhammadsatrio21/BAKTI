@@ -2,7 +2,7 @@ import "server-only";
 import { requireDatabase } from "@/features/profile/account";
 import type { ProgramKind } from "@/features/programs/config";
 import { URL_SECONDS } from "@/lib/database/storage";
-import type { Order, OrderEvent, OrderStatus, PaymentAccount } from "./config";
+import type { Order, OrderEvent, OrderStatus, PaymentAccount, PaymentMethod } from "./config";
 import { PROOF_BUCKET } from "./storage";
 
 const COLUMNS = `id, code, program_id, kind, option_id, quantity, unit_price, total, dedication, dedication_name, method,
@@ -46,11 +46,17 @@ export async function getEnrollments(): Promise<Map<string, Pick<Order, "id" | "
   const supabase = await requireDatabase();
   const { data, error } = await supabase
     .from("orders")
-    .select("id, program_id, status")
+    .select("id, program_id, status, is_simulation, program:programs!inner (accepts_payments)")
     .eq("kind", "class")
-    .neq("status", "cancelled");
+    .neq("status", "cancelled")
+    .overrideTypes<
+      (Pick<Order, "id" | "program_id" | "status" | "is_simulation"> & { program: { accepts_payments: boolean } })[],
+      { merge: false }
+    >();
   if (error) throw new Error("Pendaftaran gagal dimuat", { cause: error });
-  return new Map(data.map(({ id, program_id, status }) => [program_id as string, { id, status }]));
+  // Setelah pembayaran dibuka, percobaan simulasi tidak lagi dihitung sebagai pendaftaran.
+  const valid = data.filter(({ is_simulation, program }) => !(is_simulation && program.accepts_payments));
+  return new Map(valid.map(({ id, program_id, status }) => [program_id, { id, status }]));
 }
 
 export async function getOrderEvents(orderId: string): Promise<OrderEvent[]> {
@@ -62,6 +68,14 @@ export async function getOrderEvents(orderId: string): Promise<OrderEvent[]> {
     .order("id");
   if (error) throw new Error("Riwayat pesanan gagal dimuat", { cause: error });
   return data as OrderEvent[];
+}
+
+/** Metode yang sudah dikonfirmasi pengelola. Kosong berarti programnya masih simulasi. */
+export async function getPaymentMethods(programId: string): Promise<PaymentMethod[]> {
+  const supabase = await requireDatabase();
+  const { data, error } = await supabase.rpc("get_payment_methods", { p_program: programId });
+  if (error) throw new Error("Metode pembayaran gagal dimuat", { cause: error });
+  return data as PaymentMethod[];
 }
 
 /** Rekening resmi untuk pesanan yang sedang dibayar. Kosong selama simulasi: database tidak mengirimkannya. */
