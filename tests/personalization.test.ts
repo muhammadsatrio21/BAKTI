@@ -74,10 +74,10 @@ test("jumlah misi per hari sama dengan aturan di database", () => {
 
 /** Kunci pintasan yang diterima database. */
 const migration = readFileSync(
-  new URL("../supabase/migrations/20261226090000_dashboard_shortcuts.sql", import.meta.url),
+  new URL("../supabase/migrations/20261227090000_programs_orders.sql", import.meta.url),
   "utf8",
 );
-const DATABASE_TILES = migration.match(/'\{([^}]+)\}'::text\[\]/)![1].split(",") as TileId[];
+const DATABASE_TILES = migration.match(/shortcuts <@ '\{([^}]+)\}'::text\[\]/)![1].split(",") as TileId[];
 
 test("pintasan: kunci di database sama dengan yang dikenal aplikasi", () => {
   // tiles.ts memakai ikon React, jadi kuncinya dibaca dari teks berkas.

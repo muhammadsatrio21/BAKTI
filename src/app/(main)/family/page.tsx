@@ -1,4 +1,4 @@
-import { HeartHandshake, Hourglass, Images, Mail, UsersRound } from "lucide-react";
+import { HandHeart, HeartHandshake, Hourglass, Images, Mail, Presentation, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, SectionTitle } from "@/components/ui/Card";
@@ -63,6 +63,18 @@ const LINKS = [
     label: "Ruang Kenangan",
     description: "Foto, suara, dan cerita keluarga",
   },
+  {
+    href: "/family/classes",
+    Icon: Presentation,
+    label: "Kelas",
+    description: "Belajar mendidik dan mendampingi keluarga",
+  },
+  {
+    href: "/family/charity",
+    Icon: HandHeart,
+    label: "Sedekah",
+    description: "Berbagi untuk para penghafal Al-Qur’an",
+  },
 ];
 
 async function FamilyLinks() {
@@ -70,7 +82,7 @@ async function FamilyLinks() {
   const today = getToday(preferences.timezone);
   const readyCount = capsules.filter((capsule) => getCapsuleState(capsule, today) === "ready").length;
   return (
-    <ul className="stagger grid gap-3 lg:grid-cols-2">
+    <ul className="stagger grid gap-3 lg:grid-cols-2 [&>:last-child:nth-child(odd)]:lg:col-span-2">
       {LINKS.map((link) => (
         <li key={link.href}>
           <LinkRow

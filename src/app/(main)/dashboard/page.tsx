@@ -1,9 +1,11 @@
 import {
   BookMarked,
   CalendarHeart,
+  HandHeart,
   HeartHandshake,
   MessageCircleHeart,
   NotebookPen,
+  Presentation,
   SlidersHorizontal,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -112,6 +114,12 @@ export default async function DashboardPage() {
       />
     ),
     initiative: <InitiativeLink />,
+    classes: (
+      <LinkRow href="/family/classes" Icon={Presentation} label="Kelas" description="Belajar mendidik dan mendampingi" />
+    ),
+    charity: (
+      <LinkRow href="/family/charity" Icon={HandHeart} label="Sedekah" description="Untuk para penghafal Al-Qur’an" />
+    ),
     week: (
       <Card aria-labelledby="tujuh-hari" className="flex h-full flex-col justify-center rounded-hero! xl:p-6!">
         <h2 id="tujuh-hari" className="mb-4 font-heading text-lg font-semibold">

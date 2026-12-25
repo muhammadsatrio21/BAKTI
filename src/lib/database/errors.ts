@@ -42,6 +42,15 @@ const DATABASE_MESSAGES: Record<string, string> = {
   not_family_owner: "Hanya pengelola yang bisa mengundang anggota.",
   no_family: "Buat atau masuk ke Ruang Keluarga lebih dulu.",
   member_not_found: "Anggota ini sudah tidak ada, atau hanya bisa dikeluarkan oleh pengelola dan walinya.",
+  order_needs_adult: "Pesanan hanya bisa dibuat dari akun 18 tahun ke atas. Ajak orang tua atau walimu membukanya di akun mereka.",
+  option_missing: "Pilihan ini sudah tidak tersedia. Muat ulang halaman.",
+  order_quantity: "Periksa lagi jumlahnya.",
+  order_dedication: "Tulis nama yang diniatkan, 2 sampai 100 huruf.",
+  order_locked: "Pesanan ini sudah tidak bisa diubah. Muat ulang halaman untuk melihat statusnya.",
+  order_limit: "Kamu sudah membuat banyak pesanan hari ini. Coba lagi besok, ya.",
+  already_enrolled: "Kamu sudah mendaftar kelas ini. Lihat statusnya di tab Kelas saya.",
+  proof_limit: "Pesanan ini sudah memuat 10 bukti. Hubungi penyelenggara untuk bantuan.",
+  proof_upload: "Tidak dapat mengunggah bukti. Silakan coba kembali.",
   family_item_missing: "Data ini sudah tidak tersedia. Muat ulang halaman.",
 };
 

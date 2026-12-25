@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CircleDotDashed,
   GraduationCap,
+  HandHeart,
   HandsFolded,
   HeartHandshake,
   Hourglass,
@@ -15,6 +16,7 @@ import {
   MessageCircleHeart,
   NotebookPen,
   Phone,
+  Presentation,
   Sparkles,
   SquarePlus,
   UsersRound,
@@ -47,6 +49,8 @@ export const TILES: Record<TileId, IconTileProps> = {
   journal: { href: "/journal", Icon: NotebookPen, label: "Jurnal" },
   habits: { href: "/missions/habits", Icon: ListChecks, label: "Kebiasaan" },
   companion: { href: "/sahabat-ai", Icon: MessageCircleHeart, label: "Sahabat AI" },
+  classes: { href: "/family/classes", Icon: Presentation, label: "Kelas" },
+  charity: { href: "/family/charity", Icon: HandHeart, label: "Sedekah" },
 };
 
 /** Teks agama yang belum diperiksa tidak punya halaman, jadi pintasannya juga tidak muncul. */
