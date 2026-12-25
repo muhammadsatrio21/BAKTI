@@ -41,7 +41,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
      Template bawaan juga berfungsi, asalkan tautan dibuka di browser yang sama.
 
-   > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BHAKTI memakai email akun Supabase-mu. Lihat [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+   > Selama belum memasang SMTP sendiri, Supabase **hanya mengirim email ke alamat anggota tim** di akun Supabase-mu, dan jumlahnya per jam sangat terbatas. Untuk uji coba, daftarlah di BHAKTI memakai email akun Supabase-mu. Cara membukanya untuk semua pengguna ada di [docs/email.md](docs/email.md).
 
 5. Siapkan database: buka **SQL Editor**, lalu jalankan isi semua berkas di `supabase/migrations/` satu per satu, sesuai urutan nama.
 6. Siapkan notifikasi HP (boleh dilewati saat mengembangkan):
@@ -75,6 +75,7 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 | `src/styles/tokens.css` | Semua warna mode terang dan gelap. Ubah warna di sini. |
 | `src/app/page.tsx` | Splash screen |
 | `src/app/(auth)/` | Halaman login, register, forgot-password, reset-password |
+| `src/app/(legal)/` | Kebijakan Privasi dan Syarat & Ketentuan |
 | `src/app/auth/confirm/` | Penerima tautan dari email |
 | `src/app/api/auth/session/` | Memberi tahu splash screen halaman tujuannya |
 | `src/app/onboarding/` | Pengaturan awal dan layar tunggu persetujuan wali |
@@ -95,13 +96,13 @@ Tanpa pengaturan lain, aplikasi berjalan dalam **mode demo**: tampilan dan valid
 
 ## 5. Wajib sebelum dipakai pengguna sungguhan
 
-- Terbitkan Syarat & Ketentuan serta Kebijakan Privasi, lalu isi alamatnya di `src/lib/auth/legal.ts`.
+- Isi nama dan email pengelola di `src/lib/auth/legal.ts` agar Syarat & Ketentuan serta Kebijakan Privasi berlaku. Mintalah orang yang paham hukum memeriksanya.
 - Tinjau alur persetujuan wali. Usia dan status wali saat ini berdasarkan pengakuan pengguna, belum diverifikasi.
 - Perbarui Kebijakan Privasi agar menyebut surat, kapsul waktu, catatan Ramadan, foto dan suara, pesanan kelas dan sedekah, nama yang diniatkan, bukti pembayaran, serta pertanyaan yang dikirim ke Anthropic.
 - Kelas dan Sedekah masih simulasi. Ikuti [docs/pembayaran.md](docs/pembayaran.md) sebelum menerima uang sungguhan.
 - Pasang batas biaya bulanan di Claude Console.
 - Atur pembatasan percobaan per pengguna. Semua permintaan ke Supabase datang dari server BHAKTI, sehingga batas bawaan Supabase dihitung bersama untuk semua pengguna. Lihat [IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding).
-- Pasang layanan email (SMTP) sendiri di Supabase.
+- Pasang layanan email (SMTP) di Supabase. Ikuti [docs/email.md](docs/email.md).
 - Isi `SITE_URL` dengan alamat `https://` agar cookie sesi hanya dikirim lewat koneksi aman.
 
 ## Catatan teknis
