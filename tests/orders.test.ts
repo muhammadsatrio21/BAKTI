@@ -14,6 +14,7 @@ import {
   type OrderStatus,
 } from "../src/features/orders/config.ts";
 import { CLASS_CATEGORIES, formatRupiah, formatSchedule, searchPrograms, type Program } from "../src/features/programs/config.ts";
+import { buildMessage, getTtlSeconds } from "../supabase/functions/send-reminders/message.ts";
 
 const sql = readFileSync(new URL("../supabase/migrations/20261227090000_programs_orders.sql", import.meta.url), "utf8");
 const readKeys = (pattern: RegExp) => [...sql.match(pattern)![1].matchAll(/'([^']+)'/g)].map(([, key]) => key).sort();
@@ -90,4 +91,20 @@ test("pencarian menemukan narasumber dan mengabaikan huruf besar", () => {
   assert.equal(searchPrograms([program], "hariyadi EMOSI").length, 1);
   assert.equal(searchPrograms([program], "fikih").length, 0);
   assert.equal(searchPrograms([program], "").length, 1);
+});
+
+test("notifikasi bukti pembayaran: nominal hanya tampil jika dipilih, dan ketukannya membuka antrean", () => {
+  const claimed = {
+    reminder_id: "00000000-0000-4000-8000-000000000001",
+    occurs_at: "2026-12-25T14:00:00.123456",
+    kind: "payment" as const,
+    title: "Bukti Rp50.000, BH-91FE0ADB",
+    devices: null,
+  };
+  const discreet = buildMessage(claimed, false);
+  assert.equal(discreet.title, "Ada bukti pembayaran baru");
+  assert.doesNotMatch(JSON.stringify(discreet), /50\.000|BH-/);
+  assert.equal(discreet.url, "/api/payments/review");
+  assert.equal(buildMessage(claimed, true).title, claimed.title);
+  assert.ok(getTtlSeconds("payment") > getTtlSeconds("medicine"));
 });

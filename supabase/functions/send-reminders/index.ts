@@ -1,18 +1,16 @@
 /**
- * Mengirim notifikasi pengingat ke HP. Dipanggil penjadwal database (private.push_tick), bukan oleh aplikasi.
+ * Mengirim notifikasi pengingat dan bukti pembayaran ke HP. Dipanggil penjadwal database (private.push_tick), bukan oleh aplikasi.
  * Isi notifikasi dienkripsi untuk perangkat tujuan, jadi Google dan Apple tidak bisa membacanya.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { generateRequestDetails, generateVAPIDKeys } from "npm:web-push@4.0.0";
-import { buildMessage, type Claimed, type Device } from "./message.ts";
+import { buildMessage, getTtlSeconds, type Claimed, type Device } from "./message.ts";
 
 type Claim = { public_key: string | null; private_key: string | null; messages: Claimed[] };
 type Outcome = "sent" | "gone" | "retry";
 
 // Alamat kontak yang diwajibkan layanan push.
 const CONTACT = "https://bhakticare.vercel.app";
-// Pengingat yang terlambat lebih dari satu jam (misalnya HP mati) tidak perlu muncul lagi.
-const TTL_SECONDS = 3600;
 
 const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
 const supabase = createClient(
@@ -27,7 +25,7 @@ async function send(device: Device, message: Claimed, claim: Claim): Promise<Out
       { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
       JSON.stringify(buildMessage(message, device.show_details)),
       {
-        TTL: TTL_SECONDS,
+        TTL: getTtlSeconds(message.kind),
         urgency: "high",
         vapidDetails: { subject: CONTACT, publicKey: claim.public_key!, privateKey: claim.private_key! },
       },
