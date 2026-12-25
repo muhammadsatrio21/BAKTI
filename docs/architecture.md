@@ -54,6 +54,11 @@ Batasnya: usia dan status wali berdasarkan pengakuan pengguna.
 | `memory_entries`, `memory_attachments` | Ruang Kenangan. Foto dan suaranya di bucket privat `kenangan` | Pemilik, wali pun tidak |
 | `ai_settings`, `ai_conversations`, `ai_messages` | Pilihan dan riwayat Sahabat Bhakti AI | Pemilik, wali pun tidak |
 | `ai_requests` | Penghitung batas pemakaian AI | Tidak ada, hanya lewat fungsi |
+| `organizers`, `programs`, `program_options`, `program_posters`, `class_sessions` | Katalog kelas dan sedekah | Semua pengguna masuk |
+| `class_access` | Tautan Zoom | Tidak ada, hanya lewat fungsi untuk peserta yang pembayarannya berhasil |
+| `payment_accounts` | Rekening dan QRIS | Hanya pemilik pesanan sungguhan yang belum dibayar |
+| `orders`, `order_events`, `payment_proofs` | Pesanan, riwayat, dan bukti di bucket privat `bukti-pembayaran` | Pemilik, wali pun tidak |
+| `distribution_reports` | Laporan penyaluran sedekah | Semua pengguna masuk |
 | `habits`, `habit_logs` | Kebiasaan dan tanda selesainya | Pemilik, wali pun tidak |
 | `journals`, `journal_drafts` | Jurnal dan tulisan yang belum disimpan | Pemilik, wali pun tidak |
 
@@ -91,6 +96,15 @@ Dihitung di server dengan library [adhan](https://github.com/batoulapps/adhan-js
 - Foto diperkecil dan data lokasinya dibuang di browser sebelum diunggah. Batasnya 10 MB per berkas dan 50 MB per akun.
 - Berkas hanya dibuka lewat tautan sementara. Menghapus akun menghapus berkasnya lebih dulu lewat Storage API, karena SQL tidak menghapus isi Storage.
 - Anak di bawah 13 tahun baru bisa menyimpan foto dan suara jika walinya mengizinkan (`guardian_links.allow_media`).
+
+## Kelas dan Sedekah
+
+- Kelas (`/family/classes`) dan Sedekah (`/family/charity`) memakai satu alur pesanan dan pembayaran di `src/features/orders/`.
+- Browser hanya mengirim pilihan, jumlah, niat, dan metode. Harga dan total dihitung database.
+- Pembayaran masih **simulasi** sampai pengelola mengonfirmasi rekening dan membuka programnya. Panduannya ada di [pembayaran.md](pembayaran.md).
+- Status "berhasil" hanya bisa diberikan lewat SQL Editor. Aplikasi tidak punya hak untuk melakukannya.
+- Akun di bawah 18 tahun bisa melihat, tetapi tidak bisa memesan. Sedekah tidak menghasilkan XP.
+- Bukti diperkecil dan data lokasinya dibuang di browser sebelum diunggah, lalu dihapus bersama akunnya.
 
 ## Mode Ramadan
 
@@ -217,6 +231,7 @@ Pelajaran ditulis di `src/features/academy/lessons.ts`. Kunci pelajaran disimpan
 | 6. Badge, Pohon Bhakti, Academy, Ruang Keluarga | XP, badge, Academy, dan Ruang Keluarga sudah ada, sisanya menyusul |
 | 6b. Surat, Kapsul Waktu, Ruang Kenangan, Sahabat Bhakti AI | Selesai |
 | 6c. Desain premium V3.1 (Bento Grid, Dark Mode, badge, tampilan kosong) | Selesai |
+| 6d. Kelas dan Sedekah dengan pembayaran manual | Selesai sebagai simulasi, menunggu data resmi pengelola |
 | 7. Pengujian menyeluruh | Dilakukan di setiap tahap |
 
 ## Urutan memasang versi baru

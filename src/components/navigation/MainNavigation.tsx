@@ -15,6 +15,17 @@ const ITEMS = [
   { href: "/profile", label: "Profil", Icon: UserRound, also: ["/settings", "/journal"] },
 ];
 
+/** Submenu Keluarga. Hanya tampil di sidebar desktop; di HP dan tablet isinya ada di halaman Keluarga. */
+const FAMILY_ITEMS = [
+  { href: "/family/care", label: "Bhakti Care" },
+  { href: "/family/room", label: "Ruang Keluarga" },
+  { href: "/family/letters", label: "Surat" },
+  { href: "/family/time-capsule", label: "Kapsul Waktu" },
+  { href: "/family/memories", label: "Ruang Kenangan" },
+  { href: "/family/classes", label: "Kelas" },
+  { href: "/family/charity", label: "Sedekah" },
+];
+
 /**
  * Satu navigasi dengan tiga bentuk:
  * bilah bawah di HP, sidebar ringkas di tablet, dan sidebar lengkap di desktop.
@@ -73,6 +84,25 @@ export function MainNavigation() {
                     />
                     {label}
                   </Link>
+                  {isActive && href === "/family" && (
+                    <ul aria-label="Submenu Keluarga" className="mt-1 mb-2 hidden animate-fade-in space-y-0.5 lg:block">
+                      {FAMILY_ITEMS.map((item) => (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={isWithin(item.href) ? "page" : undefined}
+                            className="group/sub flex min-h-10 items-center gap-3 rounded-input pr-2 pl-6 text-[0.9375rem] text-muted transition-colors hover:bg-surface-2 hover:text-ink aria-[current]:bg-primary-soft aria-[current]:font-bold aria-[current]:text-ink"
+                          >
+                            <span
+                              aria-hidden
+                              className="size-1.5 shrink-0 rounded-full border border-current group-aria-[current]/sub:bg-current"
+                            />
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               );
             })}

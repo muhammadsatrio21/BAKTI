@@ -1,10 +1,12 @@
-import { Download, Heart, LayoutGrid, Lock, Plus, Search } from "lucide-react";
+import { Download, Heart, LayoutGrid, Lock, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterLink } from "@/components/ui/FilterLink";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkTabs } from "@/components/ui/LinkTabs";
+import { SearchForm } from "@/components/ui/SearchForm";
 import { normalizeSearch, SEARCH_MAX } from "@/features/journal/config";
 import {
   formatMegabytes,
@@ -30,9 +32,6 @@ function getHref(filters: Filters) {
   const query = new URLSearchParams(Object.entries(filters).filter((entry): entry is [string, string] => !!entry[1]));
   return query.size > 0 ? `${PATH}?${query}` : PATH;
 }
-
-const FILTER =
-  "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-button border border-line bg-surface px-3.5 text-[0.9375rem] font-semibold transition-colors hover:border-input-line aria-[current]:border-action aria-[current]:bg-primary-soft";
 
 export default async function MemoriesPage({ searchParams }: PageProps<"/family/memories">) {
   await requireAccount();
@@ -91,51 +90,31 @@ export default async function MemoriesPage({ searchParams }: PageProps<"/family/
             <nav aria-label="Saring kenangan">
               <ul className="flex flex-wrap gap-2">
                 <li>
-                  <Link
-                    href={getHref({ ...filters, favorit: isFavorite ? undefined : "1" })}
-                    scroll={false}
-                    aria-current={isFavorite || undefined}
-                    className={FILTER}
-                  >
+                  <FilterLink href={getHref({ ...filters, favorit: isFavorite ? undefined : "1" })} isActive={isFavorite}>
                     <Heart aria-hidden size={18} strokeWidth={1.7} className="text-link" /> Favorit
-                  </Link>
+                  </FilterLink>
                 </li>
                 {Object.entries(MEMORY_CATEGORIES).map(([id, { label }]) => (
                   <li key={id}>
-                    <Link
+                    <FilterLink
                       href={getHref({ ...filters, kategori: id === category ? undefined : id })}
-                      scroll={false}
-                      aria-current={id === category || undefined}
-                      className={FILTER}
+                      isActive={id === category}
                     >
                       {label}
-                    </Link>
+                    </FilterLink>
                   </li>
                 ))}
               </ul>
             </nav>
-            <form action={PATH} role="search" className="relative lg:w-80">
-              {kind && <input type="hidden" name="jenis" value={kind} />}
-              {category && <input type="hidden" name="kategori" value={category} />}
-              {isFavorite && <input type="hidden" name="favorit" value="1" />}
-              <input
-                key={search}
-                type="search"
-                name="cari"
-                aria-label="Cari kenangan"
-                placeholder="Cari kenangan"
-                defaultValue={search}
-                maxLength={SEARCH_MAX}
-                className="h-12 w-full rounded-input border border-input-line bg-surface pr-13 pl-4 text-base placeholder:text-muted focus:border-action focus:ring-3 focus:ring-action/20 focus:outline-none"
-              />
-              <button
-                type="submit"
-                aria-label="Cari"
-                className="absolute inset-y-0.5 right-0.5 grid w-11 place-items-center rounded-input text-link hover:bg-surface-2"
-              >
-                <Search aria-hidden size={20} />
-              </button>
-            </form>
+            <SearchForm
+              action={PATH}
+              label="Cari kenangan"
+              placeholder="Cari kenangan"
+              defaultValue={search}
+              maxLength={SEARCH_MAX}
+              keep={{ jenis: kind, kategori: category, favorit: isFavorite ? "1" : undefined }}
+              className="lg:w-80"
+            />
           </div>
         )}
 

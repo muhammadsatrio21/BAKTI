@@ -19,7 +19,9 @@ export type DashboardSection =
   | "habits"
   | "journal"
   | "story"
-  | "companion";
+  | "companion"
+  | "classes"
+  | "charity";
 
 export type TileId =
   | "quran"
@@ -43,7 +45,9 @@ export type TileId =
   | "capsule"
   | "journal"
   | "habits"
-  | "companion";
+  | "companion"
+  | "classes"
+  | "charity";
 
 /**
  * Satu baris Bento Grid. Di HP semuanya menjadi satu kolom, dari atas ke bawah.
@@ -123,6 +127,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
       { full: "tiles" },
       { split: { main: "missions", side: ["companion", "initiative", "family"] } },
       { cards: ["habits", "journal", "story"] },
+      { cards: ["classes", "charity"] },
       { pair: ["badge", "week"] },
     ],
     tiles: {
@@ -141,6 +146,7 @@ export const AGE_CONFIG: Record<AgeGroup, AgeConfig> = {
     dashboard: [
       { pair: ["prayer", "tiles"] },
       { split: { main: "missions", side: ["companion", "initiative", "story"] } },
+      { cards: ["classes", "charity"] },
       { pair: ["journey", "week"] },
     ],
     tiles: {
@@ -226,8 +232,11 @@ const ISLAMIC_TILES: readonly TileId[] = [
 export const MIN_TILES = 3;
 export const MAX_TILES = 8;
 
+/** Pintasan yang tidak ditawarkan kepada anak. Kelas dan Sedekah tetap bisa dilihat dari menu Keluarga. */
+const NOT_FOR_CHILDREN: readonly TileId[] = ["companion", "classes", "charity"];
+
 export const isTileFor = (id: TileId, content: ContentPreference, ageGroup: AgeGroup) =>
-  (content === "islamic" || !ISLAMIC_TILES.includes(id)) && (id !== "companion" || ageGroup !== "under_13");
+  (content === "islamic" || !ISLAMIC_TILES.includes(id)) && (ageGroup !== "under_13" || !NOT_FOR_CHILDREN.includes(id));
 
 /** Pintasan pilihan pengguna, atau bawaan kelompok usianya. Yang tidak cocok lagi dengan akunnya dilewati. */
 export function getTileIds(ageGroup: AgeGroup, content: ContentPreference, chosen: readonly TileId[] | null): TileId[] {

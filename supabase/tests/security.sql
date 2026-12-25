@@ -748,6 +748,127 @@ select set_config('role', 'postgres', true);
 select pg_temp.expect((select count(*) = 0 from public.families where name = 'Keluarga Uji')
   and (select count(*) = 0 from public.family_goals where title = 'Salat berjamaah'), 'ruang kosong terhapus');
 
+-- Kelas dan Sedekah: katalog hanya bisa dibaca, dan rekening yang belum dikonfirmasi tidak terlihat.
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select count(*) = 2 from public.programs) and (select count(*) = 5 from public.program_options), 'katalog terbaca');
+select pg_temp.expect_error($$update public.program_options set price = 1000$$, 'permission denied');
+select pg_temp.expect_error($$update public.programs set accepts_payments = true$$, 'permission denied');
+select pg_temp.expect_error($$select * from public.class_access$$, 'permission denied');
+select pg_temp.expect((select count(*) = 0 from public.payment_accounts), 'rekening belum dikonfirmasi tersembunyi');
+
+-- Pesanan: harga dari database, jumlah dan nama diperiksa, dan tombol dobel tidak membuat dua pesanan.
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'tidak-ada', 1, 'none', null, 'qris')$$, 'option_missing');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 0, 'none', null, 'qris')$$, 'order_quantity');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', -2, 'none', null, 'qris')$$, 'order_quantity');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 101, 'none', null, 'qris')$$, 'order_quantity');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 1, 'other', '   ', 'qris')$$, 'order_dedication');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 1, 'none', null, 'tunai')$$, 'check constraint');
+select public.save_order('00000000-0000-4000-8000-0000000000f1', 'paket-lengkap', 3, 'other', '  Kakek   dan Nenek ', 'qris');
+select public.save_order('00000000-0000-4000-8000-0000000000f1', 'paket-lengkap', 3, 'other', 'Kakek dan Nenek', 'qris');
+select pg_temp.expect((select count(*) = 1 and bool_and(total = 450000 and dedication_name = 'Kakek dan Nenek' and is_simulation and status = 'pending_payment') from public.orders), 'satu pesanan simulasi dengan total yang benar');
+select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 2, 'none', 'diabaikan', 'bank_transfer');
+select pg_temp.expect((select total = 200000 and dedication_name is null from public.orders), 'pesanan yang belum dibayar bisa diubah');
+select pg_temp.expect_error($$update public.orders set status = 'verified'$$, 'permission denied');
+select pg_temp.expect_error($$insert into public.order_events (order_id, status) values ('00000000-0000-4000-8000-0000000000f1', 'verified')$$, 'permission denied');
+select pg_temp.expect_error($$select private.review_order('X', true)$$, 'permission denied');
+select pg_temp.expect_error($$select private.mark_distributed('X', current_date)$$, 'permission denied');
+select pg_temp.expect_error($$select * from private.orders_to_review$$, 'permission denied');
+
+-- Kelas cukup didaftar sekali, dan tidak memuat niat sedekah.
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f2', 'paket-buku-miliki', 2, 'none', null, 'qris')$$, 'order_quantity');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f2', 'paket-buku-miliki', 1, 'father', null, 'qris')$$, 'check constraint');
+select public.save_order('00000000-0000-4000-8000-0000000000f2', 'paket-buku-miliki', 1, 'none', null, 'qris');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f3', 'paket-buku-donasikan', 1, 'none', null, 'qris')$$, 'already_enrolled');
+
+-- Bukti: tidak bisa dikirim sebelum berkasnya sampai, dan mengirim bukti bukan berarti berhasil.
+select pg_temp.expect_error($$insert into public.payment_proofs (id, order_id, user_id, path, mime) values (gen_random_uuid(), '00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-00000000000c', 'x', 'image/webp')$$, 'permission denied');
+select set_config('uji.bukti', public.create_payment_proof('00000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-0000000000f1', 'image/webp'), true);
+select pg_temp.expect_error($$select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d1')$$, 'proof_upload');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('bukti-pembayaran', '00000000-0000-4000-8000-00000000000c/lain.webp')$$, 'row-level security');
+insert into storage.objects (bucket_id, name, metadata) values ('bukti-pembayaran', current_setting('uji.bukti'), '{"size": 100, "mimetype": "image/webp"}');
+select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d1');
+select pg_temp.expect((select status = 'under_review' from public.orders where id = '00000000-0000-4000-8000-0000000000f1'), 'menunggu diperiksa');
+select pg_temp.expect((select array_agg(status order by id) = '{pending_payment,proof_submitted,under_review}' from public.order_events where order_id = '00000000-0000-4000-8000-0000000000f1'), 'riwayat status lengkap');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'buku-inspirasi', 1, 'none', null, 'qris')$$, 'order_locked');
+select pg_temp.expect_error($$select public.create_payment_proof('00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-0000000000f1', 'image/webp')$$, 'order_locked');
+delete from public.payment_proofs;
+select pg_temp.expect((select count(*) = 1 from public.payment_proofs), 'bukti yang sudah dikirim tidak bisa ditarik');
+
+-- Akun lain tidak melihat apa pun dan tidak bisa mengambil alih pesanan. Akun di bawah 18 tahun tidak bisa memesan.
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f9', 'quran-hafalan', 1, 'none', null, 'qris')$$, 'account_not_active');
+select set_config('role', 'postgres', true);
+insert into public.guardian_links (child_id, guardian_id) values ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000c');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f9', 'quran-hafalan', 1, 'none', null, 'qris')$$, 'order_needs_adult');
+select set_config('role', 'postgres', true);
+update public.profiles set age_group = 'adult' where user_id = '00000000-0000-4000-8000-00000000000a';
+delete from public.guardian_links where child_id = '00000000-0000-4000-8000-00000000000a';
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.orders) and (select count(*) = 0 from public.order_events)
+  and (select count(*) = 0 from public.payment_proofs) and (select count(*) = 0 from public.list_my_payment_files())
+  and (select count(*) = 0 from storage.objects where bucket_id = 'bukti-pembayaran'), 'akun lain tidak melihat transaksi');
+select pg_temp.expect_error($$select public.save_order('00000000-0000-4000-8000-0000000000f1', 'quran-hafalan', 1, 'none', null, 'qris')$$, 'order_locked');
+select pg_temp.expect_error($$select public.cancel_order('00000000-0000-4000-8000-0000000000f2')$$, 'order_locked');
+select pg_temp.expect_error($$select public.create_payment_proof('00000000-0000-4000-8000-0000000000d3', '00000000-0000-4000-8000-0000000000f2', 'image/webp')$$, 'order_locked');
+select pg_temp.expect_error($$select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d1')$$, 'order_locked');
+
+-- Pengelola menolak, pengguna mengirim ulang, lalu pengelola menerima.
+select set_config('role', 'postgres', true);
+select set_config('uji.pesanan', (select r.code from private.orders_to_review r join public.orders o using (code) where o.id = '00000000-0000-4000-8000-0000000000f1'), true);
+select pg_temp.expect_error($$select private.review_order(current_setting('uji.pesanan'), false)$$, 'Tulis alasannya');
+select private.review_order(current_setting('uji.pesanan'), false, 'Nominalnya belum terlihat.');
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select status = 'rejected' and review_note is not null from public.orders where id = '00000000-0000-4000-8000-0000000000f1'), 'alasan penolakan terbaca');
+select set_config('uji.bukti', public.create_payment_proof('00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-0000000000f1', 'image/jpeg'), true);
+insert into storage.objects (bucket_id, name, metadata) values ('bukti-pembayaran', current_setting('uji.bukti'), '{"size": 100, "mimetype": "image/jpeg"}');
+select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d2');
+select set_config('role', 'postgres', true);
+select private.review_order(current_setting('uji.pesanan'), true);
+select pg_temp.expect((select status = 'verified' and distribution is null from public.orders where code = current_setting('uji.pesanan')), 'simulasi tidak pernah masuk antrean penyaluran');
+select pg_temp.expect_error($$select private.mark_distributed(current_setting('uji.pesanan'), current_date)$$, 'belum menunggu penyaluran');
+
+-- Setelah dikonfirmasi pengelola, pesanan baru menjadi sungguhan dan rekeningnya hanya terlihat oleh pembayarnya.
+insert into public.class_access values ('quranic-parenting', 1, 'https://zoom.us/j/uji');
+select pg_temp.expect_error($$update public.payment_accounts set confirmed_at = now() where method = 'qris'$$, 'check constraint');
+update public.payment_accounts set confirmed_at = now() where method = 'bank_transfer';
+update public.programs set accepts_payments = true;
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select count(*) = 0 from public.payment_accounts), 'pesanan simulasi tidak membuka rekening');
+select public.save_order('00000000-0000-4000-8000-0000000000f4', 'quran-hafalan', 1, 'parents', null, 'qris');
+select pg_temp.expect((select is_simulation from public.orders where id = '00000000-0000-4000-8000-0000000000f4'), 'QRIS belum dikonfirmasi tetap simulasi');
+select public.save_order('00000000-0000-4000-8000-0000000000f4', 'quran-hafalan', 1, 'parents', null, 'bank_transfer');
+select pg_temp.expect((select not is_simulation from public.orders where id = '00000000-0000-4000-8000-0000000000f4')
+  and (select count(*) = 1 from public.payment_accounts), 'pesanan sungguhan membuka rekening');
+select public.cancel_order('00000000-0000-4000-8000-0000000000f2');
+select public.save_order('00000000-0000-4000-8000-0000000000f5', 'paket-buku-donasikan', 1, 'none', null, 'bank_transfer');
+select pg_temp.expect((select count(*) = 0 from public.get_class_access('quranic-parenting')), 'tautan kelas tertutup sebelum lunas');
+select public.create_payment_proof('00000000-0000-4000-8000-0000000000d4', '00000000-0000-4000-8000-0000000000f4', 'image/webp');
+select public.create_payment_proof('00000000-0000-4000-8000-0000000000d5', '00000000-0000-4000-8000-0000000000f5', 'image/webp');
+insert into storage.objects (bucket_id, name, metadata)
+  select 'bukti-pembayaran', path, '{"size": 100, "mimetype": "image/webp"}' from public.payment_proofs where submitted_at is null;
+select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d4');
+select public.submit_payment_proof('00000000-0000-4000-8000-0000000000d5');
+select pg_temp.expect_error($$select public.cancel_order('00000000-0000-4000-8000-0000000000f4')$$, 'order_locked');
+select set_config('role', 'postgres', true);
+select private.review_order(code, true) from public.orders where status = 'under_review';
+select private.mark_distributed(code, current_date) from public.orders where distribution = 'awaiting_distribution';
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect((select distribution = 'distributed' from public.orders where id = '00000000-0000-4000-8000-0000000000f4')
+  and (select distribution is null from public.orders where id = '00000000-0000-4000-8000-0000000000f5'), 'penyaluran hanya untuk sedekah');
+select pg_temp.expect((select count(*) = 1 from public.get_class_access('quranic-parenting')), 'peserta sah melihat tautan kelas');
+select pg_temp.login('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect((select count(*) = 0 from public.get_class_access('quranic-parenting'))
+  and (select count(*) = 0 from public.payment_accounts), 'akun lain tidak melihat tautan dan rekening');
+
+-- Akun yang dihapus membawa pesanannya.
+select pg_temp.login('00000000-0000-4000-8000-00000000000c');
+select public.delete_my_account();
+select set_config('role', 'postgres', true);
+select pg_temp.expect((select count(*) = 0 from public.orders where user_id = '00000000-0000-4000-8000-00000000000c')
+  and (select count(*) = 0 from public.order_events where order_id::text like '00000000-0000-4000-8000-0000000000f%')
+  and (select count(*) = 0 from public.payment_proofs where user_id = '00000000-0000-4000-8000-00000000000c'), 'pesanan ikut terhapus');
+
 -- Penghapusan akun membersihkan seluruh data.
 select pg_temp.login('00000000-0000-4000-8000-00000000000b');
 select public.delete_my_account();
