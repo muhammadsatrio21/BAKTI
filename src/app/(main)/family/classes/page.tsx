@@ -1,9 +1,8 @@
-import { CalendarDays, ChevronRight, UsersRound, Video } from "lucide-react";
+import { CalendarDays, ChevronRight, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MosqueScene } from "@/components/brand/MosqueScene";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, SectionTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterLink } from "@/components/ui/FilterLink";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -24,7 +23,7 @@ import {
   type Program,
 } from "@/features/programs/config";
 import { getPrograms } from "@/features/programs/data";
-import { PosterViewer } from "@/features/programs/PosterViewer";
+import { ProgramCard } from "@/features/programs/ProgramCard";
 
 export const metadata: Metadata = { title: "Kelas" };
 
@@ -67,7 +66,6 @@ async function ClassList({ params }: { params: HistoryParams }) {
   const found = searchPrograms(programs, search).filter((program) => !category || program.category === category);
   // Hanya kategori yang benar-benar punya kelas.
   const categories = [...new Set(programs.map((program) => program.category))].filter((id) => id !== null);
-  const posters = found.flatMap((program) => program.posters);
 
   function getHref(id?: string) {
     const query = new URLSearchParams({ ...(id && { kategori: id }), ...(search && { cari: search }) });
@@ -105,21 +103,13 @@ async function ClassList({ params }: { params: HistoryParams }) {
       {found.length === 0 ? (
         <EmptyState scene="search" title="Belum ada kelas yang cocok" action={{ href: PATH, label: "Tampilkan semua" }} />
       ) : (
-        <div className="page-split lg:items-start">
-          <ul className="stagger space-y-5">
-            {found.map((program, index) => (
-              <li key={program.id}>
-                <ClassCard program={program} enrollment={enrollments.get(program.id)} isFirst={index === 0} />
-              </li>
-            ))}
-          </ul>
-          <section aria-labelledby="poster">
-            <SectionTitle id="poster" className="mb-4">
-              Poster terbaru
-            </SectionTitle>
-            <PosterViewer posters={posters} layout="gallery" />
-          </section>
-        </div>
+        <ul className="stagger space-y-5">
+          {found.map((program, index) => (
+            <li key={program.id}>
+              <ClassCard program={program} enrollment={enrollments.get(program.id)} isFirst={index === 0} />
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );
@@ -134,46 +124,49 @@ type ClassCardProps = {
 async function ClassCard({ program, enrollment, isFirst }: ClassCardProps) {
   const { preferences } = await requireAccount();
   const href = `${PATH}/${program.id}`;
-  const nextSession = program.sessions.find((session) => session.starts_at) ?? null;
   const prices = program.options.map(({ price }) => price);
 
   return (
-    <Card className="space-y-4">
-      <PosterViewer posters={program.posters.slice(0, 1)} layout="cover" isPriority={isFirst} />
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          {program.category && (
-            <span className="inline-flex min-h-8 items-center rounded-button bg-primary-soft px-3 text-sm font-semibold">
-              {CLASS_CATEGORIES[program.category].label}
-            </span>
-          )}
-          {enrollment && <StatusBadge status={enrollment.status} />}
-        </div>
-        <h2 className="mt-2.5 font-heading text-xl leading-snug font-semibold">
-          <Link href={href} className="rounded-md hover:underline">
-            {program.title}
-          </Link>
-        </h2>
-        <p className="mt-1 text-muted">{program.summary}</p>
+    <ProgramCard posters={program.posters} isPriority={isFirst}>
+      <div className="flex flex-wrap items-center gap-2">
+        {program.category && (
+          <span className="inline-flex min-h-8 items-center rounded-button bg-primary-soft px-3 text-sm font-semibold">
+            {CLASS_CATEGORIES[program.category].label}
+          </span>
+        )}
+        {enrollment && <StatusBadge status={enrollment.status} />}
       </div>
-      <ul className="space-y-2 text-[0.9375rem]">
-        <li className="flex items-center gap-2.5">
-          <Video aria-hidden size={19} strokeWidth={1.7} className="shrink-0 text-link" />
-          {program.sessions.length} sesi lewat Zoom
-        </li>
-        <li className="flex items-center gap-2.5">
-          <CalendarDays aria-hidden size={19} strokeWidth={1.7} className="shrink-0 text-link" />
-          {formatSchedule(nextSession?.starts_at ?? null, preferences.timezone)}
-        </li>
-        <li className="flex items-start gap-2.5">
-          <UsersRound aria-hidden size={19} strokeWidth={1.7} className="mt-0.5 shrink-0 text-link" />
-          {program.sessions.map(({ speaker }) => speaker).join(" dan ")}
-        </li>
-      </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <h2 className="mt-3 font-heading text-2xl leading-tight font-semibold tracking-[-0.01em] text-balance xl:text-[1.75rem]">
+        <Link href={href} className="rounded-md hover:underline">
+          {program.title}
+        </Link>
+      </h2>
+      <p className="mt-1.5 text-muted">{program.summary}</p>
+      <p className="mt-3">{program.description}</p>
+      <ol aria-label="Sesi kelas" className="my-5 flex flex-1 flex-col divide-y divide-line border-y border-line">
+        {program.sessions.map((session) => (
+          <li key={session.position} className="flex flex-1 flex-col justify-center py-3.5">
+            <p className="font-heading text-[1.0625rem] font-semibold">Sesi {session.position}</p>
+            <ul className="mt-1.5 space-y-1.5 text-[0.9375rem]">
+              <li className="flex items-start gap-2.5">
+                <UserRound aria-hidden size={19} strokeWidth={1.7} className="mt-0.5 shrink-0 text-link" />
+                <span>
+                  <strong>{session.speaker}</strong>
+                  <span className="block text-muted">{session.speaker_role}</span>
+                </span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <CalendarDays aria-hidden size={19} strokeWidth={1.7} className="shrink-0 text-link" />
+                {formatSchedule(session.starts_at, preferences.timezone)}, lewat Zoom
+              </li>
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {prices.length > 0 && (
           <p>
-            <span className="font-heading text-lg font-bold">{formatRupiah(Math.min(...prices))}</span>
+            <span className="font-heading text-2xl font-bold tabular-nums">{formatRupiah(Math.min(...prices))}</span>
             <span className="text-muted"> / paket</span>
           </p>
         )}
@@ -182,6 +175,6 @@ async function ClassCard({ program, enrollment, isFirst }: ClassCardProps) {
           <ChevronRight aria-hidden size={19} />
         </LinkButton>
       </div>
-    </Card>
+    </ProgramCard>
   );
 }
