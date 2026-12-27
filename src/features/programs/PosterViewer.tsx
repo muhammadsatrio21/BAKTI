@@ -2,14 +2,14 @@
 
 import { ChevronLeft, ChevronRight, Download, Maximize2, Share2, X, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LoadingIndicator } from "@/components/ui/LoadingIndicator";
 import type { Poster } from "./config";
 
 type PosterViewerProps = {
   posters: Poster[];
-  /** "cover" = satu poster dipotong untuk kartu, "gallery" = semua poster berjajar utuh. */
-  layout: "cover" | "gallery";
+  /** "feature" = poster pertama besar dan sisanya di bawahnya, "gallery" = semua poster berjajar. */
+  layout: "feature" | "gallery";
   /** Poster teratas langsung terlihat, jadi tidak ditunda memuatnya. */
   isPriority?: boolean;
 };
@@ -60,44 +60,63 @@ export function PosterViewer({ posters, layout, isPriority = false }: PosterView
   const isLoading = loadedSrc !== poster.src;
   return (
     <>
-      {layout === "cover" ? (
-        <button
-          type="button"
-          onClick={() => open(0)}
-          aria-label={`Lihat poster ${posters[0].title}`}
-          className="group relative block aspect-4/3 w-full overflow-hidden rounded-input bg-surface-2"
-        >
-          <Image
-            src={posters[0].src}
-            alt={posters[0].alt}
-            fill
-            priority={isPriority}
-            sizes="(min-width: 1024px) 520px, 100vw"
-            className="object-cover object-top transition-transform duration-300 ease-(--ease-calm) group-hover:scale-[1.02]"
-          />
-          <OpenBadge />
-        </button>
+      {layout === "feature" ? (
+        <div>
+          {/* Di HP poster memenuhi kartu, di layar lebar dipajang di atas panel. Selalu utuh, tidak dipotong. */}
+          <button type="button" onClick={() => open(0)} className="group block w-full rounded-input text-left">
+            <Image
+              src={posters[0].src}
+              alt={posters[0].alt}
+              width={posters[0].width}
+              height={posters[0].height}
+              priority={isPriority}
+              sizes="(min-width: 1280px) 520px, (min-width: 768px) 42vw, 100vw"
+              className="h-auto w-full rounded-input shadow-soft"
+            />
+            <ZoomCaption>Perbesar poster</ZoomCaption>
+          </button>
+          {posters.length > 1 && (
+            <ul className="mt-2 space-y-2 border-t border-line pt-3">
+              {posters.slice(1).map((item, at) => (
+                <li key={item.src}>
+                  <button
+                    type="button"
+                    onClick={() => open(at + 1)}
+                    className="flex w-full items-center gap-3 rounded-input p-1.5 text-left transition-colors hover:bg-surface"
+                  >
+                    <Image
+                      src={item.src}
+                      alt=""
+                      width={item.width}
+                      height={item.height}
+                      sizes="64px"
+                      className="h-auto w-14 shrink-0 rounded-md"
+                    />
+                    <span className="min-w-0">
+                      <span className="block leading-snug font-semibold">{item.title}</span>
+                      <span className="block text-[0.9375rem] text-link">Lihat poster</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       ) : (
         <ul className="grid grid-cols-2 items-start gap-3 sm:gap-4">
           {posters.map((item, at) => (
             <li key={item.src}>
-              <button
-                type="button"
-                onClick={() => open(at)}
-                aria-label={`Lihat poster ${item.title}`}
-                className="card-link relative block w-full overflow-hidden rounded-card border border-line bg-surface-2"
-              >
+              <button type="button" onClick={() => open(at)} className="group block w-full rounded-input text-left">
                 <Image
                   src={item.src}
                   alt={item.alt}
                   width={item.width}
                   height={item.height}
-                  sizes="(min-width: 1024px) 240px, 46vw"
-                  className="aspect-4/5 w-full object-cover object-top"
+                  sizes="(min-width: 1024px) 340px, 46vw"
+                  className="h-auto w-full rounded-input shadow-card"
                 />
-                <OpenBadge />
+                <ZoomCaption>{item.title}</ZoomCaption>
               </button>
-              <p className="mt-2 text-[0.9375rem] leading-snug font-semibold">{item.title}</p>
             </li>
           ))}
         </ul>
@@ -206,8 +225,10 @@ export function PosterViewer({ posters, layout, isPriority = false }: PosterView
   );
 }
 
-const OpenBadge = () => (
-  <span className="absolute right-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-action text-on-action shadow-card">
-    <Maximize2 aria-hidden size={18} />
+/** Di bawah poster, bukan di atasnya, supaya harga dan QRIS di poster tidak tertutup. */
+const ZoomCaption = ({ children }: { children: ReactNode }) => (
+  <span className="flex min-h-11 items-center gap-2 py-2 text-[0.9375rem] leading-snug font-semibold text-link group-hover:underline">
+    <Maximize2 aria-hidden size={17} className="shrink-0" />
+    {children}
   </span>
 );

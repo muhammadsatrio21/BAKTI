@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MosqueScene } from "@/components/brand/MosqueScene";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { LinkRow } from "@/components/ui/LinkRow";
@@ -16,7 +15,7 @@ import { isGrownUp } from "@/features/profile/options";
 import { PROGRAM_PATHS, searchPrograms, type Program } from "@/features/programs/config";
 import { getPrograms } from "@/features/programs/data";
 import { OptionList } from "@/features/programs/OptionList";
-import { PosterViewer } from "@/features/programs/PosterViewer";
+import { ProgramCard } from "@/features/programs/ProgramCard";
 
 export const metadata: Metadata = { title: "Sedekah" };
 
@@ -86,28 +85,25 @@ function ProgramBlock({ program, canGive, isFirst }: { program: Program; canGive
   const href = `${PATH}/${program.id}`;
   return (
     <article aria-label={program.title} className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="flex flex-col">
-          <PosterViewer posters={program.posters.slice(0, 1)} layout="cover" isPriority={isFirst} />
-          <p className="mt-4 w-fit rounded-button bg-primary-soft px-3 py-1 text-sm font-semibold">
-            {program.organizer.name}
-          </p>
-          <h2 className="mt-2 font-heading text-xl leading-snug font-semibold">
-            <Link href={href} className="rounded-md hover:underline">
-              {program.title}
-            </Link>
-          </h2>
-          <p className="mt-1 mb-4 text-muted">{program.summary}</p>
-          <LinkButton href={href} className="mt-auto w-full">
-            Lihat detail
-            <ChevronRight aria-hidden size={20} />
+      <ProgramCard posters={program.posters} isPriority={isFirst}>
+        <h2 className="font-heading text-2xl leading-tight font-semibold tracking-[-0.01em] text-balance xl:text-[1.75rem]">
+          <Link href={href} className="rounded-md hover:underline">
+            {program.title}
+          </Link>
+        </h2>
+        <p className="mt-1.5 text-muted">{program.summary}</p>
+        <p className="mt-1 text-[0.9375rem] text-muted">
+          Disalurkan oleh <strong className="text-ink">{program.organizer.name}</strong>
+        </p>
+        <h3 className="mt-5 mb-3 font-heading text-lg font-semibold">Pilihan sedekah</h3>
+        <OptionList program={program} />
+        <div className="mt-auto pt-4">
+          <LinkButton href={href} variant="secondary" size="compact" className="w-full">
+            Lihat detail program
+            <ChevronRight aria-hidden size={19} />
           </LinkButton>
-        </Card>
-        <Card aria-label="Pilihan sedekah">
-          <h2 className="mb-4 font-heading text-lg font-semibold">Pilihan sedekah</h2>
-          <OptionList program={program} />
-        </Card>
-      </div>
+        </div>
+      </ProgramCard>
 
       {canGive && program.options.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">

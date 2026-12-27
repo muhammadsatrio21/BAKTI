@@ -25,7 +25,9 @@ export default async function CharityProgramPage({ params }: PageProps<"/family/
       <PageHeader title={program.title} subtitle={program.summary} back={{ href: PROGRAM_PATHS.charity, label: "Sedekah" }} />
       <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
         <div className="space-y-5">
-          <PosterViewer posters={program.posters} layout="cover" isPriority />
+          <div className="rounded-hero bg-primary-soft p-3 pb-1 sm:p-5 sm:pb-3">
+            <PosterViewer posters={program.posters} layout="feature" isPriority />
+          </div>
           <p className="text-[1.0625rem] leading-relaxed">{program.description}</p>
           <p>
             <span className="text-muted">Penyelenggara: </span>
