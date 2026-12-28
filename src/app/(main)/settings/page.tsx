@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { LegalName } from "@/components/legal/LegalName";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
@@ -19,6 +20,7 @@ import { getAgeLabel, isGrownUp } from "@/features/profile/options";
 import { PersonalizationForm } from "@/features/profile/PersonalizationForm";
 import { PreferencesForm } from "@/features/profile/PreferencesForm";
 import { logout } from "@/lib/auth/actions";
+import { isLegalPublished } from "@/lib/auth/legal";
 
 export const metadata: Metadata = { title: "Pengaturan" };
 
@@ -123,6 +125,12 @@ export default async function SettingsPage() {
           </form>
           <DeleteAccountForm />
         </Section>
+        {isLegalPublished && (
+          <p className="flex flex-wrap gap-x-6 gap-y-3 lg:col-span-2">
+            <LegalName document="privacy" />
+            <LegalName document="terms" />
+          </p>
+        )}
       </div>
     </>
   );

@@ -11,6 +11,7 @@ import {
 } from "@/lib/validations/auth";
 import { collectErrors, readText } from "@/lib/forms";
 import { getSiteUrl } from "./config";
+import { LEGAL_VERSION, isLegalPublished } from "./legal";
 import { getCommonErrorMessage } from "./messages";
 import { endRecovery, isRecovering } from "./recovery";
 import { HOME_PATH, getSession, requireUser } from "./session";
@@ -81,7 +82,11 @@ export async function register(_previous: FormState, formData: FormData): Promis
     email: normalizeEmail(email),
     password,
     options: {
-      data: { full_name: normalizeName(name) },
+      data: {
+        full_name: normalizeName(name),
+        // Bukti versi dokumen yang disetujui. Kosong selama dokumennya masih draf.
+        ...(isLegalPublished && { legal_version: LEGAL_VERSION }),
+      },
       emailRedirectTo: `${getSiteUrl()}/auth/confirm`,
     },
   });
